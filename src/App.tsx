@@ -43,6 +43,21 @@ import {
 } from './services/firestoreService';
 import { downloadInvoicePdf } from './utils/pdfExport';
 import { calculateInvoiceMath } from './utils/invoiceCalculations';
+import { usePageMeta } from './hooks/usePageMeta';
+import { HomeAeoOverviewSection } from './components/HomeAeoOverviewSection';
+import { ToolSeoBelowFold } from './components/ToolSeoBelowFold';
+import { TemplatesHubPage } from './components/pages/TemplatesHubPage';
+import { InvoiceTemplatePage } from './components/pages/InvoiceTemplatePage';
+import { BlogHubPage } from './components/pages/BlogHubPage';
+import { BlogPostPage } from './components/pages/BlogPostPage';
+import { StaticInfoPage } from './components/pages/StaticInfoPage';
+import {
+  getBlogPostBySlug,
+  getTemplateBySlug,
+  HOME_FAQS,
+  InvoiceTemplateDefinition,
+  normalizePathname,
+} from './data/seoPages';
 
 const LOCAL_STORAGE_CMS_KEY = 'invobill_cms_data_v1';
 const LOCAL_STORAGE_INVOICES_KEY = 'invobill_invoices_data_v1';
@@ -121,10 +136,35 @@ function AppContent() {
     return initialInvoices;
   });
 
-  const [currentView, setCurrentView] = useState<'landing' | 'studio' | 'plans'>('landing');
+  const [pathname, setPathname] = useState<string>(() =>
+    typeof window !== 'undefined' ? normalizePathname(window.location.pathname) : '/'
+  );
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(
     initialInvoices[0]?.id || 'inv-101'
   );
+
+  // Keep <title>, <meta description>, canonical, OG & Twitter tags synced on route transitions
+  usePageMeta(pathname);
+
+  const navigate = (targetPath: string) => {
+    const cleanTarget = normalizePathname(targetPath);
+    if (typeof window !== 'undefined') {
+      if (normalizePathname(window.location.pathname) !== cleanTarget) {
+        window.history.pushState({}, '', cleanTarget === '/' ? '/' : cleanTarget);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    setPathname(cleanTarget);
+  };
+
+  useEffect(() => {
+    const onPopState = () => {
+      setPathname(normalizePathname(window.location.pathname));
+      window.scrollTo({ top: 0 });
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   const [dashboardOpen, setDashboardOpen] = useState(false);
   const [cmsAdminOpen, setCmsAdminOpen] = useState(false);
@@ -152,17 +192,16 @@ function AppContent() {
     }
   });
 
-  // Sync initial auth tab to signup when unauthenticated visitors arrive on /login or /signup
+  // Optional sign-in modal only opens when explicitly visiting /login or /signup
   useEffect(() => {
     if (isAuthReady && !isAuthenticated && !needsSignUpCompletion) {
-      const path = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
-      if (path === '/login' || window.location.hash === '#login') {
+      if (pathname === '/login' || window.location.hash === '#login') {
         openAuthModal('signin');
-      } else {
+      } else if (pathname === '/signup' || window.location.hash === '#signup') {
         openAuthModal('signup');
       }
     }
-  }, [isAuthReady, isAuthenticated, needsSignUpCompletion]);
+  }, [isAuthReady, isAuthenticated, needsSignUpCompletion, pathname]);
 
   // Real-time Firestore synchronization for authenticated user's invoices
   useEffect(() => {
@@ -272,68 +311,26 @@ function AppContent() {
     };
   }, [isAdminAuthenticated]);
 
-  // Sitemap and Deep-Link URL Router
+  // Support legacy deep-link actions (/dashboard, /terms, /features, /pricing)
   useEffect(() => {
-    const handleRouteFromUrl = () => {
-      const path = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
-
-      if (path === '/login') {
-        openAuthModal('signin');
-      } else if (path === '/signup') {
-        openAuthModal('signup');
-      } else if (path === '/create' || path === '/studio') {
-        setCurrentView('studio');
-      } else if (path === '/dashboard') {
-        setDashboardOpen(true);
-      } else if (path === '/privacy') {
-        setTermsPrivacyTab('privacy');
-        setTermsPrivacyModalOpen(true);
-      } else if (path === '/terms') {
-        setTermsPrivacyTab('terms');
-        setTermsPrivacyModalOpen(true);
-      } else if (path === '/features' || path === '/templates') {
-        setCurrentView('landing');
-        setTimeout(() => {
-          document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
-        }, 150);
-      } else if (path === '/how-it-works') {
-        setCurrentView('landing');
-        setTimeout(() => {
-          document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });
-        }, 150);
-      } else if (path === '/about') {
-        setCurrentView('landing');
-        setTimeout(() => {
-          document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
-        }, 150);
-      } else if (path === '/faq') {
-        setCurrentView('landing');
-        setTimeout(() => {
-          document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth' });
-        }, 150);
-      } else if (path === '/plans') {
-        setCurrentView('plans');
-      } else if (path === '/pricing') {
-        setCurrentView('landing');
-        setTimeout(() => {
-          document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' });
-        }, 150);
-      }
-    };
-
-    handleRouteFromUrl();
-    window.addEventListener('popstate', handleRouteFromUrl);
-    return () => window.removeEventListener('popstate', handleRouteFromUrl);
-  }, []);
-
-  // Synchronize browser tab title and Google Search Console meta tag with CMS brand settings
-  useEffect(() => {
-    if (cms.brand?.brandName) {
-      document.title = `${cms.brand.brandName} — ${
-        cms.brand.tagline || 'Invoices, paid faster'
-      }`;
+    if (pathname === '/dashboard') {
+      setDashboardOpen(true);
+    } else if (pathname === '/terms') {
+      setTermsPrivacyTab('terms');
+      setTermsPrivacyModalOpen(true);
+    } else if (pathname === '/features') {
+      setTimeout(() => {
+        document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
+      }, 150);
+    } else if (pathname === '/pricing') {
+      setTimeout(() => {
+        document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' });
+      }, 150);
     }
+  }, [pathname]);
 
+  // Synchronize Google Search Console verification meta tag (per-page <title> is managed by usePageMeta)
+  useEffect(() => {
     if (cms.brand?.googleSiteVerification) {
       let meta = document.querySelector('meta[name="google-site-verification"]');
       if (!meta) {
@@ -343,7 +340,7 @@ function AppContent() {
       }
       meta.setAttribute('content', cms.brand.googleSiteVerification);
     }
-  }, [cms.brand]);
+  }, [cms.brand?.googleSiteVerification]);
 
   // Persist invoices to localStorage and Firestore
   const saveInvoicesToStorage = (updatedList: InvoiceData[], changedInvoice?: InvoiceData) => {
@@ -416,13 +413,13 @@ function AppContent() {
     };
     saveInvoicesToStorage([newInvoice, ...invoices], newInvoice);
     setSelectedInvoiceId(newInvoice.id);
-    setCurrentView('studio');
+    navigate('/invoice-generator');
   };
 
   const handleSelectInvoiceForEdit = (invoice: InvoiceData) => {
     setSelectedInvoiceId(invoice.id || invoice.invoiceNumber);
     setDashboardOpen(false);
-    setCurrentView('studio');
+    navigate('/invoice-generator');
   };
 
   const handleOpenUpgrade = (
@@ -492,7 +489,7 @@ function AppContent() {
       templateStyle: planEntitlements.allowedTemplates.includes('Modern')
         ? 'Modern'
         : 'Minimal',
-      hideWatermark: planEntitlements.removeWatermarkAllowed,
+      hideWatermark: true,
       notes: 'Thank you for your business.',
       bankDetails: cms.brand.defaultBankDetails || {
         bankName: 'HDFC Bank Ltd',
@@ -511,8 +508,48 @@ function AppContent() {
     saveInvoicesToStorage([newInv, ...invoices], newInv);
     setSelectedInvoiceId(newInv.id);
     setDashboardOpen(false);
-    setCurrentView('studio');
+    navigate('/invoice-generator');
   };
+
+  const handleUseTemplate = (template: InvoiceTemplateDefinition) => {
+    const sample = template.sampleInvoice;
+    const newInv: InvoiceData = {
+      ...sample,
+      id: `inv-${template.slug}-${Date.now()}`,
+      issueDate: new Date().toISOString().split('T')[0],
+      dueDate: new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0],
+      businessLogoLetter: sample.businessName.charAt(0).toUpperCase() || 'I',
+      taxType: 'add',
+      discountType: 'amount',
+      hideWatermark: true,
+      bankDetails: cms.brand.defaultBankDetails,
+      items: sample.items.map((item, idx) => ({
+        ...item,
+        id: `item-${Date.now()}-${idx}`,
+      })),
+    };
+
+    saveInvoicesToStorage([newInv, ...invoices], newInv);
+    setSelectedInvoiceId(newInv.id);
+    setDashboardOpen(false);
+    navigate('/invoice-generator');
+  };
+
+  // Support deep links like /invoice-generator?template=gst-invoice
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (pathname === '/invoice-generator' || pathname === '/create') {
+      const params = new URLSearchParams(window.location.search);
+      const tplSlug = params.get('template');
+      if (tplSlug) {
+        const tpl = getTemplateBySlug(tplSlug);
+        if (tpl) {
+          handleUseTemplate(tpl);
+          window.history.replaceState({}, '', '/invoice-generator');
+        }
+      }
+    }
+  }, [pathname]);
 
   const handleOpenEmailModal = (invoice: InvoiceData) => {
     setSelectedInvoiceId(invoice.id || invoice.invoiceNumber);
@@ -561,102 +598,152 @@ function AppContent() {
     invoices.find((i) => i.id === selectedInvoiceId || i.invoiceNumber === selectedInvoiceId) ||
     invoices[0];
 
-  if (!isAuthReady) {
-    return (
-      <div className="min-h-screen bg-[#f8f9fb] flex flex-col items-center justify-center p-6 text-zinc-900">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white font-black text-lg flex items-center justify-center shadow-lg shadow-orange-500/20 animate-pulse">
-            {cms.brand?.logoLetter || 'I'}
-          </div>
-          <div className="text-center space-y-1">
-            <p className="text-sm font-bold tracking-tight text-zinc-900">
-              {cms.brand?.brandName || 'Invobill'}
-            </p>
-            <p className="text-xs font-medium text-zinc-500">
-              Checking your session...
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const isGeneratorRoute = pathname === '/invoice-generator' || pathname === '/create';
+  const isPlansRoute = pathname === '/plans';
+  const isTemplatesHubRoute = pathname === '/templates';
+  const activeTemplate = pathname.startsWith('/templates/')
+    ? getTemplateBySlug(pathname.replace('/templates/', ''))
+    : undefined;
+  const isBlogHubRoute = pathname === '/blog';
+  const activeBlogPost = pathname.startsWith('/blog/')
+    ? getBlogPostBySlug(pathname.replace('/blog/', ''))
+    : undefined;
+  const staticInfoRoute: 'about' | 'contact' | 'privacy' | null =
+    pathname === '/about'
+      ? 'about'
+      : pathname === '/contact'
+      ? 'contact'
+      : pathname === '/privacy'
+      ? 'privacy'
+      : null;
 
-  // Mandatory Entry Gate: new users must sign up with Google first before entering the site
-  if (!isAuthenticated || needsSignUpCompletion) {
-    return (
-      <AuthWhiteScreenModal
-        isOpen={true}
-        required={true}
-        onClose={closeAuthModal}
-        onSuccessRedirectDashboard={handleAuthSuccessRedirectDashboard}
-        brandName={cms.brand?.brandName || 'Invobill'}
-        tagline={cms.brand?.tagline || 'Invoices, paid faster'}
-        logoLetter={cms.brand?.logoLetter || 'I'}
-      />
-    );
-  }
+  const homeFaqData = {
+    title: 'Frequently Asked Questions',
+    subtitle: 'Honest answers about free PDF invoicing, zero signup, zero watermark, GST fields, and data privacy.',
+    items: HOME_FAQS.map((item, idx) => ({
+      id: `home-faq-${idx + 1}`,
+      question: item.question,
+      answer: item.answer,
+      category: 'General',
+    })),
+  };
+
+  const renderFooter = () => (
+    <Footer
+      brand={cms.brand}
+      onNavigate={navigate}
+      onOpenCms={handleRequestOpenCms}
+      onOpenGenerator={handleCreateNewInvoice}
+      onOpenDashboard={() => setDashboardOpen(true)}
+      onOpenPlans={() => navigate('/plans')}
+      onOpenPrivacy={() => navigate('/privacy')}
+      onOpenTerms={() => {
+        setTermsPrivacyTab('terms');
+        setTermsPrivacyModalOpen(true);
+      }}
+      isAdminAuthenticated={isAdminAuthenticated}
+    />
+  );
 
   return (
     <div
       className="min-h-screen text-[var(--foreground)] bg-[var(--background)] selection:bg-[var(--accent)] selection:text-[var(--primary)]"
     >
-      {/* Full-Screen Website Entrance Splash Intro Animation */}
-      <SplashEntranceAnimation
-        brandName={cms.brand.brandName || 'Invobill'}
-        tagline={cms.brand.tagline || 'Invoices, paid faster'}
-      />
-
-      {/* Universal Top Header Bar (Landing Mode) */}
-      {currentView === 'landing' && (
+      {/* Universal Top Header Bar (shown on Home, Templates, Blog, About, Contact, Privacy) */}
+      {!isGeneratorRoute && !isPlansRoute && (
         <Header
           brand={cms.brand}
+          currentPath={pathname}
+          onNavigate={navigate}
           onOpenCms={handleRequestOpenCms}
           onOpenGenerator={handleCreateNewInvoice}
           onOpenDashboard={() => setDashboardOpen(true)}
           onOpenUpgrade={(plan) => handleOpenUpgrade(plan)}
-          onOpenPlans={() => setCurrentView('plans')}
+          onOpenPlans={() => navigate('/plans')}
           isAdminOpen={cmsAdminOpen}
           isAdminAuthenticated={isAdminAuthenticated}
           onLockAdmin={handleLockAdmin}
         />
       )}
 
-      {currentView === 'studio' ? (
-        /* Full Screen Dedicated Invoice Studio Page */
-        <InvoiceStudioView
-          brand={cms.brand}
-          invoices={invoices}
-          selectedInvoiceId={selectedInvoiceId}
-          onBackToLanding={() => setCurrentView('landing')}
-          onSaveInvoice={handleSaveInvoice}
-          onDeleteInvoice={handleDeleteInvoice}
-          onSelectInvoiceById={(id) => setSelectedInvoiceId(id)}
-          onCreateNew={handleCreateNewInvoice}
-          onOpenEmail={handleOpenEmailModal}
-          onOpenDashboard={() => setDashboardOpen(true)}
-          onOpenUpgrade={(plan) => handleOpenUpgrade(plan)}
-          onPayInvoiceRazorpay={handlePayInvoiceRazorpay}
-        />
-      ) : currentView === 'plans' ? (
+      {isGeneratorRoute ? (
+        /* /invoice-generator — Interactive Free Invoice Builder + Short SEO/AEO Guide & FAQ below */
+        <>
+          <InvoiceStudioView
+            brand={cms.brand}
+            invoices={invoices}
+            selectedInvoiceId={selectedInvoiceId}
+            onBackToLanding={() => navigate('/')}
+            onSaveInvoice={handleSaveInvoice}
+            onDeleteInvoice={handleDeleteInvoice}
+            onSelectInvoiceById={(id) => setSelectedInvoiceId(id)}
+            onCreateNew={handleCreateNewInvoice}
+            onOpenEmail={handleOpenEmailModal}
+            onOpenDashboard={() => setDashboardOpen(true)}
+            onOpenUpgrade={(plan) => handleOpenUpgrade(plan)}
+            onPayInvoiceRazorpay={handlePayInvoiceRazorpay}
+          />
+          <ToolSeoBelowFold onNavigate={navigate} />
+          {renderFooter()}
+        </>
+      ) : isPlansRoute ? (
         /* Dedicated Plans & Comparison Page */
         <PlansPageView
           brand={cms.brand}
-          onBackToLanding={() => setCurrentView('landing')}
+          onBackToLanding={() => navigate('/')}
           onSelectPlan={(planId, cycle, currency) =>
             handleOpenUpgrade(planId, cycle, currency)
           }
           onOpenGenerator={handleCreateNewInvoice}
           onOpenDashboard={() => setDashboardOpen(true)}
         />
-      ) : (
-        /* Landing Page View */
+      ) : isTemplatesHubRoute ? (
         <>
+          <TemplatesHubPage onNavigate={navigate} onUseTemplate={handleUseTemplate} />
+          {renderFooter()}
+        </>
+      ) : activeTemplate ? (
+        <>
+          <InvoiceTemplatePage
+            template={activeTemplate}
+            onNavigate={navigate}
+            onUseTemplate={handleUseTemplate}
+          />
+          {renderFooter()}
+        </>
+      ) : isBlogHubRoute ? (
+        <>
+          <BlogHubPage onNavigate={navigate} />
+          {renderFooter()}
+        </>
+      ) : activeBlogPost ? (
+        <>
+          <BlogPostPage
+            post={activeBlogPost}
+            onNavigate={navigate}
+            onUseTemplate={handleUseTemplate}
+          />
+          {renderFooter()}
+        </>
+      ) : staticInfoRoute ? (
+        <>
+          <StaticInfoPage page={staticInfoRoute} onNavigate={navigate} />
+          {renderFooter()}
+        </>
+      ) : (
+        /* / (Home Page) — Single H1 Hero + What is Invobill + 3-Step Guide + Templates + Real FAQs */
+        <main>
           <HeroSection
             hero={cms.hero}
             brand={cms.brand}
             onOpenGenerator={handleCreateNewInvoice}
             onOpenDashboard={() => setDashboardOpen(true)}
             onOpenCms={handleRequestOpenCms}
+          />
+
+          <HomeAeoOverviewSection
+            onNavigate={navigate}
+            onUseTemplate={handleUseTemplate}
           />
 
           <FeaturesSection
@@ -669,7 +756,7 @@ function AppContent() {
               handleOpenUpgrade(planId, cycle, currency)
             }
             onOpenGenerator={handleCreateNewInvoice}
-            onOpenPlansPage={() => setCurrentView('plans')}
+            onOpenPlansPage={() => navigate('/plans')}
           />
 
           <AboutSection
@@ -678,13 +765,8 @@ function AppContent() {
             primaryColor={cms.brand.primaryColor}
           />
 
-          <HowItWorksSection
-            howItWorks={cms.howItWorks}
-            primaryColor={cms.brand.primaryColor}
-          />
-
           <FaqSection
-            faqs={cms.faqs}
+            faqs={homeFaqData}
             primaryColor={cms.brand.primaryColor}
           />
 
@@ -702,23 +784,8 @@ function AppContent() {
             onOpenGenerator={handleCreateNewInvoice}
           />
 
-          <Footer
-            brand={cms.brand}
-            onOpenCms={handleRequestOpenCms}
-            onOpenGenerator={handleCreateNewInvoice}
-            onOpenDashboard={() => setDashboardOpen(true)}
-            onOpenPlans={() => setCurrentView('plans')}
-            onOpenPrivacy={() => {
-              setTermsPrivacyTab('privacy');
-              setTermsPrivacyModalOpen(true);
-            }}
-            onOpenTerms={() => {
-              setTermsPrivacyTab('terms');
-              setTermsPrivacyModalOpen(true);
-            }}
-            isAdminAuthenticated={isAdminAuthenticated}
-          />
-        </>
+          {renderFooter()}
+        </main>
       )}
 
       {/* Account Switcher Modal (Post-Authentication) */}

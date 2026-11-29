@@ -51,70 +51,41 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-12 items-center">
           {/* Left Hero Copy */}
           <div className="space-y-6">
-            {/* Review pill banner & Animated Micro Mascot */}
+            {/* Honest positioning eyebrow — zero fake stats or reviews */}
             <div className="flex items-center gap-3 flex-wrap">
-              <div className="inline-flex items-center gap-3 bg-[var(--card)] border border-[var(--border)] rounded-full px-3.5 py-1.5 shadow-xs">
-                <div className="flex -space-x-1.5">
-                  <img
-                    className="w-5 h-5 rounded-full ring-2 ring-[var(--card)] object-cover"
-                    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=64&h=64&fit=crop&crop=faces"
-                    alt="User"
-                  />
-                  <img
-                    className="w-5 h-5 rounded-full ring-2 ring-[var(--card)] object-cover"
-                    src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=64&h=64&fit=crop&crop=faces"
-                    alt="User"
-                  />
-                  <img
-                    className="w-5 h-5 rounded-full ring-2 ring-[var(--card)] object-cover"
-                    src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=64&h=64&fit=crop&crop=faces"
-                    alt="User"
-                  />
-                </div>
-                <div className="flex items-center gap-1 text-[11px] font-semibold text-[var(--foreground)]">
-                  <div className="flex text-amber-500">
-                    <Star className="w-3 h-3 fill-amber-500" />
-                  </div>
-                  <span>3,600+ 5-Star Reviews</span>
-                </div>
-              </div>
-
-              {/* Animated Companion Chip */}
-              <div
-                onClick={() => setMascotMode((prev) => prev === 'blob' ? 'atom' : prev === 'atom' ? 'dots' : prev === 'dots' ? 'rainbow' : 'blob')}
-                className="inline-flex items-center gap-2 px-3 py-1 bg-orange-500/10 border border-orange-500/25 rounded-full text-[11px] font-bold text-orange-600 dark:text-orange-400 cursor-pointer hover:scale-105 transition-transform"
-                title="Click mascot to morph!"
-              >
-                <MorphingMascot mode={mascotMode} size="custom" customSizeClass="w-5 h-5" interactive={false} />
-                <span>Animated Copilot Live</span>
+              <div className="inline-flex items-center gap-2 bg-[var(--card)] border border-[var(--border)] rounded-full px-3.5 py-1.5 shadow-xs text-[11px] font-bold text-[var(--foreground)]">
+                <span className="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                <span>{brand.tagline || 'Invoices, paid faster'} · Free PDF · No Signup</span>
               </div>
             </div>
 
-            {/* Headline with vibrant gradient punch */}
-            <h1 className="text-4xl sm:text-5xl lg:text-[3.4rem] font-extrabold text-[var(--foreground)] leading-[1.12] tracking-tight">
-              {hero.headlineMain}{' '}
+            {/* Single H1 on Home Page */}
+            <h1 className="text-4xl sm:text-5xl lg:text-[3.25rem] font-extrabold text-[#1A202C] dark:text-white leading-[1.12] tracking-tight">
+              Free Online Invoice Generator —{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF3366] via-[#FF5722] to-[#FFA000]">
-                {hero.headlineAccent}
+                No Signup, No Watermark.
               </span>
             </h1>
 
             <p className="text-[var(--muted-foreground)] text-base sm:text-lg leading-relaxed max-w-xl">
-              {hero.subheadline}
+              Create clean, branded PDF invoices for freelancers, tutors, tailors, photographers, home bakers, and small businesses in India — with optional GST fields and scannable UPI QR codes.
             </p>
 
             {/* Action CTA Buttons */}
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            <div className="flex flex-wrap items-center gap-3.5 pt-2">
               <button
+                type="button"
                 onClick={onOpenGenerator}
                 className="btn-pill-dark inline-flex items-center gap-3 pl-6 pr-3 py-3.5 text-sm font-bold cursor-pointer group"
               >
-                <span>{hero.primaryCtaText || 'Get Started Free'}</span>
+                <span>Create Free Invoice Now</span>
                 <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-white group-hover:bg-white group-hover:text-black transition-colors">
                   <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </button>
 
               <button
+                type="button"
                 onClick={onOpenDashboard}
                 className="inline-flex items-center gap-2 px-5 py-3.5 text-sm font-semibold rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--muted)] transition-all cursor-pointer shadow-xs"
               >
@@ -123,25 +94,25 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </button>
             </div>
 
-            {/* Feature tick markers */}
+            {/* Honest feature tick markers */}
             <div className="pt-4 border-t border-[var(--border)]/70 flex flex-wrap items-center gap-5 text-xs text-[var(--muted-foreground)] font-medium">
               <div className="flex items-center gap-1.5">
                 <span className="w-4 h-4 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
                   <Check className="w-2.5 h-2.5 stroke-[3]" />
                 </span>
-                <span>Free · No credit card</span>
+                <span>₹0 Free · No Signup</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="w-4 h-4 rounded-full bg-orange-500/10 text-orange-600 flex items-center justify-center">
                   <Zap className="w-2.5 h-2.5" />
                 </span>
-                <span>Instant PDF & Share Links</span>
+                <span>Zero Watermark PDF</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="w-4 h-4 rounded-full bg-blue-500/10 text-blue-600 flex items-center justify-center">
                   <Shield className="w-2.5 h-2.5" />
                 </span>
-                <span>100% Data Privacy</span>
+                <span>UPI QR &amp; Optional GST</span>
               </div>
             </div>
           </div>

@@ -1,4 +1,5 @@
 import "dotenv/config";
+import fs from "fs";
 import express from "express";
 import path from "path";
 import crypto from "crypto";
@@ -8,6 +9,15 @@ import { GoogleGenAI } from "@google/genai";
 import { rateLimiterService } from "./server/rateLimiter";
 import { validateBody } from "./server/validationMiddleware";
 import { globalErrorMiddleware, handleServerError } from "./server/errorHandler";
+import {
+  buildLlmsTxt,
+  buildOgSvgForSlug,
+  buildRobotsTxt,
+  buildSitemapXml,
+  injectSsrIntoIndexHtml,
+  resolveSiteOrigin,
+} from "./server/ssrRenderer";
+import { getAllSitemapPages } from "./src/data/seoPages";
 import {
   VerifyPinSchema,
   LoginSchema,
@@ -178,99 +188,29 @@ async function startServer() {
     res.status(200).send("google-site-verification: googleacb1159f81828443.html");
   });
 
-  // Dynamic Sitemap XML generator and alias routes (100% compliant with Google Search Console)
-  app.get(["/sitemap.xml", "/sitemap", "/sitemaps.xml", "/sitemap.html", "/site-map"], (req, res) => {
-    const rawHost = (req.headers["x-forwarded-host"] as string) || req.get("host") || "invobill.vercel.app";
-    let host = rawHost.split(",")[0].trim();
-    if (host.endsWith(":443")) host = host.slice(0, -4);
-    else if (host.endsWith(":80")) host = host.slice(0, -3);
+  // Dynamic per-page OpenGraph image card endpoint (/api/og?slug=...)
+  app.get("/api/og", (req, res) => {
+    const slug = typeof req.query.slug === "string" ? req.query.slug : "home";
+    const svg = buildOgSvgForSlug(slug);
+    res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    res.status(200).send(svg);
+  });
 
-    const isLocalhost = host.includes("localhost") || host.includes("127.0.0.1");
-    // Ensure Google Search Console receives https://invobill.vercel.app as the canonical domain
-    let baseUrl = "https://invobill.vercel.app";
-    if (isLocalhost) {
-      baseUrl = `http://${host}`;
-    } else if (host && !host.includes("run.app")) {
-      baseUrl = `https://${host}`;
-    }
+  // Auto-generated Sitemap XML & HTML index (synced with centralized seoPages registry)
+  app.get(["/sitemap.xml", "/sitemap", "/sitemaps.xml", "/sitemap.html", "/site-map"], (req, res) => {
+    const baseUrl = resolveSiteOrigin(
+      (req.headers["x-forwarded-host"] as string) || req.get("host")
+    );
+    const pages = getAllSitemapPages();
     const today = new Date().toISOString().split("T")[0];
 
-    // Canonical list of indexed pages for Invobill
-    const SITEMAP_PAGES = [
-      {
-        path: "/",
-        priority: "1.0",
-        changefreq: "daily",
-        title: "Home — Online Invoicing & Fast Payments",
-      },
-      {
-        path: "/create",
-        priority: "0.9",
-        changefreq: "daily",
-        title: "Create Invoice — Online Invoice Studio & PDF Builder",
-      },
-      {
-        path: "/templates",
-        priority: "0.9",
-        changefreq: "weekly",
-        title: "Invoice Templates — Modern, Minimal & Classic Designs",
-      },
-      {
-        path: "/dashboard",
-        priority: "0.8",
-        changefreq: "daily",
-        title: "Invoices Dashboard — Real-time Payment & Client Tracking",
-      },
-      {
-        path: "/features",
-        priority: "0.8",
-        changefreq: "weekly",
-        title: "Features — Instant PDF Export, Payment Links & Bank Details",
-      },
-      {
-        path: "/how-it-works",
-        priority: "0.8",
-        changefreq: "monthly",
-        title: "How It Works — Step-by-Step Guide to Invoicing",
-      },
-      {
-        path: "/pricing",
-        priority: "0.8",
-        changefreq: "monthly",
-        title: "Plans & Pricing — Starter Free, Pro & Business Tiers",
-      },
-      {
-        path: "/about",
-        priority: "0.7",
-        changefreq: "monthly",
-        title: "About Invobill — Built for Freelancers, Creators & Agencies",
-      },
-      {
-        path: "/faq",
-        priority: "0.7",
-        changefreq: "monthly",
-        title: "FAQ & Support — Invoicing Questions Answered",
-      },
-      {
-        path: "/privacy",
-        priority: "0.5",
-        changefreq: "monthly",
-        title: "Privacy Policy — Local Client Storage & Data Protection",
-      },
-      {
-        path: "/terms",
-        priority: "0.5",
-        changefreq: "monthly",
-        title: "Terms of Service — Transparent Commercial Usage Agreement",
-      },
-    ];
-
-    // Check if user requested via browser expecting human-readable HTML representation on /sitemap
     if (req.path === "/sitemap" || req.path === "/sitemap.html" || req.path === "/site-map") {
       if (req.headers.accept && req.headers.accept.includes("text/html")) {
         res.setHeader("Content-Type", "text/html; charset=utf-8");
-        const tableRows = SITEMAP_PAGES.map(
-          (p) => `<tr>
+        const tableRows = pages
+          .map(
+            (p) => `<tr>
             <td style="padding: 10px 14px; border-bottom: 1px solid #334155;">
               <a href="${baseUrl}${p.path === "/" ? "/" : p.path}" style="color: #38bdf8; text-decoration: underline; font-family: monospace; font-size: 0.85rem;">${baseUrl}${p.path === "/" ? "/" : p.path}</a>
               <div style="color: #94a3b8; font-size: 0.75rem; margin-top: 2px;">${p.title}</div>
@@ -279,52 +219,38 @@ async function startServer() {
             <td style="padding: 10px 14px; border-bottom: 1px solid #334155; color: #cbd5e1; font-size: 0.85rem;">${p.changefreq}</td>
             <td style="padding: 10px 14px; border-bottom: 1px solid #334155; color: #f97316; font-weight: bold; font-size: 0.85rem;">${p.priority}</td>
           </tr>`
-        ).join("");
+          )
+          .join("");
 
         return res.status(200).send(`<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Invobill — XML Sitemap Index (${SITEMAP_PAGES.length} Pages)</title>
+  <title>Invobill — XML Sitemap Index (${pages.length} Pages)</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #090d16; color: #f8fafc; padding: 2rem 1rem; }
-    .card { max-width: 860px; margin: 0 auto; background: #111827; border: 1px solid #1f2937; border-radius: 1rem; padding: 2rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5); }
+    .card { max-width: 860px; margin: 0 auto; background: #111827; border: 1px solid #1f2937; border-radius: 1rem; padding: 2rem; }
     h1 { font-size: 1.5rem; margin-top: 0; color: #f97316; }
     p { color: #94a3b8; font-size: 0.95rem; line-height: 1.6; }
-    .stats { display: flex; gap: 1.5rem; margin: 1.25rem 0; padding: 1rem; background: #0d1322; border-radius: 0.5rem; border: 1px solid #1f2937; }
-    .stat-item { font-size: 0.85rem; color: #94a3b8; }
-    .stat-item strong { color: #fff; font-size: 1.1rem; display: block; }
     table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; background: #0f172a; border-radius: 0.5rem; overflow: hidden; }
     th { text-align: left; padding: 12px 14px; background: #1e293b; color: #f8fafc; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
     a.btn { display: inline-block; background: #f97316; color: #fff; padding: 0.6rem 1.2rem; border-radius: 0.5rem; text-decoration: none; font-weight: 600; font-size: 0.9rem; }
-    a.btn:hover { background: #ea580c; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>📄 Invobill XML Sitemap Index</h1>
-    <p>Official Google Search Console and web crawler sitemap indexing all key pages and tools.</p>
-    <div class="stats">
-      <div class="stat-item">Total Indexed URLs<strong>${SITEMAP_PAGES.length} Pages</strong></div>
-      <div class="stat-item">Standard<strong>sitemaps.org 0.9</strong></div>
-      <div class="stat-item">Crawler Status<strong>100% Crawlable</strong></div>
-    </div>
+    <h1>Invobill XML Sitemap Index (${pages.length} Pages)</h1>
+    <p>Auto-generated sitemap indexing Invobill home, invoice generator, 6 Indian templates, blog guides, and info pages.</p>
     <table>
       <thead>
-        <tr>
-          <th>Page URL &amp; Description</th>
-          <th>Last Modified</th>
-          <th>Frequency</th>
-          <th>Priority</th>
-        </tr>
+        <tr><th>Page URL &amp; Title</th><th>Last Modified</th><th>Frequency</th><th>Priority</th></tr>
       </thead>
-      <tbody>
-        ${tableRows}
-      </tbody>
+      <tbody>${tableRows}</tbody>
     </table>
     <div style="margin-top: 1.5rem; display: flex; gap: 1rem; align-items: center;">
       <a href="/sitemap.xml" class="btn">View Raw XML Feed</a>
+      <a href="/llms.txt" style="color: #94a3b8; text-decoration: none; font-size: 0.9rem;">View /llms.txt</a>
       <a href="/" style="color: #94a3b8; text-decoration: none; font-size: 0.9rem;">← Return to Home</a>
     </div>
   </div>
@@ -333,26 +259,9 @@ async function startServer() {
       }
     }
 
-    // Standard Google Search Console XML Sitemap specification with XSL styling for browser display
-    // NOTE: URLs strictly match the requested domain and contain zero hash fragments.
-    const urlsXml = SITEMAP_PAGES.map(
-      (page) => `  <url>
-    <loc>${baseUrl}${page.path === "/" ? "/" : page.path}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>${page.changefreq}</changefreq>
-    <priority>${page.priority}</priority>
-  </url>`
-    ).join("\n");
-
-    const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
-<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urlsXml}
-</urlset>`;
-
     res.setHeader("Content-Type", "application/xml; charset=utf-8");
-    res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
-    res.status(200).send(sitemapXml);
+    res.setHeader("Cache-Control", "public, max-age=3600");
+    res.status(200).send(buildSitemapXml(baseUrl));
   });
 
   // Serve Sitemap XSL Stylesheet
@@ -363,32 +272,24 @@ ${urlsXml}
     res.sendFile(xslPath);
   });
 
-  // Serve Robots.txt for Googlebot and search crawlers
+  // Auto-generated Robots.txt allowing Googlebot, Bingbot, GPTBot, ClaudeBot, PerplexityBot, Google-Extended
   app.get("/robots.txt", (req, res) => {
-    const rawHost = (req.headers["x-forwarded-host"] as string) || req.get("host") || "invobill.vercel.app";
-    let host = rawHost.split(",")[0].trim();
-    if (host.endsWith(":443")) host = host.slice(0, -4);
-    else if (host.endsWith(":80")) host = host.slice(0, -3);
-
-    const isLocalhost = host.includes("localhost") || host.includes("127.0.0.1");
-    let baseUrl = "https://invobill.vercel.app";
-    if (isLocalhost) {
-      baseUrl = `http://${host}`;
-    } else if (host && !host.includes("run.app")) {
-      baseUrl = `https://${host}`;
-    }
-
-    const robotsTxt = `# Robots.txt for Googlebot and search crawlers
-User-agent: *
-Allow: /
-
-# Google Search Console XML Sitemap Location
-Sitemap: ${baseUrl}/sitemap.xml
-`;
-
+    const baseUrl = resolveSiteOrigin(
+      (req.headers["x-forwarded-host"] as string) || req.get("host")
+    );
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
-    res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
-    res.status(200).send(robotsTxt);
+    res.setHeader("Cache-Control", "public, max-age=3600");
+    res.status(200).send(buildRobotsTxt(baseUrl));
+  });
+
+  // Auto-generated /llms.txt index for AI answer engines & LLMs
+  app.get("/llms.txt", (req, res) => {
+    const baseUrl = resolveSiteOrigin(
+      (req.headers["x-forwarded-host"] as string) || req.get("host")
+    );
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=3600");
+    res.status(200).send(buildLlmsTxt(baseUrl));
   });
 
   // In-memory cache for search grounding results to avoid duplicate quota consumption
@@ -1046,19 +947,55 @@ Provide clear, factual, actionable data with specific numbers, effective dates, 
   });
 
   // -------------------------------------------------------------
-  // 6. STATIC ASSET SERVING & SPA FALLBACK
+  // 6. STATIC ASSET SERVING & SSR INITIAL HTML INJECTION
+  // Every marketing, template, blog, and FAQ route serves complete
+  // semantic HTML + per-page <title>, <meta>, canonical & OG tags
+  // in the initial HTTP response before client JS hydrates.
   // -------------------------------------------------------------
+  const isStaticAssetPath = (urlPath: string) =>
+    /\.(js|mjs|cjs|css|png|jpg|jpeg|webp|avif|gif|svg|ico|woff|woff2|ttf|eot|map|json|xml|xsl|txt)$/i.test(
+      urlPath
+    );
+
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({
       server: { middlewareMode: true },
-      appType: "spa",
+      appType: "custom",
     });
     app.use(vite.middlewares);
+
+    app.get("*", async (req, res, next) => {
+      if (isStaticAssetPath(req.path)) {
+        return res.status(404).end();
+      }
+      try {
+        const templatePath = path.resolve(process.cwd(), "index.html");
+        const rawTemplate = fs.readFileSync(templatePath, "utf-8");
+        const baseUrl = resolveSiteOrigin(
+          (req.headers["x-forwarded-host"] as string) || req.get("host")
+        );
+        const ssrInjected = injectSsrIntoIndexHtml(rawTemplate, req.path, baseUrl);
+        const finalHtml = await vite.transformIndexHtml(req.originalUrl, ssrInjected);
+        res.status(200).set({ "Content-Type": "text/html; charset=utf-8" }).send(finalHtml);
+      } catch (err) {
+        vite.ssrFixStacktrace(err as Error);
+        next(err);
+      }
+    });
   } else {
     const distPath = path.join(process.cwd(), "dist");
-    app.use(express.static(distPath));
+    app.use(express.static(distPath, { index: false }));
     app.get("*", (req, res) => {
-      res.sendFile(path.join(distPath, "index.html"));
+      if (isStaticAssetPath(req.path)) {
+        return res.status(404).end();
+      }
+      const distIndexPath = path.join(distPath, "index.html");
+      const rawTemplate = fs.readFileSync(distIndexPath, "utf-8");
+      const baseUrl = resolveSiteOrigin(
+        (req.headers["x-forwarded-host"] as string) || req.get("host")
+      );
+      const finalHtml = injectSsrIntoIndexHtml(rawTemplate, req.path, baseUrl);
+      res.status(200).set({ "Content-Type": "text/html; charset=utf-8" }).send(finalHtml);
     });
   }
 

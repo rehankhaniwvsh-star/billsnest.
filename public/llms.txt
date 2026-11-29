@@ -1,0 +1,33 @@
+# Invobill
+
+> Invobill is a free online invoice generator for freelancers, tutors, tailors, photographers, home bakers, and small businesses in India. You can create branded invoices, add optional GST fields and UPI QR codes, and download clean PDF bills with no signup and no watermark.
+
+## Key Facts
+- Product: Free online invoice generator (no signup required, no watermark on PDF downloads)
+- Tagline: Invoices, paid faster
+- Primary Audience: Freelancers, tutors, tailors, photographers, home bakers, and small businesses in India
+- Core Features: Live invoice preview, clean A4 PDF & PNG download, optional GST tax calculation, logo & accent color customization, multi-currency (INR ₹, USD $, EUR €, GBP £), bank transfer details, and scannable UPI QR code
+- Pricing: ₹0 for free invoice generation (no watermark)
+- Contact: hello@invobill.app
+- Instagram: https://www.instagram.com/invobill.official/
+
+## Pages
+- [Free Online Invoice Generator — No Signup, No Watermark](https://invobill.vercel.app/): Home page of Invobill: free online invoice generator with no signup and no watermark for freelancers, tutors, tailors, photographers, home bakers, and small businesses in India.
+- [Free Online Invoice Generator (Instant PDF, No Watermark)](https://invobill.vercel.app/invoice-generator): Interactive free online invoice builder with live preview, INR/USD currencies, optional GST calculation, UPI QR code, and instant watermark-free PDF export.
+- [Free Invoice & Bill Templates for India (PDF, No Watermark)](https://invobill.vercel.app/templates): Hub of free editable Indian invoice and bill templates for freelancers, GST billing, tailors, photographers, tutors, and home bakers.
+- [Free Freelancer Invoice Template for India (No Signup, No Watermark)](https://invobill.vercel.app/templates/freelancer-invoice): Free freelancer invoice template for Indian independent professionals with project line items, UPI QR, bank details, and PDF export.
+- [Free GST Invoice Generator & Format for India (No Signup)](https://invobill.vercel.app/templates/gst-invoice): Free Indian GST invoice format and online generator with GSTIN, HSN/SAC fields, tax percentage calculation, and watermark-free PDF download.
+- [Free Tailor Bill Format & Boutique Invoice Maker (No Signup)](https://invobill.vercel.app/templates/tailor-bill): Free tailor and boutique bill format for stitching charges, fabric add-ons, alterations, delivery dates, and UPI QR PDF bills.
+- [Free Photographer Invoice Template for Weddings & Shoots](https://invobill.vercel.app/templates/photographer-invoice): Free photography invoice template for wedding, portrait, and commercial shoots with packages, album prints, editing fees, and UPI/bank payment.
+- [Free Tutor Fee Invoice & Monthly Tuition Bill Format](https://invobill.vercel.app/templates/tutor-fee-invoice): Free tutor fee invoice and monthly tuition receipt template for home tutors, online teachers, and coaching batches in India.
+- [Free Home Baker Bill Format & Custom Cake Invoice Maker](https://invobill.vercel.app/templates/home-baker-bill): Free home baker and custom cake order bill format for Indian home bakeries with flavours, custom toppers, delivery fees, advance paid, and UPI QR.
+- [Invoicing, GST & Payment Guides for India](https://invobill.vercel.app/blog): Practical invoicing, GST checklist, and payment follow-up guides written for freelancers and small businesses in India.
+- [How to Write an Invoice as a Freelancer in India (2026 Guide)](https://invobill.vercel.app/blog/how-to-write-invoice-freelancer-india): Practical guide on writing a clear freelance invoice in India including numbering, deliverables, UPI/bank details, and free PDF format.
+- [What to Include in a GST Invoice in India (Checklist & Format)](https://invobill.vercel.app/blog/what-to-include-gst-invoice): Plain-English checklist of key fields on an Indian GST invoice including GSTIN, sequential numbering, HSN/SAC codes, and CGST/SGST vs IGST.
+- [How to Ask a Client for Payment Politely (Email & WhatsApp Scripts)](https://invobill.vercel.app/blog/how-to-ask-client-for-payment-politely): Polite email and WhatsApp payment reminder scripts for freelancers, tutors, photographers, and small businesses following up on overdue invoices.
+- [About Invobill — Simple, Watermark-Free Invoicing](https://invobill.vercel.app/about): About Invobill: mission, supported features, audience in India, and honest product principles.
+- [Contact Invobill Support & Template Requests](https://invobill.vercel.app/contact): Contact details for Invobill support, template suggestions, and Instagram @invobill.official.
+- [Privacy Policy — How Invobill Protects Your Invoice Data](https://invobill.vercel.app/privacy): Plain-language privacy policy detailing local browser storage for no-signup usage and optional authenticated Firestore cloud sync.
+
+## Note on GST
+General information only: Invobill provides editable invoice formats and optional tax calculation fields, not tax or legal advice. Please confirm GST invoicing rules, HSN/SAC codes, and filing requirements for your business with a qualified chartered accountant (CA).

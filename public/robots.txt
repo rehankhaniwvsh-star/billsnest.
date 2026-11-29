@@ -1,7 +1,27 @@
-# Robots.txt for Invobill
-User-agent: *
+# Robots.txt for Invobill (https://invobill.vercel.app)
+# Explicitly allows major search engines and AI answer-engine crawlers.
+
+User-agent: Googlebot
 Allow: /
 
-# Google Search Console XML Sitemap Location
-Sitemap: https://invobill.vercel.app/sitemap.xml
+User-agent: Bingbot
+Allow: /
 
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: *
+Allow: /
+Allow: /api/og
+Disallow: /api/
+
+Sitemap: https://invobill.vercel.app/sitemap.xml

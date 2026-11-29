@@ -8,6 +8,8 @@ import { getPlanDefinition } from '../data/subscriptionPlans';
 
 interface HeaderProps {
   brand: BrandSettings;
+  currentPath?: string;
+  onNavigate?: (path: string) => void;
   onOpenCms: () => void;
   onOpenGenerator: () => void;
   onOpenDashboard: () => void;
@@ -20,6 +22,8 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({
   brand,
+  currentPath = '/',
+  onNavigate,
   onOpenCms,
   onOpenGenerator,
   onOpenDashboard,
@@ -52,7 +56,16 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="sticky top-0 z-40 bg-[var(--background)]/85 backdrop-blur-xl border-b border-[var(--border)] transition-all">
       <div className="max-w-6xl mx-auto px-6 py-3.5 flex items-center justify-between">
         {/* Brand Logo with Enchanted Receipt Icon & Tagline */}
-        <a href="#" className="cursor-pointer">
+        <a
+          href="/"
+          onClick={(e) => {
+            if (onNavigate) {
+              e.preventDefault();
+              onNavigate('/');
+            }
+          }}
+          className="cursor-pointer"
+        >
           <BrandLogo
             brandName={brand.brandName || 'Invobill'}
             tagline={brand.tagline || 'Invoices, paid faster'}
@@ -61,13 +74,71 @@ export const Header: React.FC<HeaderProps> = ({
           />
         </a>
 
-        {/* Desktop Nav Links */}
-        <nav className="hidden md:flex items-center gap-6">
+        {/* Desktop Nav Links — Crawlable semantic routes */}
+        <nav aria-label="Main navigation" className="hidden md:flex items-center gap-6">
           <a
-            href="#features"
-            className="text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors whitespace-nowrap shrink-0"
+            href="/invoice-generator"
+            onClick={(e) => {
+              if (onNavigate) {
+                e.preventDefault();
+                onNavigate('/invoice-generator');
+              }
+            }}
+            className={`text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
+              currentPath === '/invoice-generator'
+                ? 'text-orange-600 font-semibold'
+                : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+            }`}
           >
-            Features
+            Generator
+          </a>
+          <a
+            href="/templates"
+            onClick={(e) => {
+              if (onNavigate) {
+                e.preventDefault();
+                onNavigate('/templates');
+              }
+            }}
+            className={`text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
+              currentPath.startsWith('/templates')
+                ? 'text-orange-600 font-semibold'
+                : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+            }`}
+          >
+            Templates
+          </a>
+          <a
+            href="/blog"
+            onClick={(e) => {
+              if (onNavigate) {
+                e.preventDefault();
+                onNavigate('/blog');
+              }
+            }}
+            className={`text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
+              currentPath.startsWith('/blog')
+                ? 'text-orange-600 font-semibold'
+                : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+            }`}
+          >
+            Blog
+          </a>
+          <a
+            href="/about"
+            onClick={(e) => {
+              if (onNavigate) {
+                e.preventDefault();
+                onNavigate('/about');
+              }
+            }}
+            className={`text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
+              currentPath === '/about'
+                ? 'text-orange-600 font-semibold'
+                : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+            }`}
+          >
+            About
           </a>
           <button
             type="button"
@@ -76,26 +147,12 @@ export const Header: React.FC<HeaderProps> = ({
           >
             Plans
           </button>
-          <a
-            href="#how-it-works"
-            className="text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors whitespace-nowrap shrink-0"
-          >
-            How it works
-          </a>
-          <a
-            href="#faq"
-            className="text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors whitespace-nowrap shrink-0"
-          >
-            FAQ
-          </a>
           <button
+            type="button"
             onClick={onOpenDashboard}
             className="text-sm font-semibold text-[var(--primary)] hover:opacity-80 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
           >
             <span>Dashboard</span>
-            <span className="px-1.5 py-0.5 text-[10px] font-bold bg-orange-500/10 text-orange-600 rounded-md">
-              Live
-            </span>
           </button>
         </nav>
 
@@ -299,35 +356,69 @@ export const Header: React.FC<HeaderProps> = ({
       {mobileMenuOpen && (
         <div className="sm:hidden border-t border-[var(--border)] bg-[var(--card)] px-6 py-4 space-y-3 shadow-lg">
           <a
-            href="#features"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-medium text-[var(--foreground)] py-1.5"
-          >
-            Features
-          </a>
-          <button
-            type="button"
-            onClick={() => {
+            href="/invoice-generator"
+            onClick={(e) => {
               setMobileMenuOpen(false);
-              onOpenPlans();
+              if (onNavigate) {
+                e.preventDefault();
+                onNavigate('/invoice-generator');
+              }
             }}
-            className="block w-full text-left text-sm font-medium text-[var(--foreground)] py-1.5 cursor-pointer"
+            className="block text-sm font-semibold text-orange-600 py-1.5"
           >
-            Plans
-          </button>
-          <a
-            href="#how-it-works"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-medium text-[var(--foreground)] py-1.5"
-          >
-            How it works
+            Free Invoice Generator
           </a>
           <a
-            href="#faq"
-            onClick={() => setMobileMenuOpen(false)}
+            href="/templates"
+            onClick={(e) => {
+              setMobileMenuOpen(false);
+              if (onNavigate) {
+                e.preventDefault();
+                onNavigate('/templates');
+              }
+            }}
             className="block text-sm font-medium text-[var(--foreground)] py-1.5"
           >
-            FAQ
+            Invoice Templates
+          </a>
+          <a
+            href="/blog"
+            onClick={(e) => {
+              setMobileMenuOpen(false);
+              if (onNavigate) {
+                e.preventDefault();
+                onNavigate('/blog');
+              }
+            }}
+            className="block text-sm font-medium text-[var(--foreground)] py-1.5"
+          >
+            Blog &amp; GST Guides
+          </a>
+          <a
+            href="/about"
+            onClick={(e) => {
+              setMobileMenuOpen(false);
+              if (onNavigate) {
+                e.preventDefault();
+                onNavigate('/about');
+              }
+            }}
+            className="block text-sm font-medium text-[var(--foreground)] py-1.5"
+          >
+            About
+          </a>
+          <a
+            href="/contact"
+            onClick={(e) => {
+              setMobileMenuOpen(false);
+              if (onNavigate) {
+                e.preventDefault();
+                onNavigate('/contact');
+              }
+            }}
+            className="block text-sm font-medium text-[var(--foreground)] py-1.5"
+          >
+            Contact
           </a>
           <div className="pt-2 border-t border-[var(--border)] flex flex-col gap-2">
             {isAuthenticated && currentUser ? (

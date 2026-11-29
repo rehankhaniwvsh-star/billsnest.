@@ -17,6 +17,7 @@ import { useAuth } from '../context/AuthContext';
 
 interface FooterProps {
   brand: BrandSettings;
+  onNavigate?: (path: string) => void;
   onOpenCms: () => void;
   onOpenGenerator: () => void;
   onOpenDashboard?: () => void;
@@ -54,6 +55,7 @@ function mergeRatings(
 
 export const Footer: React.FC<FooterProps> = ({
   brand,
+  onNavigate,
   onOpenCms,
   onOpenGenerator,
   onOpenDashboard,
@@ -62,6 +64,12 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenTerms,
   isAdminAuthenticated = false,
 }) => {
+  const handleRouteLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (onNavigate) {
+      e.preventDefault();
+      onNavigate(path);
+    }
+  };
   const { currentUser } = useAuth();
 
   const instaHandle = (brand.instagramHandle || 'invobill.official').replace(/^@/, '');
@@ -473,123 +481,133 @@ export const Footer: React.FC<FooterProps> = ({
             </div>
           </div>
 
-          {/* Column 2: Product */}
+          {/* Column 2: Templates & Tool */}
           <div>
             <h4 className="text-xs font-bold text-[var(--foreground)] mb-4">
-              Product
+              Free Templates
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-sm text-[var(--muted-foreground)]">
               <li>
-                <a href="#features" className="hover:text-[var(--foreground)] transition-colors">
-                  Features
-                </a>
-              </li>
-              <li>
-                {onOpenPlans ? (
-                  <button
-                    type="button"
-                    onClick={onOpenPlans}
-                    className="hover:text-[var(--foreground)] transition-colors text-left cursor-pointer"
-                  >
-                    Plans &amp; Pricing
-                  </button>
-                ) : (
-                  <a href="#pricing" className="hover:text-[var(--foreground)] transition-colors">
-                    Plans &amp; Pricing
-                  </a>
-                )}
-              </li>
-              <li>
-                <a href="#how-it-works" className="hover:text-[var(--foreground)] transition-colors">
-                  How It Works
-                </a>
-              </li>
-              <li>
-                <a href="#features" className="hover:text-[var(--foreground)] transition-colors">
-                  Invoice Templates
-                </a>
-              </li>
-              <li>
-                <a href="#signin" className="hover:text-[var(--foreground)] transition-colors">
-                  Sign In
-                </a>
-              </li>
-              <li>
-                <div className="flex items-center gap-1.5">
-                  <a href="#signup" className="hover:text-[var(--foreground)] transition-colors">
-                    Create Account
-                  </a>
-                  <a
-                    href="/signup"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title="Open Sign Up section in another tab"
-                    className="text-[var(--muted-foreground)] hover:text-orange-600 transition-colors inline-flex items-center"
-                  >
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-              </li>
-              {onOpenDashboard && (
-                <li>
-                  <button
-                    onClick={onOpenDashboard}
-                    className="hover:text-[var(--foreground)] transition-colors text-left cursor-pointer"
-                  >
-                    Invoices Dashboard
-                  </button>
-                </li>
-              )}
-              <li>
-                <button
-                  onClick={onOpenGenerator}
-                  className="hover:text-orange-500 font-semibold transition-colors text-left cursor-pointer"
+                <a
+                  href="/invoice-generator"
+                  onClick={(e) => handleRouteLink(e, '/invoice-generator')}
+                  className="hover:text-orange-500 font-semibold transition-colors"
                 >
-                  Live Generator →
-                </button>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 3: Company & Legal */}
-          <div>
-            <h4 className="text-xs font-bold text-[var(--foreground)] mb-4">
-              Company &amp; Legal
-            </h4>
-            <ul className="space-y-2.5 text-xs sm:text-sm text-[var(--muted-foreground)]">
-              <li>
-                <a href="#about" className="hover:text-[var(--foreground)] transition-colors">
-                  About Invobill
-                </a>
-              </li>
-              <li>
-                <a href="#faq" className="hover:text-[var(--foreground)] transition-colors">
-                  FAQ &amp; Support
+                  Invoice Generator →
                 </a>
               </li>
               <li>
                 <a
-                  href={instaUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[var(--foreground)] transition-colors inline-flex items-center gap-1.5"
+                  href="/templates"
+                  onClick={(e) => handleRouteLink(e, '/templates')}
+                  className="hover:text-[var(--foreground)] transition-colors"
                 >
-                  <span>Instagram (@{instaHandle})</span>
+                  All Invoice Templates
                 </a>
               </li>
-              {onOpenPrivacy && (
-                <li>
-                  <button
-                    onClick={onOpenPrivacy}
-                    className="hover:text-[var(--foreground)] transition-colors text-left cursor-pointer"
-                  >
-                    Privacy Policy
-                  </button>
-                </li>
-              )}
+              <li>
+                <a
+                  href="/templates/freelancer-invoice"
+                  onClick={(e) => handleRouteLink(e, '/templates/freelancer-invoice')}
+                  className="hover:text-[var(--foreground)] transition-colors"
+                >
+                  Freelancer Invoice
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/templates/gst-invoice"
+                  onClick={(e) => handleRouteLink(e, '/templates/gst-invoice')}
+                  className="hover:text-[var(--foreground)] transition-colors"
+                >
+                  GST Invoice Format
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/templates/tailor-bill"
+                  onClick={(e) => handleRouteLink(e, '/templates/tailor-bill')}
+                  className="hover:text-[var(--foreground)] transition-colors"
+                >
+                  Tailor Bill Format
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/templates/photographer-invoice"
+                  onClick={(e) => handleRouteLink(e, '/templates/photographer-invoice')}
+                  className="hover:text-[var(--foreground)] transition-colors"
+                >
+                  Photographer Invoice
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/templates/tutor-fee-invoice"
+                  onClick={(e) => handleRouteLink(e, '/templates/tutor-fee-invoice')}
+                  className="hover:text-[var(--foreground)] transition-colors"
+                >
+                  Tutor Fee Invoice
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/templates/home-baker-bill"
+                  onClick={(e) => handleRouteLink(e, '/templates/home-baker-bill')}
+                  className="hover:text-[var(--foreground)] transition-colors"
+                >
+                  Home Baker Bill
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 3: Resources & Legal */}
+          <div>
+            <h4 className="text-xs font-bold text-[var(--foreground)] mb-4">
+              Guides &amp; Company
+            </h4>
+            <ul className="space-y-2.5 text-xs sm:text-sm text-[var(--muted-foreground)]">
+              <li>
+                <a
+                  href="/blog"
+                  onClick={(e) => handleRouteLink(e, '/blog')}
+                  className="hover:text-[var(--foreground)] transition-colors"
+                >
+                  Invoicing &amp; GST Blog
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/about"
+                  onClick={(e) => handleRouteLink(e, '/about')}
+                  className="hover:text-[var(--foreground)] transition-colors"
+                >
+                  About Invobill
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/contact"
+                  onClick={(e) => handleRouteLink(e, '/contact')}
+                  className="hover:text-[var(--foreground)] transition-colors"
+                >
+                  Contact Support
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/privacy"
+                  onClick={(e) => handleRouteLink(e, '/privacy')}
+                  className="hover:text-[var(--foreground)] transition-colors"
+                >
+                  Privacy Policy
+                </a>
+              </li>
               {onOpenTerms && (
                 <li>
                   <button
+                    type="button"
                     onClick={onOpenTerms}
                     className="hover:text-[var(--foreground)] transition-colors text-left cursor-pointer"
                   >
@@ -597,22 +615,45 @@ export const Footer: React.FC<FooterProps> = ({
                   </button>
                 </li>
               )}
-              <li>
+              {onOpenPlans && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={onOpenPlans}
+                    className="hover:text-[var(--foreground)] transition-colors text-left cursor-pointer"
+                  >
+                    Plans &amp; Pricing
+                  </button>
+                </li>
+              )}
+              {onOpenDashboard && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={onOpenDashboard}
+                    className="hover:text-[var(--foreground)] transition-colors text-left cursor-pointer"
+                  >
+                    Invoices Dashboard
+                  </button>
+                </li>
+              )}
+              <li className="flex items-center gap-3 pt-1">
                 <a
                   href="/sitemap.xml"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-orange-500 transition-colors inline-flex items-center gap-1 font-mono text-[11px]"
+                  className="hover:text-orange-500 transition-colors font-mono text-[11px]"
                 >
-                  XML Sitemap
+                  sitemap.xml
                 </a>
-              </li>
-              <li>
+                <span aria-hidden="true">·</span>
                 <a
-                  href={`mailto:${brand.contactEmail || 'hello@invobill.app'}`}
-                  className="hover:text-[var(--foreground)] transition-colors"
+                  href="/llms.txt"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-orange-500 transition-colors font-mono text-[11px]"
                 >
-                  Contact Support
+                  llms.txt
                 </a>
               </li>
             </ul>

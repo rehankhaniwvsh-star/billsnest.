@@ -26,7 +26,10 @@ export const ReceiptLogoIcon: React.FC<{
     >
       <img
         src={INVOBILL_ICON_ASSET}
-        alt="Invobill Icon"
+        alt="Invobill orange receipt logo"
+        width={44}
+        height={44}
+        decoding="async"
         className="w-full h-full object-contain select-none pointer-events-none drop-shadow-sm"
         onError={(e) => {
           // Graceful fallback to original uploaded asset
