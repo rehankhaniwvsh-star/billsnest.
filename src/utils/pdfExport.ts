@@ -1,8 +1,7 @@
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
 import { InvoiceData } from '../types';
 import { buildUpiUri, generateUpiQrDataUrl } from './upi';
 import { calculateInvoiceMath } from './invoiceCalculations';
+import { formatAmountInWords } from './indianAmountWords';
 
 const escapeHtml = (value?: string | number | null): string => {
   if (value === undefined || value === null) return '';
@@ -235,6 +234,65 @@ const buildOffscreenInvoiceCanvas = async (
       </div>
     `;
 
+  const hasHsnColumn = (invoice.items || []).some((i) => Boolean(i.hsnCode?.trim()));
+  const taxBreakdownHtml =
+    taxRate > 0
+      ? isTaxDeduct
+        ? `
+          <div style="display: flex; justify-content: space-between; color: #E11D48;">
+            <span>Tax Deduction (TDS -${taxRate}%)</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #E11D48;">
+              -${escapeHtml(currencySymbol)}${taxAmount.toLocaleString('en-IN')}
+            </span>
+          </div>
+        `
+        : invoice.gstMode === 'cgst_sgst'
+        ? `
+          <div style="display: flex; justify-content: space-between; color: #64748B;">
+            <span>CGST (+${taxRate / 2}%)</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #0F172A;">
+              +${escapeHtml(currencySymbol)}${(taxAmount / 2).toLocaleString('en-IN')}
+            </span>
+          </div>
+          <div style="display: flex; justify-content: space-between; color: #64748B;">
+            <span>SGST (+${taxRate / 2}%)</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #0F172A;">
+              +${escapeHtml(currencySymbol)}${(taxAmount / 2).toLocaleString('en-IN')}
+            </span>
+          </div>
+        `
+        : invoice.gstMode === 'igst'
+        ? `
+          <div style="display: flex; justify-content: space-between; color: #64748B;">
+            <span>IGST (+${taxRate}%)</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #0F172A;">
+              +${escapeHtml(currencySymbol)}${taxAmount.toLocaleString('en-IN')}
+            </span>
+          </div>
+        `
+        : `
+          <div style="display: flex; justify-content: space-between; color: #64748B;">
+            <span>Tax (+${taxRate}%)</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #0F172A;">
+              +${escapeHtml(currencySymbol)}${taxAmount.toLocaleString('en-IN')}
+            </span>
+          </div>
+        `
+      : '';
+
+  const amountInWordsHtml = invoice.showAmountInWords
+    ? `
+      <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px;">
+        <div style="font-size: 9px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px;">
+          Amount in Words
+        </div>
+        <div style="font-size: 11.5px; font-weight: 700; color: #0F172A;">
+          ${escapeHtml(formatAmountInWords(grandTotal, currencySymbol))}
+        </div>
+      </div>
+    `
+    : '';
+
   const hasBankSection =
     invoice.showBankDetails !== false &&
     bank &&
@@ -279,6 +337,11 @@ const buildOffscreenInvoiceCanvas = async (
                 ? `<div style="font-size: 11.5px; color: #64748B; margin-top: 4px; white-space: pre-line; line-height: 1.45;">${escapeHtml(invoice.clientAddress)}</div>`
                 : ''
             }
+            ${
+              invoice.placeOfSupply
+                ? `<div style="font-size: 11px; font-weight: 600; color: #334155; margin-top: 4px;">Place of Supply: ${escapeHtml(invoice.placeOfSupply)}</div>`
+                : ''
+            }
           </div>
 
           <div style="text-align: right; min-width: 35%;">
@@ -310,6 +373,7 @@ const buildOffscreenInvoiceCanvas = async (
               <tr style="border-bottom: 2px solid ${primaryHex}; font-size: 10px; font-weight: 800; color: ${primaryHex}; text-transform: uppercase; letter-spacing: 0.06em;">
                 <th style="padding: 10px 8px 10px 0; width: 32px;">#</th>
                 <th style="padding: 10px 10px;">DESCRIPTION</th>
+                ${hasHsnColumn ? `<th style="padding: 10px 10px; width: 92px;">HSN/SAC</th>` : ''}
                 <th style="padding: 10px 10px; text-align: center; width: 64px;">QTY</th>
                 <th style="padding: 10px 10px; text-align: right; width: 112px;">RATE</th>
                 <th style="padding: 10px 0 10px 10px; text-align: right; width: 120px;">AMOUNT</th>
@@ -326,14 +390,21 @@ const buildOffscreenInvoiceCanvas = async (
                   <td style="padding: 12px 10px; font-weight: 600; color: #0F172A; line-height: 1.4;">
                     ${escapeHtml(item.description || 'Deliverable')}
                   </td>
+                  ${
+                    hasHsnColumn
+                      ? `<td style="padding: 12px 10px; font-family: 'IBM Plex Mono', monospace; color: #64748B; font-size: 11px;">${escapeHtml(
+                          item.hsnCode?.trim() || '—'
+                        )}</td>`
+                      : ''
+                  }
                   <td style="padding: 12px 10px; text-align: center; color: #475569; font-weight: 500;">
                     ${item.quantity || 1}
                   </td>
                   <td style="padding: 12px 10px; text-align: right; font-family: 'IBM Plex Mono', monospace; color: #334155; font-weight: 500;">
-                    ${escapeHtml(currencySymbol)}${(item.rate || 0).toLocaleString()}
+                    ${escapeHtml(currencySymbol)}${(item.rate || 0).toLocaleString('en-IN')}
                   </td>
                   <td style="padding: 12px 0 12px 10px; text-align: right; font-family: 'IBM Plex Mono', monospace; font-weight: 700; color: #0F172A;">
-                    ${escapeHtml(currencySymbol)}${((item.quantity || 1) * (item.rate || 0)).toLocaleString()}
+                    ${escapeHtml(currencySymbol)}${((item.quantity || 1) * (item.rate || 0)).toLocaleString('en-IN')}
                   </td>
                 </tr>
               `
@@ -344,12 +415,12 @@ const buildOffscreenInvoiceCanvas = async (
         </div>
 
         <!-- Summary / Totals Row -->
-        <div style="display: flex; flex-direction: column; align-items: flex-end; margin-top: 18px; margin-bottom: 22px;">
+        <div style="display: flex; flex-direction: column; align-items: flex-end; margin-top: 18px; margin-bottom: 16px;">
           <div style="width: 280px; display: flex; flex-direction: column; gap: 6px; font-size: 12px;">
             <div style="display: flex; justify-content: space-between; color: #64748B;">
               <span>Subtotal</span>
               <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #0F172A;">
-                ${escapeHtml(currencySymbol)}${subtotal.toLocaleString()}
+                ${escapeHtml(currencySymbol)}${subtotal.toLocaleString('en-IN')}
               </span>
             </div>
 
@@ -359,7 +430,7 @@ const buildOffscreenInvoiceCanvas = async (
               <div style="display: flex; justify-content: space-between; color: #059669;">
                 <span>Discount ${discountType === 'percentage' ? `(-${rawDiscount}%)` : ''}</span>
                 <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600;">
-                  -${escapeHtml(currencySymbol)}${discountValue.toLocaleString()}
+                  -${escapeHtml(currencySymbol)}${discountValue.toLocaleString('en-IN')}
                 </span>
               </div>
             `
@@ -372,36 +443,27 @@ const buildOffscreenInvoiceCanvas = async (
               <div style="display: flex; justify-content: space-between; color: #64748B; font-size: 11px; border-top: 1px dashed #E2E8F0; padding-top: 4px;">
                 <span>Net Taxable Base</span>
                 <span style="font-family: 'IBM Plex Mono', monospace;">
-                  ${escapeHtml(currencySymbol)}${taxableAmount.toLocaleString()}
+                  ${escapeHtml(currencySymbol)}${taxableAmount.toLocaleString('en-IN')}
                 </span>
               </div>
             `
                 : ''
             }
 
-            ${
-              taxRate > 0
-                ? `
-              <div style="display: flex; justify-content: space-between; color: ${isTaxDeduct ? '#E11D48' : '#64748B'};">
-                <span>${isTaxDeduct ? `Tax Deduction (TDS -${taxRate}%)` : `Tax (+${taxRate}%)`}</span>
-                <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: ${isTaxDeduct ? '#E11D48' : '#0F172A'};">
-                  ${isTaxDeduct ? '-' : '+'}${escapeHtml(currencySymbol)}${taxAmount.toLocaleString()}
-                </span>
-              </div>
-            `
-                : ''
-            }
+            ${taxBreakdownHtml}
 
             <div style="height: 1px; background: #E2E8F0; margin: 4px 0;"></div>
 
             <div style="display: flex; justify-content: space-between; align-items: baseline;">
               <span style="font-size: 14px; font-weight: 700; color: #0F172A;">Total Due</span>
               <span style="font-size: 18px; font-weight: 800; font-family: 'IBM Plex Mono', monospace; color: ${primaryHex};">
-                ${escapeHtml(currencySymbol)}${grandTotal.toLocaleString()}
+                ${escapeHtml(currencySymbol)}${grandTotal.toLocaleString('en-IN')}
               </span>
             </div>
           </div>
         </div>
+
+        ${amountInWordsHtml}
 
         <!-- Bank & Payment Details Card with Integrated UPI QR Code -->
         ${
@@ -535,10 +597,10 @@ const buildOffscreenInvoiceCanvas = async (
     </div>
 
     ${
-      invoice.hideWatermark
+      invoice.hideWatermark !== false
         ? '<div style="height: 20px;"></div>'
-        : `<div style="text-align: center; font-size: 10.5px; color: #94A3B8; padding: 12px 40px 24px 40px;">
-            Powered by ${escapeHtml(brandName || 'Invobill')} • Professional Branded Invoicing
+        : `<div style="text-align: center; font-size: 9.5px; color: #94A3B8; padding: 10px 40px 20px 40px;">
+            Made with ${escapeHtml(brandName || 'Invobill')}
           </div>`
     }
   `;
@@ -552,6 +614,7 @@ const buildOffscreenInvoiceCanvas = async (
   };
 
   try {
+    const { default: html2canvas } = await import('html2canvas');
     const canvas = await html2canvas(container, {
       scale: 2,
       useCORS: true,
@@ -577,6 +640,7 @@ export const downloadInvoicePdf = async (
     const { canvas, cleanup } = await buildOffscreenInvoiceCanvas(invoice, brandName);
     try {
       const imgData = canvas.toDataURL('image/png');
+      const { default: jsPDF } = await import('jspdf');
       const pdf = new jsPDF({
         orientation: 'portrait',
         unit: 'mm',
@@ -643,6 +707,7 @@ const runDirectJsPdfFallback = async (
   brandName: string,
   upiQrDataUrl: string
 ) => {
+  const { default: jsPDF } = await import('jspdf');
   const doc = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',
@@ -681,7 +746,7 @@ const runDirectJsPdfFallback = async (
   doc.setFontSize(8.5);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(100, 116, 139);
-  doc.text(invoice.businessEmail || 'billing@invobill.app', 28, 24);
+  doc.text(invoice.businessEmail || 'invobills@gmail.com', 28, 24);
 
   doc.setTextColor(15, 23, 42);
   doc.setFontSize(13);
@@ -729,6 +794,15 @@ const runDirectJsPdfFallback = async (
     });
   }
 
+  if (invoice.placeOfSupply) {
+    y += 4.5;
+    doc.setFontSize(8.5);
+    doc.setTextColor(51, 65, 85);
+    doc.text(`Place of Supply: ${invoice.placeOfSupply}`, 15, y);
+  }
+
+  const fallbackHasHsn = (invoice.items || []).some((i) => Boolean(i.hsnCode?.trim()));
+
   y += 10;
   doc.setFillColor(248, 250, 252);
   doc.rect(15, y, 180, 8, 'F');
@@ -736,7 +810,10 @@ const runDirectJsPdfFallback = async (
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(100, 116, 139);
   doc.text('DESCRIPTION', 18, y + 5.5);
-  doc.text('QTY', 125, y + 5.5, { align: 'center' });
+  if (fallbackHasHsn) {
+    doc.text('HSN/SAC', 102, y + 5.5);
+  }
+  doc.text('QTY', 128, y + 5.5, { align: 'center' });
   doc.text('RATE', 160, y + 5.5, { align: 'right' });
   doc.text('AMOUNT', 192, y + 5.5, { align: 'right' });
 
@@ -749,9 +826,12 @@ const runDirectJsPdfFallback = async (
     const amt = (item.quantity || 1) * (item.rate || 0);
     y += 7;
     doc.text(item.description || 'Deliverable', 18, y);
-    doc.text(String(item.quantity || 1), 125, y, { align: 'center' });
-    doc.text(`${safeCurrency}${item.rate.toLocaleString()}`, 160, y, { align: 'right' });
-    doc.text(`${safeCurrency}${amt.toLocaleString()}`, 192, y, { align: 'right' });
+    if (fallbackHasHsn) {
+      doc.text(item.hsnCode?.trim() || '-', 102, y);
+    }
+    doc.text(String(item.quantity || 1), 128, y, { align: 'center' });
+    doc.text(`${safeCurrency}${item.rate.toLocaleString('en-IN')}`, 160, y, { align: 'right' });
+    doc.text(`${safeCurrency}${amt.toLocaleString('en-IN')}`, 192, y, { align: 'right' });
 
     doc.setDrawColor(241, 245, 249);
     doc.line(15, y + 2, 195, y + 2);
@@ -763,7 +843,7 @@ const runDirectJsPdfFallback = async (
   doc.setTextColor(100, 116, 139);
   doc.text('Subtotal:', 160, y, { align: 'right' });
   doc.setTextColor(15, 23, 42);
-  doc.text(`${safeCurrency}${math.subtotal.toLocaleString()}`, 192, y, { align: 'right' });
+  doc.text(`${safeCurrency}${math.subtotal.toLocaleString('en-IN')}`, 192, y, { align: 'right' });
 
   if (math.discountValue > 0) {
     y += 6;
@@ -771,20 +851,38 @@ const runDirectJsPdfFallback = async (
     const discLabel =
       math.discountType === 'percentage' ? `Discount (${math.rawDiscount}%):` : 'Discount:';
     doc.text(discLabel, 160, y, { align: 'right' });
-    doc.text(`-${safeCurrency}${math.discountValue.toLocaleString()}`, 192, y, { align: 'right' });
+    doc.text(`-${safeCurrency}${math.discountValue.toLocaleString('en-IN')}`, 192, y, { align: 'right' });
   }
 
   if (math.taxRate > 0) {
-    y += 6;
     if (math.isTaxDeduct) {
+      y += 6;
       doc.setTextColor(225, 29, 72);
       doc.text(`Tax Deducted (TDS -${math.taxRate}%):`, 160, y, { align: 'right' });
-      doc.text(`-${safeCurrency}${math.taxAmount.toLocaleString()}`, 192, y, { align: 'right' });
+      doc.text(`-${safeCurrency}${math.taxAmount.toLocaleString('en-IN')}`, 192, y, { align: 'right' });
+    } else if (invoice.gstMode === 'cgst_sgst') {
+      y += 6;
+      doc.setTextColor(100, 116, 139);
+      doc.text(`CGST (+${math.taxRate / 2}%):`, 160, y, { align: 'right' });
+      doc.setTextColor(15, 23, 42);
+      doc.text(`+${safeCurrency}${(math.taxAmount / 2).toLocaleString('en-IN')}`, 192, y, { align: 'right' });
+      y += 6;
+      doc.setTextColor(100, 116, 139);
+      doc.text(`SGST (+${math.taxRate / 2}%):`, 160, y, { align: 'right' });
+      doc.setTextColor(15, 23, 42);
+      doc.text(`+${safeCurrency}${(math.taxAmount / 2).toLocaleString('en-IN')}`, 192, y, { align: 'right' });
+    } else if (invoice.gstMode === 'igst') {
+      y += 6;
+      doc.setTextColor(100, 116, 139);
+      doc.text(`IGST (+${math.taxRate}%):`, 160, y, { align: 'right' });
+      doc.setTextColor(15, 23, 42);
+      doc.text(`+${safeCurrency}${math.taxAmount.toLocaleString('en-IN')}`, 192, y, { align: 'right' });
     } else {
+      y += 6;
       doc.setTextColor(100, 116, 139);
       doc.text(`Tax (+${math.taxRate}%):`, 160, y, { align: 'right' });
       doc.setTextColor(15, 23, 42);
-      doc.text(`+${safeCurrency}${math.taxAmount.toLocaleString()}`, 192, y, { align: 'right' });
+      doc.text(`+${safeCurrency}${math.taxAmount.toLocaleString('en-IN')}`, 192, y, { align: 'right' });
     }
   }
 
@@ -794,7 +892,20 @@ const runDirectJsPdfFallback = async (
   doc.setTextColor(15, 23, 42);
   doc.text('Total Due:', 160, y, { align: 'right' });
   doc.setTextColor(r, g, b);
-  doc.text(`${safeCurrency}${math.grandTotal.toLocaleString()}`, 192, y, { align: 'right' });
+  doc.text(`${safeCurrency}${math.grandTotal.toLocaleString('en-IN')}`, 192, y, { align: 'right' });
+
+  if (invoice.showAmountInWords) {
+    y += 7;
+    doc.setFontSize(8.5);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(51, 65, 85);
+    const wordsLine = `Amount in Words: ${formatAmountInWords(math.grandTotal, invoice.currency)}`;
+    const wrapped = doc.splitTextToSize(wordsLine, 180);
+    wrapped.forEach((line: string) => {
+      doc.text(line, 15, y);
+      y += 4.5;
+    });
+  }
 
   const bankDetails = invoice.bankDetails;
   if (bankDetails && invoice.showBankDetails !== false) {
@@ -840,10 +951,10 @@ const runDirectJsPdfFallback = async (
     }
   }
 
-  if (!invoice.hideWatermark) {
-    doc.setFontSize(8);
+  if (invoice.hideWatermark === false) {
+    doc.setFontSize(7.5);
     doc.setTextColor(148, 163, 184);
-    doc.text(`Powered by ${brandName || 'Invobill'} • Professional Branded Invoicing`, 105, 282, {
+    doc.text(`Made with ${brandName || 'Invobill'}`, 105, 282, {
       align: 'center',
     });
   }

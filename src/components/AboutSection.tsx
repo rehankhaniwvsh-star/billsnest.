@@ -31,7 +31,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
     : `About ${brandName}`;
   const paragraph1Text = sanitizeText(
     about.paragraph1 ||
-      `${brandName} was created with a clear mission: provide creators, freelancers, and growing agencies with high-end, bespoke invoice generation that is 100% royalty-free and unrestricted.`
+      `${brandName} was created with a clear mission: provide creators, freelancers, and small businesses with clean invoice generation that is free for personal and commercial use.`
   );
   const paragraph2Text = sanitizeText(
     about.paragraph2 ||
@@ -61,19 +61,19 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
               {paragraph2Text}
             </p>
 
-            {/* Non-copyright / Royalty-Free Promise Banner */}
+            {/* Personal & commercial use note */}
             <div className="pt-4 flex flex-wrap items-center gap-4 text-xs font-medium text-[var(--muted-foreground)]">
               <div className="flex items-center gap-2">
                 <span className="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-600 flex items-center justify-center">
                   <ShieldCheck className="w-3 h-3" />
                 </span>
-                <span>100% Non-Copyright & Royalty-Free</span>
+                <span>Free for personal and commercial use</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="w-5 h-5 rounded-full bg-orange-500/15 text-orange-600 flex items-center justify-center">
                   <HeartHandshake className="w-3 h-3" />
                 </span>
-                <span>Unrestricted Commercial Use</span>
+                <span>No Watermarks on PDF Downloads</span>
               </div>
             </div>
           </div>

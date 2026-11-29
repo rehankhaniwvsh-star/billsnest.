@@ -1,8 +1,6 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BrandSettings, FooterRatingEntry } from '../types';
 import {
-  Lock,
-  Unlock,
   ExternalLink,
   Star,
   Send,
@@ -70,12 +68,12 @@ export const Footer: React.FC<FooterProps> = ({
       onNavigate(path);
     }
   };
-  const { currentUser } = useAuth();
+  const { isAuthenticated } = useAuth();
 
   const instaHandle = (brand.instagramHandle || 'invobill.official').replace(/^@/, '');
   const instaUrl = `https://www.instagram.com/${instaHandle}/`;
 
-  const [selectedRating, setSelectedRating] = useState<number>(5);
+  const [selectedRating, setSelectedRating] = useState<number>(0);
   const [hoveredRating, setHoveredRating] = useState<number>(0);
   const [authorName, setAuthorName] = useState<string>('');
   const [message, setMessage] = useState<string>('');
@@ -96,12 +94,6 @@ export const Footer: React.FC<FooterProps> = ({
     }
     return [];
   });
-
-  useEffect(() => {
-    if (currentUser?.name && !authorName) {
-      setAuthorName(currentUser.name);
-    }
-  }, [currentUser?.name]);
 
   useEffect(() => {
     let active = true;
@@ -127,12 +119,6 @@ export const Footer: React.FC<FooterProps> = ({
     };
   }, []);
 
-  const averageRating = useMemo(() => {
-    if (ratings.length === 0) return null;
-    const sum = ratings.reduce((acc, item) => acc + (Number(item.rating) || 0), 0);
-    return (sum / ratings.length).toFixed(1);
-  }, [ratings]);
-
   const activeStarValue = hoveredRating || selectedRating;
 
   const handleCopyInstagram = () => {
@@ -151,7 +137,7 @@ export const Footer: React.FC<FooterProps> = ({
     setSubmitSuccess(null);
 
     const trimmedMessage = message.trim();
-    const trimmedName = (authorName || currentUser?.name || '').trim() || 'Invobill User';
+    const trimmedName = authorName.trim() || 'Invobill User';
 
     if (selectedRating < 1 || selectedRating > 5) {
       setSubmitError('Please select a star rating from 1 to 5.');
@@ -213,7 +199,8 @@ export const Footer: React.FC<FooterProps> = ({
     });
 
     setMessage('');
-    setSubmitSuccess('Thanks for rating Invobill! Your review has been shared.');
+    setSelectedRating(0);
+    setSubmitSuccess('Thanks for your feedback! Your note has been recorded.');
     setIsSubmitting(false);
   };
 
@@ -234,21 +221,6 @@ export const Footer: React.FC<FooterProps> = ({
                     Pick a rating and leave a quick message to help us improve {brand.brandName || 'Invobill'}.
                   </p>
                 </div>
-
-                {averageRating ? (
-                  <div className="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] font-mono tabular-nums">
-                    <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                    <span className="font-bold text-[var(--foreground)]">{averageRating}/5</span>
-                    <span aria-hidden="true">·</span>
-                    <span>
-                      {ratings.length} {ratings.length === 1 ? 'review' : 'reviews'}
-                    </span>
-                  </div>
-                ) : (
-                  <span className="text-xs text-[var(--muted-foreground)]">
-                    Be the first to rate
-                  </span>
-                )}
               </div>
 
               {/* Interactive 5-Star Selector */}
@@ -287,8 +259,10 @@ export const Footer: React.FC<FooterProps> = ({
                   })}
                 </div>
 
-                <span className="text-xs font-semibold text-[var(--foreground)] tabular-nums">
-                  {activeStarValue}/5 · {RATING_LABELS[activeStarValue]}
+                <span className="text-xs font-semibold text-[var(--muted-foreground)] tabular-nums">
+                  {activeStarValue > 0
+                    ? `${activeStarValue}/5 · ${RATING_LABELS[activeStarValue]}`
+                    : 'Select 1–5 stars'}
                 </span>
               </div>
 
@@ -453,7 +427,7 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
 
         {/* Navigation Columns */}
-        <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr_1fr] gap-10 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-[1.6fr_1fr_1fr_1fr] gap-10 mb-12">
           {/* Column 1: Brand Info */}
           <div className="space-y-4">
             <BrandLogo
@@ -502,7 +476,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={(e) => handleRouteLink(e, '/templates')}
                   className="hover:text-[var(--foreground)] transition-colors"
                 >
-                  All Invoice Templates
+                  All 15 Templates
                 </a>
               </li>
               <li>
@@ -525,44 +499,125 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <a
-                  href="/templates/tailor-bill"
-                  onClick={(e) => handleRouteLink(e, '/templates/tailor-bill')}
+                  href="/templates/tax-invoice"
+                  onClick={(e) => handleRouteLink(e, '/templates/tax-invoice')}
                   className="hover:text-[var(--foreground)] transition-colors"
                 >
-                  Tailor Bill Format
+                  Tax Invoice Format
                 </a>
               </li>
               <li>
                 <a
-                  href="/templates/photographer-invoice"
-                  onClick={(e) => handleRouteLink(e, '/templates/photographer-invoice')}
+                  href="/templates/proforma-invoice"
+                  onClick={(e) => handleRouteLink(e, '/templates/proforma-invoice')}
                   className="hover:text-[var(--foreground)] transition-colors"
                 >
-                  Photographer Invoice
+                  Proforma Invoice
                 </a>
               </li>
               <li>
                 <a
-                  href="/templates/tutor-fee-invoice"
-                  onClick={(e) => handleRouteLink(e, '/templates/tutor-fee-invoice')}
+                  href="/templates/quotation"
+                  onClick={(e) => handleRouteLink(e, '/templates/quotation')}
                   className="hover:text-[var(--foreground)] transition-colors"
                 >
-                  Tutor Fee Invoice
+                  Quotation Format
                 </a>
               </li>
               <li>
                 <a
-                  href="/templates/home-baker-bill"
-                  onClick={(e) => handleRouteLink(e, '/templates/home-baker-bill')}
+                  href="/templates/rent-receipt"
+                  onClick={(e) => handleRouteLink(e, '/templates/rent-receipt')}
                   className="hover:text-[var(--foreground)] transition-colors"
                 >
-                  Home Baker Bill
+                  Rent Receipt (HRA)
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* Column 3: Resources & Legal */}
+          {/* Column 3: Free Billing Tools */}
+          <div>
+            <h4 className="text-xs font-bold text-[var(--foreground)] mb-4">
+              Free Tools &amp; Bills
+            </h4>
+            <ul className="space-y-2.5 text-xs sm:text-sm text-[var(--muted-foreground)]">
+              <li>
+                <a
+                  href="/tools"
+                  onClick={(e) => handleRouteLink(e, '/tools')}
+                  className="hover:text-orange-500 font-semibold transition-colors"
+                >
+                  All Free Tools →
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/tools/gst-calculator"
+                  onClick={(e) => handleRouteLink(e, '/tools/gst-calculator')}
+                  className="hover:text-[var(--foreground)] transition-colors"
+                >
+                  GST Calculator
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/tools/amount-to-words"
+                  onClick={(e) => handleRouteLink(e, '/tools/amount-to-words')}
+                  className="hover:text-[var(--foreground)] transition-colors"
+                >
+                  Amount to Words
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/tools/upi-qr-generator"
+                  onClick={(e) => handleRouteLink(e, '/tools/upi-qr-generator')}
+                  className="hover:text-[var(--foreground)] transition-colors"
+                >
+                  UPI QR Generator
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/tools/invoice-number-generator"
+                  onClick={(e) => handleRouteLink(e, '/tools/invoice-number-generator')}
+                  className="hover:text-[var(--foreground)] transition-colors"
+                >
+                  Invoice Number Tool
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/templates/payment-receipt"
+                  onClick={(e) => handleRouteLink(e, '/templates/payment-receipt')}
+                  className="hover:text-[var(--foreground)] transition-colors"
+                >
+                  Payment Receipt
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/templates/clinic-bill"
+                  onClick={(e) => handleRouteLink(e, '/templates/clinic-bill')}
+                  className="hover:text-[var(--foreground)] transition-colors"
+                >
+                  Clinic &amp; Doctor Bill
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/templates/restaurant-bill"
+                  onClick={(e) => handleRouteLink(e, '/templates/restaurant-bill')}
+                  className="hover:text-[var(--foreground)] transition-colors"
+                >
+                  Restaurant Bill
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 4: Resources & Legal */}
           <div>
             <h4 className="text-xs font-bold text-[var(--foreground)] mb-4">
               Guides &amp; Company
@@ -575,6 +630,15 @@ export const Footer: React.FC<FooterProps> = ({
                   className="hover:text-[var(--foreground)] transition-colors"
                 >
                   Invoicing &amp; GST Blog
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/compare"
+                  onClick={(e) => handleRouteLink(e, '/compare')}
+                  className="hover:text-[var(--foreground)] transition-colors"
+                >
+                  Invobill vs Alternatives
                 </a>
               </li>
               <li>
@@ -626,7 +690,7 @@ export const Footer: React.FC<FooterProps> = ({
                   </button>
                 </li>
               )}
-              {onOpenDashboard && (
+              {isAuthenticated && onOpenDashboard && (
                 <li>
                   <button
                     type="button"
@@ -657,33 +721,6 @@ export const Footer: React.FC<FooterProps> = ({
                 </a>
               </li>
             </ul>
-          </div>
-
-          {/* Column 4: Admin & CMS */}
-          <div>
-            <h4 className="text-xs font-bold text-[var(--foreground)] mb-4">
-              Owner Access
-            </h4>
-            <button
-              onClick={onOpenCms}
-              className="inline-flex items-center gap-2 text-xs font-semibold px-3.5 py-2 bg-[var(--background)] border border-[var(--border)] rounded-full text-[var(--foreground)] hover:bg-[var(--muted)] transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0"
-              title="Site Owner Admin Panel (PIN Protected)"
-            >
-              {isAdminAuthenticated ? (
-                <>
-                  <Unlock className="w-3.5 h-3.5 text-emerald-500" />
-                  <span>Admin CMS (Unlocked)</span>
-                </>
-              ) : (
-                <>
-                  <Lock className="w-3.5 h-3.5 text-orange-500" />
-                  <span>Admin Portal</span>
-                </>
-              )}
-            </button>
-            <p className="text-[11px] text-[var(--muted-foreground)] mt-2">
-              Protected by master PIN
-            </p>
           </div>
         </div>
 

@@ -7,7 +7,7 @@ export const defaultCmsContent: CmsContent = {
     primaryColor: '#FF5238',
     accentColor: '#FFF0EB',
     backgroundColor: '#FBFBFA',
-    contactEmail: 'hello@invobill.app',
+    contactEmail: 'invobills@gmail.com',
     instagramHandle: 'invobill.official',
     logoLetter: 'I',
     googleSiteVerification: 'googleacb1159f81828443',
@@ -24,7 +24,7 @@ export const defaultCmsContent: CmsContent = {
     },
   },
   hero: {
-    eyebrow: 'Starter Free · Upgrade Anytime',
+    eyebrow: 'Free Plan · Up to 10 Invoices/Month',
     headlineMain: 'Invoicing that makes your business look',
     headlineAccent: 'as good as it is.',
     subheadline: 'Branded, trackable invoices for freelancers, creators, and agencies — built to feel like a real product, not a spreadsheet.',
@@ -47,12 +47,12 @@ export const defaultCmsContent: CmsContent = {
     eyebrow: 'About Invobill',
     title: 'Built for people who invoice on their own.',
     paragraph1: 'Invobill started from a simple frustration: most free invoicing tools look like spreadsheets wearing a logo. Freelancers, creators, and studios deserve invoices that look like they came from an established business — starting free on day one.',
-    paragraph2: 'Begin on our generous Starter plan at ₹0 / $0 with crisp PDF & PNG downloads and UPI QR codes, or upgrade cleanly to Pro or Business when you want white-label branding, cloud sync, Razorpay checkout, and GST accounting exports.',
+    paragraph2: 'Begin on the Free plan at ₹0 (up to 10 invoices/month, logo upload, basic GST), upgrade to Pro (₹149/mo, 50 invoices/month, watermark-free PDFs & UPI QR), or choose Business (₹499/mo) for unlimited invoices.',
     stats: [
-      { id: '1', number: '₹0', label: 'Starter plan forever' },
+      { id: '1', number: '₹0', label: 'Free plan (10/mo)' },
       { id: '2', number: '3', label: 'Flexible tiers' },
       { id: '3', number: '2 min', label: 'To your first invoice' },
-      { id: '4', number: '24/7', label: 'Client access to invoices' },
+      { id: '4', number: '24/7', label: 'Access from mobile & desktop' },
     ],
   },
   features: {
@@ -144,7 +144,7 @@ export const defaultCmsContent: CmsContent = {
       {
         id: 'faq-1',
         question: 'Can I start using Invobill for free?',
-        answer: 'Yes. The Starter plan is ₹0 / $0 forever with up to 5 invoices per month, 3 saved clients, PDF & PNG export, GST/TDS math, and scannable UPI QR codes. Upgrade to Pro (₹199/mo) or Business (₹499/mo) anytime for unlimited invoices and white-label PDFs.',
+        answer: 'Yes. The Free plan is ₹0 forever with up to 10 invoices per month, 2 basic templates, logo upload, basic GST invoices, and up to 5 saved clients/items (with a small "Made with Invobill" PDF footer). Upgrade to Pro (₹149/mo or ₹1,499/yr) for 50 invoices/month, watermark-free PDFs, UPI QR, and full GST with HSN/SAC codes, or Business (₹499/mo or ₹4,999/yr) for unlimited invoices.',
         category: 'Pricing',
       },
       {
@@ -179,32 +179,7 @@ export const defaultCmsContent: CmsContent = {
       },
     ],
   },
-  testimonials: [
-    {
-      id: 't-1',
-      author: 'Aarav Sharma',
-      role: 'Founder',
-      company: 'Nova Studio',
-      quote: 'Our clients constantly compliment how sleek our invoices look. Invobill made us look like a 50-person agency overnight.',
-      rating: 5,
-    },
-    {
-      id: 't-2',
-      author: 'Elena Rostova',
-      role: 'UI/UX Designer',
-      company: 'Freelance',
-      quote: 'I used to spend 20 minutes formatting PDFs in Figma. Now I generate and send branded invoices in under 60 seconds.',
-      rating: 5,
-    },
-    {
-      id: 't-3',
-      author: 'Marcus Vance',
-      role: 'Creative Director',
-      company: 'Vance Digital',
-      quote: 'The live view status feature alone saved us thousands in unpaid retainer follow-ups. Knowing when a client opened the link is a game changer.',
-      rating: 5,
-    },
-  ],
+  testimonials: [],
   cta: {
     headline: 'Send your first invoice in two minutes.',
     buttonText: "Create invoice — it's free",

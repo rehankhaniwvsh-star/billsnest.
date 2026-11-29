@@ -46,7 +46,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
               Start free. Upgrade only when your invoicing outgrows limits.
             </h2>
             <p className="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
-              Every paid tier includes a 7-day money-back guarantee, instant Razorpay activation, and zero hidden transaction fees on UPI or bank wires.
+              Start on the Free plan (up to 10 invoices/month), upgrade to Pro (50 invoices/month, ₹149/mo or ₹1,499/yr), or choose Business for unlimited monthly invoices.
             </p>
           </div>
 
@@ -105,7 +105,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
               >
                 <span>Annual</span>
                 <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px] font-extrabold">
-                  2 mos free
+                  Save 16%
                 </span>
               </button>
             </div>

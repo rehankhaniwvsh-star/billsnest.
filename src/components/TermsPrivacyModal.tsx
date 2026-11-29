@@ -15,7 +15,7 @@ export const TermsPrivacyModal: React.FC<TermsPrivacyModalProps> = ({
   onClose,
   initialTab = 'privacy',
   brandName = 'Invobill',
-  contactEmail = 'hello@invobill.app',
+  contactEmail = 'invobills@gmail.com',
 }) => {
   const [activeTab, setActiveTab] = React.useState<'privacy' | 'terms'>(initialTab);
 

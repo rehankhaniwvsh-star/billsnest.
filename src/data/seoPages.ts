@@ -1,19 +1,55 @@
 import { InvoiceData } from '../types';
+import {
+  FREE_TOOLS,
+  ROUND3_TEMPLATES,
+  TOOLS_HUB_FAQS,
+  type FreeToolDefinition,
+  type FreeToolSlug,
+} from './round3Data';
 
-export const DEFAULT_SITE_URL = 'https://invobill.vercel.app';
+export { FREE_TOOLS, TOOLS_HUB_FAQS, type FreeToolDefinition, type FreeToolSlug };
+
+export const DEFAULT_SITE_URL = 'https://invobills.vercel.app';
 export const BRAND_NAME = 'Invobill';
 export const BRAND_TAGLINE = 'Invoices, paid faster';
-export const CONTACT_EMAIL = 'hello@invobill.app';
+export const FOUNDER_NAME = 'Sam';
+export const FOUNDER_ROLE = 'Founder & Digital Creator';
+export const BUSINESS_CITY = 'Hyderabad';
+export const BUSINESS_REGION = 'Telangana';
+export const BUSINESS_COUNTRY = 'IN';
+export const BUSINESS_LOCATION = 'Hyderabad, Telangana, India';
+export const CONTACT_EMAIL = 'invobills@gmail.com';
 export const INSTAGRAM_HANDLE = 'invobill.official';
 export const INSTAGRAM_URL = 'https://www.instagram.com/invobill.official/';
-export const LAST_UPDATED_ISO = '2026-11-28';
-export const LAST_UPDATED_DISPLAY = 'November 28, 2026';
+export const LAST_UPDATED_ISO = '2026-11-29';
+export const LAST_UPDATED_DISPLAY = 'November 29, 2026';
 
 export const WHAT_IS_INVOBILL =
   'Invobill is a free online invoice generator for freelancers, tutors, tailors, photographers, home bakers, and small businesses in India. You can create branded invoices, add optional GST fields and UPI QR codes, and download clean PDF bills with no signup and no watermark.';
 
+export const FOUNDER_ORIGIN_STORY =
+  'Invobill was created in Hyderabad by Sam (Founder & Digital Creator) after seeing how many Indian freelancers, boutique tailors, home bakers, photographers, and tutors struggled with bloated accounting apps just to send one clean bill on WhatsApp. The goal was straightforward: build a fast, mobile-first invoice generator where anyone can create a branded PDF in under two minutes with zero forced signup and honest, transparent pricing.';
+
 export const GST_DISCLAIMER =
   'General information only: Invobill provides editable invoice formats and optional tax calculation fields, not tax or legal advice. Please confirm GST invoicing rules, HSN/SAC codes, and filing requirements for your business with a qualified chartered accountant (CA).';
+
+export const HOME_HOW_TO_STEPS = [
+  {
+    num: '01',
+    title: 'Enter your business, client & items',
+    body: 'Type your name or shop details, client info, invoice number, due date, and itemized quantities and rates with live total math.',
+  },
+  {
+    num: '02',
+    title: 'Add optional GST, brand color & UPI QR',
+    body: 'Pick Modern, Classic, or Minimal layout, add optional CGST/SGST or IGST with HSN/SAC codes, and include your UPI ID or bank IFSC.',
+  },
+  {
+    num: '03',
+    title: 'Download clean PDF with no watermark',
+    body: 'Export an A4 PDF or PNG directly from your browser and share it on WhatsApp or email—no signup wall and fast mobile access.',
+  },
+];
 
 export interface FaqEntry {
   question: string;
@@ -58,6 +94,7 @@ export interface BlogPostDefinition {
   title: string;
   meta: PageMetaConfig;
   author: string;
+  authorRole?: string;
   publishedDate: string;
   publishedDisplay: string;
   updatedDate: string;
@@ -74,6 +111,108 @@ export interface BlogPostDefinition {
   }[];
   faqs: FaqEntry[];
 }
+
+export interface ComparisonRow {
+  criterion: string;
+  invobill: string;
+  vyapar: string;
+  zohoInvoice: string;
+  refrens: string;
+}
+
+export const COMPARE_ROWS: ComparisonRow[] = [
+  {
+    criterion: 'Best suited for',
+    invobill: 'Freelancers, tutors, tailors, photographers, home bakers & small shops needing fast browser bills',
+    vyapar: 'Indian retail shops & traders needing desktop/Android inventory and GST accounting [VERIFY]',
+    zohoInvoice: 'Small businesses & freelancers already using or wanting full Zoho client portal billing [VERIFY]',
+    refrens: 'Freelancers & agencies wanting invoicing alongside lead/CRM workflows [VERIFY]',
+  },
+  {
+    criterion: 'Mandatory signup to try',
+    invobill: 'No — open the builder and generate a PDF immediately in your browser',
+    vyapar: 'Account / mobile number sign-in typically required [VERIFY]',
+    zohoInvoice: 'Zoho account signup required [VERIFY]',
+    refrens: 'Account signup required to save/manage invoices [VERIFY]',
+  },
+  {
+    criterion: 'Free plan price & invoice limit',
+    invobill: '₹0 Free plan (up to 10 invoices/month); Pro ₹149/mo (50/mo); Business ₹499/mo (Unlimited)',
+    vyapar: 'Free Android tier with paid desktop & business plans [VERIFY current pricing & limits]',
+    zohoInvoice: 'Historically offered a ₹0 free tier with annual invoice/customer caps [VERIFY current caps]',
+    refrens: 'Free plan with document/feature limits and paid plans [VERIFY current limits & pricing]',
+  },
+  {
+    criterion: 'PDF watermark / branding',
+    invobill: 'Small "Made with Invobill" footer on Free plan (optional); zero watermark on Pro & Business',
+    vyapar: 'Paid plans remove app branding / unlock custom themes [VERIFY]',
+    zohoInvoice: 'Clean customizable templates; check free-tier footer rules [VERIFY]',
+    refrens: 'Branding removal tied to paid tiers [VERIFY]',
+  },
+  {
+    criterion: 'GST format (CGST/SGST/IGST, HSN/SAC, Amount in Words)',
+    invobill: 'Yes — GSTIN, Place of Supply, HSN/SAC column, CGST+SGST / IGST split & Indian-format Amount in Words',
+    vyapar: 'Yes — full GST billing & return reports [VERIFY]',
+    zohoInvoice: 'Yes — Indian GSTIN, HSN/SAC & tax breakup [VERIFY]',
+    refrens: 'Yes — GST invoice format with HSN/SAC & CGST/SGST/IGST [VERIFY]',
+  },
+  {
+    criterion: 'Scannable UPI QR on invoice PDF',
+    invobill: 'Yes — built-in UPI QR code (GPay, PhonePe, Paytm, BHIM) on Pro/Business & editable preview',
+    vyapar: 'Yes — UPI QR supported on bills [VERIFY]',
+    zohoInvoice: 'Supports payment links / UPI integrations [VERIFY]',
+    refrens: 'Supports payment links & UPI details [VERIFY]',
+  },
+  {
+    criterion: 'Browser-first on mobile (no app install)',
+    invobill: 'Yes — works directly in Chrome/Safari on Android, iOS & desktop without installing an app',
+    vyapar: 'Primarily Android & Windows desktop apps [VERIFY web availability]',
+    zohoInvoice: 'Web app + Android/iOS mobile apps [VERIFY]',
+    refrens: 'Web app + mobile browser access [VERIFY]',
+  },
+  {
+    criterion: 'Inventory management & GSTR filing',
+    invobill: 'Not built (focused purely on fast, clean invoicing — confirm filings with your CA)',
+    vyapar: 'Yes — inventory stock tracking & GST reports [VERIFY]',
+    zohoInvoice: 'Invoicing-focused; full accounting/inventory lives in Zoho Books [VERIFY]',
+    refrens: 'Accounting/inventory modules available on paid plans [VERIFY]',
+  },
+  {
+    criterion: 'Data privacy for quick guest bills',
+    invobill: 'Guest drafts stay locally in your browser; optional Google/Email sign-in for cloud sync',
+    vyapar: 'Device/cloud sync tied to user account [VERIFY]',
+    zohoInvoice: 'Cloud-hosted on Zoho servers under your Zoho account [VERIFY]',
+    refrens: 'Cloud-hosted under your Refrens account [VERIFY]',
+  },
+];
+
+export const COMPARE_FAQS: FaqEntry[] = [
+  {
+    question: 'When should I choose Invobill over Vyapar, Zoho Invoice, or Refrens?',
+    answer:
+      'Choose Invobill if you want to create and download a clean Indian PDF or PNG invoice straight from your phone or laptop browser in under two minutes without mandatory signup, app installs, or complex accounting menus.',
+  },
+  {
+    question: 'When might Vyapar or Zoho Books be a better fit than Invobill?',
+    answer:
+      'If your shop needs barcode inventory stock management, purchase order tracking, e-way bills, or direct GSTR-1/GSTR-3B filing reports, dedicated accounting software like Vyapar or Zoho Books (with guidance from your CA) is built for those workflows.',
+  },
+  {
+    question: 'Why are some competitor cells marked [VERIFY] on this page?',
+    answer:
+      'Competitor pricing, free invoice caps, and tier rules change frequently. Rather than guessing or publishing outdated claims, Invobill transparently marks third-party details with [VERIFY] so you can check each vendor’s official pricing page before deciding.',
+  },
+  {
+    question: 'Does Invobill support Indian GST invoices with CGST, SGST, IGST, and HSN/SAC?',
+    answer:
+      'Yes. Invobill’s GST invoice template and builder support Supplier & Client GSTIN, Place of Supply, per-item HSN/SAC codes, intra-state CGST + SGST or inter-state IGST tax breakup, and Indian-format Amount in Words (Lakhs/Crores).',
+  },
+  {
+    question: 'Is Invobill free to test before upgrading?',
+    answer:
+      'Yes. You can open the invoice generator immediately with no signup, test templates, and use the ₹0 Free plan (up to 10 invoices/month). Paid plans (Pro ₹149/mo, Business ₹499/mo) are completely optional.',
+  },
+];
 
 export const HOME_FAQS: FaqEntry[] = [
   {
@@ -274,30 +413,30 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
     },
     introQuestion: 'How do I make a GST invoice for free online?',
     introAnswer:
-      'To make a GST invoice for free online, open Invobill’s GST invoice template, fill in your business name, address, and GSTIN, add the buyer’s GSTIN and place of supply, enter each item with its HSN or SAC code, set the GST rate (such as 5%, 12%, or 18%), and download a clean PDF with no signup.',
+      'To make a GST invoice for free online, open Invobill’s GST invoice template, fill in your business name, address, and 15-digit GSTIN, add the buyer’s GSTIN and Place of Supply, enter each item with its HSN or SAC code, pick CGST + SGST (intra-state) or IGST (inter-state), and download a clean PDF with Amount in Words.',
     includedFields: [
       'Supplier legal name, address & 15-digit GSTIN',
-      'Buyer name, billing address & GSTIN (for B2B supplies)',
+      'Buyer name, billing address, GSTIN & Place of Supply',
       'Sequential tax invoice number & invoice date',
-      'Line items with HSN/SAC codes, quantity & taxable value',
-      'Tax percentage calculation (e.g., 18% GST — CGST/SGST or IGST note)',
-      'Total invoice value in INR (₹) & payment details',
+      'Dedicated HSN/SAC code column for every line item',
+      'Automatic CGST + SGST (intra-state) or IGST (inter-state) tax split',
+      'Total invoice value in ₹ plus Amount in Words (Indian Lakhs/Crores format)',
     ],
     howToFillSteps: [
       {
-        title: 'Enter supplier and customer GSTIN details',
+        title: 'Enter supplier GSTIN, buyer GSTIN & Place of Supply',
         detail:
-          'Add your registered business name, address, and 15-character GSTIN in the business section, and add your client’s GSTIN and state for B2B billing.',
+          'Add your registered business name, address, and 15-character GSTIN in the business section, plus your client’s GSTIN and Place of Supply (state name and code) for B2B billing.',
       },
       {
-        title: 'Add items with HSN/SAC codes and tax rate',
+        title: 'Add items with HSN/SAC codes and choose CGST+SGST or IGST',
         detail:
-          'Include the relevant HSN (goods) or SAC (services) code beside each line item description, then set the applicable GST tax rate so the total updates automatically.',
+          'Fill each row’s dedicated HSN (goods) or SAC (services) code, set the GST rate (such as 5%, 12%, or 18%), and pick CGST + SGST for same-state supplies or IGST for inter-state supplies.',
       },
       {
-        title: 'Review totals and download your PDF',
+        title: 'Verify Amount in Words and download your PDF',
         detail:
-          'Double-check the subtotal, tax amount, and grand total, add bank or UPI details, and export your watermark-free PDF. Confirm filing rules with your CA.',
+          'Check the automatic Indian-format Amount in Words (Rupees in Thousands, Lakhs, or Crores), attach UPI or bank details, and download your clean PDF. Confirm filing rules with your CA.',
       },
     ],
     showGstNote: true,
@@ -308,48 +447,65 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
           'Yes. You can fill in the GST invoice template and download a clean PDF without signing up or paying any fee.',
       },
       {
-        question: 'Can I include CGST, SGST, or IGST details on the invoice?',
+        question: 'Does the GST template calculate CGST + SGST and IGST separately?',
         answer:
-          'Yes. Set the combined tax rate (such as 18%) for automatic math and specify the CGST/SGST (9% + 9%) or IGST (18%) breakup and Place of Supply in the notes field.',
+          'Yes. Select CGST + SGST for intra-state billing to automatically split the tax rate equally (for example, 9% CGST + 9% SGST on an 18% supply), or select IGST for inter-state billing (18% IGST).',
       },
       {
-        question: 'Where do I add HSN or SAC codes?',
+        question: 'Does the GST invoice include a dedicated HSN/SAC column?',
         answer:
-          'Include the HSN or SAC code directly inside each line item description (for example, "Web Development Services (SAC 998314)") so it prints cleanly in the table.',
+          'Yes. Every line item includes an optional HSN/SAC code field that displays cleanly in its own column on both the live preview and downloaded PDF.',
+      },
+      {
+        question: 'Does it print the grand total as Amount in Words in Indian format?',
+        answer:
+          'Yes. Invobill converts the grand total automatically into Indian Numbering System words (Thousands, Lakhs, and Crores—for example, "Rupees Thirty-Five Thousand Four Hundred Only").',
       },
       {
         question: 'Does Invobill guarantee legal GST compliance?',
         answer:
-          'Invobill provides editable invoice formats and calculation helpers for general convenience, not tax advice. Always verify e-invoicing thresholds and statutory requirements with a qualified chartered accountant.',
-      },
-      {
-        question: 'Is there any watermark on the downloaded GST PDF?',
-        answer:
-          'No. Downloaded PDFs are clean and watermark-free.',
+          'Invobill provides editable invoice formats and calculation helpers for general convenience, not tax advice. Always verify e-invoicing thresholds, HSN digit requirements, and statutory filings with a qualified chartered accountant.',
       },
     ],
     sampleInvoice: {
       id: 'tpl-gst',
       invoiceNumber: 'GST/26-27/019',
       status: 'Draft',
-      issueDate: '2026-11-28',
-      dueDate: '2026-12-12',
+      issueDate: '2026-11-29',
+      dueDate: '2026-12-13',
       currency: '₹',
       businessName: 'Verma Tech Solutions',
       businessLogoLetter: 'V',
       businessEmail: 'billing@vermatech.in',
-      businessAddress: 'Sector 62, Noida, UP · GSTIN: 09ABCDE1234F1Z5',
+      gstNumber: '36ABCDE1234F1Z5',
+      businessAddress: 'HITEC City, Hyderabad, Telangana 500081',
       clientName: 'Aarav Retail Pvt Ltd',
       clientEmail: 'finance@aaravretail.in',
-      clientAddress: 'Connaught Place, New Delhi · GSTIN: 07PQRSX9876K1Z2',
+      clientGst: '36PQRSX9876K1Z2',
+      clientAddress: 'Jubilee Hills, Hyderabad, Telangana 500033',
+      placeOfSupply: 'Telangana (36)',
       items: [
-        { id: 'gst-1', description: 'Website Maintenance Retainer (SAC 998314)', quantity: 1, rate: 20000 },
-        { id: 'gst-2', description: 'Cloud Server Setup & Optimization (SAC 998315)', quantity: 1, rate: 10000 },
+        {
+          id: 'gst-1',
+          description: 'Website Maintenance & Security Retainer',
+          hsnCode: '998314',
+          quantity: 1,
+          rate: 20000,
+        },
+        {
+          id: 'gst-2',
+          description: 'Cloud Server Setup & Optimization',
+          hsnCode: '998315',
+          quantity: 1,
+          rate: 10000,
+        },
       ],
       taxRate: 18,
+      gstMode: 'cgst_sgst',
+      showAmountInWords: true,
       discountAmount: 0,
       notes:
-        'Place of Supply: Delhi (07). IGST @ 18% applied on inter-state supply. Please verify GST details with your CA before filing.',
+        'Intra-state supply within Telangana (36): 9% CGST + 9% SGST applied. Switch to IGST in the builder for inter-state billing. Verify GST details with your CA before filing.',
       themeColor: '#1E3A8A',
       templateStyle: 'Classic',
       hideWatermark: true,
@@ -790,6 +946,7 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
       hideWatermark: true,
     },
   },
+  ...ROUND3_TEMPLATES,
 ];
 
 export const BLOG_POSTS: BlogPostDefinition[] = [
@@ -817,7 +974,8 @@ export const BLOG_POSTS: BlogPostDefinition[] = [
         { name: 'How to Write an Invoice as a Freelancer in India', path: '/blog/how-to-write-invoice-freelancer-india' },
       ],
     },
-    author: 'Invobill Editorial Team',
+    author: FOUNDER_NAME,
+    authorRole: FOUNDER_ROLE,
     publishedDate: '2026-11-28',
     publishedDisplay: 'November 28, 2026',
     updatedDate: LAST_UPDATED_ISO,
@@ -898,7 +1056,8 @@ export const BLOG_POSTS: BlogPostDefinition[] = [
         { name: 'What to Include in a GST Invoice', path: '/blog/what-to-include-gst-invoice' },
       ],
     },
-    author: 'Invobill Editorial Team',
+    author: FOUNDER_NAME,
+    authorRole: FOUNDER_ROLE,
     publishedDate: '2026-11-28',
     publishedDisplay: 'November 28, 2026',
     updatedDate: LAST_UPDATED_ISO,
@@ -971,7 +1130,8 @@ export const BLOG_POSTS: BlogPostDefinition[] = [
         { name: 'How to Ask a Client for Payment Politely', path: '/blog/how-to-ask-client-for-payment-politely' },
       ],
     },
-    author: 'Invobill Editorial Team',
+    author: FOUNDER_NAME,
+    authorRole: FOUNDER_ROLE,
     publishedDate: '2026-11-28',
     publishedDisplay: 'November 28, 2026',
     updatedDate: LAST_UPDATED_ISO,
@@ -1059,18 +1219,37 @@ export const CORE_PAGES: Record<string, PageMetaConfig> = {
     slug: 'templates',
     title: 'Free Invoice Templates for India — PDF Format | Invobill',
     description:
-      'Browse free Indian invoice and bill templates for freelancers, GST billing, tailors, photographers, tutors, and home bakers. Customize online with no signup.',
-    h1: 'Free Invoice & Bill Templates for India (PDF, No Watermark)',
+      'Browse 15 free Indian invoice, bill, quotation & receipt templates—GST, tax invoice, proforma, rent receipt, clinic, restaurant, contractor & more. Free PDF.',
+    h1: 'Free Invoice, Bill & Receipt Templates for India (15 Formats)',
     ogType: 'website',
-    ogLabel: 'INVOICE TEMPLATES',
-    ogSubtitle: 'Freelancer · GST · Tailor · Photographer · Tutor · Home Baker',
+    ogLabel: '15 INVOICE TEMPLATES',
+    ogSubtitle: 'GST · Tax · Proforma · Quotation · Rent · Clinic · Tailor · Baker',
     changefreq: 'weekly',
     priority: '0.9',
     llmsSummary:
-      'Hub of free editable Indian invoice and bill templates for freelancers, GST billing, tailors, photographers, tutors, and home bakers.',
+      'Hub of 15 free editable Indian invoice, quotation, bill, and receipt templates (Freelancer, GST, Tax, Proforma, Quotation, Payment Receipt, Rent Receipt, Clinic, Restaurant, Contractor, Transport, Tailor, Photographer, Tutor, Home Baker).',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Templates', path: '/templates' },
+    ],
+  },
+  '/tools': {
+    path: '/tools',
+    slug: 'tools',
+    title: 'Free Billing & GST Tools for India (Online) | Invobill',
+    description:
+      'Use Invobill’s free online Indian billing tools: GST calculator (CGST/SGST/IGST), Rupees amount to words converter, UPI QR generator, and invoice numbering.',
+    h1: 'Free Indian Billing, GST & UPI QR Tools Online',
+    ogType: 'website',
+    ogLabel: 'FREE BILLING TOOLS',
+    ogSubtitle: 'GST Calculator · Amount to Words · UPI QR · Invoice Numbers',
+    changefreq: 'weekly',
+    priority: '0.9',
+    llmsSummary:
+      'Hub of free browser-based Indian billing calculators and utilities: GST Calculator, Rupees Amount to Words Converter, UPI QR Code Generator, and FY/GST Invoice Number Generator.',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Free Tools', path: '/tools' },
     ],
   },
   '/blog': {
@@ -1092,20 +1271,39 @@ export const CORE_PAGES: Record<string, PageMetaConfig> = {
       { name: 'Blog', path: '/blog' },
     ],
   },
+  '/compare': {
+    path: '/compare',
+    slug: 'compare',
+    title: 'Invobill vs Vyapar, Zoho Invoice & Refrens | Invobill',
+    description:
+      'Honest side-by-side comparison of Invobill vs Vyapar, Zoho Invoice, and Refrens for Indian freelancers and small businesses—covering pricing, signup, GST, and UPI QR.',
+    h1: 'Invobill vs Vyapar, Zoho Invoice & Refrens (Honest Comparison)',
+    ogType: 'website',
+    ogLabel: 'INVOICE APP COMPARISON',
+    ogSubtitle: 'Invobill vs Vyapar · Zoho Invoice · Refrens (India)',
+    changefreq: 'monthly',
+    priority: '0.75',
+    llmsSummary:
+      'Factual comparison table of Invobill against Vyapar, Zoho Invoice, and Refrens across signup, free tier, GST fields, UPI QR, and mobile browser speed, with [VERIFY] markers on third-party details.',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Compare', path: '/compare' },
+    ],
+  },
   '/about': {
     path: '/about',
     slug: 'about',
     title: 'About Invobill — Free Invoice Maker for India | Invobill',
     description:
-      'Learn about Invobill, a free online invoice generator with no signup and no watermark built for freelancers, tutors, tailors, bakers, and small businesses.',
+      'Meet Sam (Founder & Digital Creator in Hyderabad) and learn how Invobill helps Indian freelancers, tutors, tailors, and small shops make clean PDF invoices free.',
     h1: 'About Invobill — Simple, Watermark-Free Invoicing',
     ogType: 'website',
     ogLabel: 'ABOUT INVOBILL',
-    ogSubtitle: 'Built for Freelancers, Tutors, Tailors, Bakers & Small Shops',
+    ogSubtitle: 'Built by Sam in Hyderabad · Freelancers & Small Shops',
     changefreq: 'monthly',
     priority: '0.6',
     llmsSummary:
-      'About Invobill: mission, supported features, audience in India, and honest product principles.',
+      'About Invobill: founded by Sam (Founder & Digital Creator) in Hyderabad, Telangana, India. Origin story, contact invobills@gmail.com, and official Instagram @invobill.official.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'About', path: '/about' },
@@ -1116,15 +1314,15 @@ export const CORE_PAGES: Record<string, PageMetaConfig> = {
     slug: 'contact',
     title: 'Contact Invobill — Support, Feedback & Help | Invobill',
     description:
-      'Get in touch with the Invobill team for support, template requests, or bug reports via email or Instagram @invobill.official. We reply as quickly as possible.',
+      'Get in touch with Sam at Invobill (invobills@gmail.com) or Instagram @invobill.official for support, template requests, or bug reports.',
     h1: 'Contact Invobill Support & Template Requests',
     ogType: 'website',
     ogLabel: 'CONTACT INVOBILL',
-    ogSubtitle: 'Support, Feedback & New Invoice Template Requests',
+    ogSubtitle: 'invobills@gmail.com · @invobill.official · Hyderabad',
     changefreq: 'monthly',
     priority: '0.5',
     llmsSummary:
-      'Contact details for Invobill support, template suggestions, and Instagram @invobill.official.',
+      'Contact details for Invobill support (invobills@gmail.com), template suggestions, and Instagram @invobill.official.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Contact', path: '/contact' },
@@ -1163,8 +1361,11 @@ export function getAllSitemapPages(): PageMetaConfig[] {
     CORE_PAGES['/invoice-generator'],
     CORE_PAGES['/templates'],
     ...INVOICE_TEMPLATES.map((t) => t.meta),
+    CORE_PAGES['/tools'],
+    ...FREE_TOOLS.map((tool) => tool.meta),
     CORE_PAGES['/blog'],
     ...BLOG_POSTS.map((p) => p.meta),
+    CORE_PAGES['/compare'],
     CORE_PAGES['/about'],
     CORE_PAGES['/contact'],
     CORE_PAGES['/privacy'],
@@ -1173,6 +1374,10 @@ export function getAllSitemapPages(): PageMetaConfig[] {
 
 export function getTemplateBySlug(slug: string): InvoiceTemplateDefinition | undefined {
   return INVOICE_TEMPLATES.find((t) => t.slug === slug.toLowerCase());
+}
+
+export function getToolBySlug(slug: string): FreeToolDefinition | undefined {
+  return FREE_TOOLS.find((t) => t.slug === slug.toLowerCase());
 }
 
 export function getBlogPostBySlug(slug: string): BlogPostDefinition | undefined {
@@ -1196,6 +1401,12 @@ export function getPageMetaForPath(rawPath: string): PageMetaConfig {
     if (tpl) return tpl.meta;
   }
 
+  if (normalized.startsWith('/tools/')) {
+    const slug = normalized.replace('/tools/', '');
+    const tool = getToolBySlug(slug);
+    if (tool) return tool.meta;
+  }
+
   if (normalized.startsWith('/blog/')) {
     const slug = normalized.replace('/blog/', '');
     const post = getBlogPostBySlug(slug);
@@ -1203,4 +1414,45 @@ export function getPageMetaForPath(rawPath: string): PageMetaConfig {
   }
 
   return CORE_PAGES['/'];
+}
+
+export const PRIVATE_NOINDEX_PATHS = [
+  '/dashboard',
+  '/admin',
+  '/account',
+  '/settings',
+  '/login',
+  '/signup',
+] as const;
+
+export function isPrivateNoindexPath(rawPath: string): boolean {
+  const normalized = normalizePathname(rawPath);
+  return PRIVATE_NOINDEX_PATHS.some(
+    (prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`)
+  );
+}
+
+export function isKnownPagePath(rawPath: string): boolean {
+  const normalized = normalizePathname(rawPath);
+  if (
+    normalized === '/create' ||
+    normalized === '/pricing' ||
+    normalized === '/plans' ||
+    isPrivateNoindexPath(normalized)
+  ) {
+    return true;
+  }
+  if (CORE_PAGES[normalized]) {
+    return true;
+  }
+  if (normalized.startsWith('/templates/')) {
+    return Boolean(getTemplateBySlug(normalized.replace('/templates/', '')));
+  }
+  if (normalized.startsWith('/tools/')) {
+    return Boolean(getToolBySlug(normalized.replace('/tools/', '')));
+  }
+  if (normalized.startsWith('/blog/')) {
+    return Boolean(getBlogPostBySlug(normalized.replace('/blog/', '')));
+  }
+  return false;
 }

@@ -34,7 +34,7 @@ export const CtaSection: React.FC<CtaSectionProps> = ({
           </h2>
 
           <p className="text-zinc-400 text-sm sm:text-base leading-relaxed">
-            Join thousands of modern creators, freelancers, and businesses who send invoices with confidence and zero fuss.
+            Create clean, watermark-free PDF invoices in under two minutes — built for freelancers, tutors, tailors, photographers, home bakers, and small businesses.
           </p>
 
           <div className="pt-2 flex flex-col sm:flex-row justify-center items-center gap-4">

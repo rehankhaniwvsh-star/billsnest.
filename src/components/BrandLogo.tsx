@@ -1,7 +1,9 @@
 import React from 'react';
 
 export const INVOBILL_ORIGINAL_ASSET = '/assets/aistudio/1793287173545_6d7616ac.png';
+export const INVOBILL_ICON_WEBP = '/assets/invobill_icon.webp';
 export const INVOBILL_ICON_ASSET = '/assets/invobill_icon.png';
+export const INVOBILL_FULL_LOGO_WEBP = '/assets/invobill_full_logo.webp';
 export const INVOBILL_FULL_LOGO_ASSET = '/assets/invobill_full_logo.png';
 
 interface BrandLogoProps {
@@ -24,21 +26,24 @@ export const ReceiptLogoIcon: React.FC<{
     <div
       className={`relative ${sizeClass} rounded-[24%] shadow-sm shadow-orange-500/15 flex items-center justify-center transition-all duration-300 shrink-0 select-none overflow-hidden ${className}`}
     >
-      <img
-        src={INVOBILL_ICON_ASSET}
-        alt="Invobill orange receipt logo"
-        width={44}
-        height={44}
-        decoding="async"
-        className="w-full h-full object-contain select-none pointer-events-none drop-shadow-sm"
-        onError={(e) => {
-          // Graceful fallback to original uploaded asset
-          const target = e.currentTarget;
-          if (target.src !== window.location.origin + INVOBILL_ORIGINAL_ASSET) {
-            target.src = INVOBILL_ORIGINAL_ASSET;
-          }
-        }}
-      />
+      <picture className="w-full h-full flex items-center justify-center">
+        <source srcSet={INVOBILL_ICON_WEBP} type="image/webp" />
+        <img
+          src={INVOBILL_ICON_ASSET}
+          alt="Invobill orange receipt logo"
+          width={44}
+          height={44}
+          decoding="async"
+          className="w-full h-full object-contain select-none pointer-events-none drop-shadow-sm"
+          onError={(e) => {
+            // Graceful fallback to original uploaded asset
+            const target = e.currentTarget;
+            if (target.src !== window.location.origin + INVOBILL_ORIGINAL_ASSET) {
+              target.src = INVOBILL_ORIGINAL_ASSET;
+            }
+          }}
+        />
+      </picture>
     </div>
   );
 };
@@ -97,17 +102,24 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       <div
         className={`inline-flex flex-col items-center text-center group cursor-pointer select-none transition-transform active:scale-[0.98] ${className}`}
       >
-        <img
-          src={INVOBILL_FULL_LOGO_ASSET}
-          alt={`${brandName} — ${tagline}`}
-          className={`${currentSize.imgHeight} w-auto object-contain drop-shadow-sm select-none pointer-events-none`}
-          onError={(e) => {
-            const target = e.currentTarget;
-            if (target.src !== window.location.origin + INVOBILL_ORIGINAL_ASSET) {
-              target.src = INVOBILL_ORIGINAL_ASSET;
-            }
-          }}
-        />
+        <picture>
+          <source srcSet={INVOBILL_FULL_LOGO_WEBP} type="image/webp" />
+          <img
+            src={INVOBILL_FULL_LOGO_ASSET}
+            alt={`${brandName} — ${tagline}`}
+            width={220}
+            height={64}
+            loading="lazy"
+            decoding="async"
+            className={`${currentSize.imgHeight} w-auto object-contain drop-shadow-sm select-none pointer-events-none`}
+            onError={(e) => {
+              const target = e.currentTarget;
+              if (target.src !== window.location.origin + INVOBILL_ORIGINAL_ASSET) {
+                target.src = INVOBILL_ORIGINAL_ASSET;
+              }
+            }}
+          />
+        </picture>
       </div>
     );
   }

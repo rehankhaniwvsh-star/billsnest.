@@ -5,10 +5,12 @@ import BookmarkIcon from './icons/BookmarkIcon';
 import MagnifierIcon from './icons/MagnifierIcon';
 import BrainCircuitIcon from './icons/BrainCircuitIcon';
 import { MorphingMascot, MascotMode } from './MorphingMascot';
+import { useAuth } from '../context/AuthContext';
 
 interface HeroSectionProps {
   hero: HeroData;
   brand: BrandSettings;
+  onNavigate?: (path: string) => void;
   onOpenGenerator: () => void;
   onOpenDashboard: () => void;
   onOpenCms: () => void;
@@ -17,10 +19,11 @@ interface HeroSectionProps {
 export const HeroSection: React.FC<HeroSectionProps> = ({
   hero,
   brand,
+  onNavigate,
   onOpenGenerator,
   onOpenDashboard,
-  onOpenCms,
 }) => {
+  const { isAuthenticated } = useAuth();
   const [invoiceStatus, setInvoiceStatus] = useState<'Paid' | 'Sent' | 'Draft'>(
     (hero.previewInvoice.status as any) || 'Paid'
   );
@@ -84,14 +87,30 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 </span>
               </button>
 
-              <button
-                type="button"
-                onClick={onOpenDashboard}
-                className="inline-flex items-center gap-2 px-5 py-3.5 text-sm font-semibold rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--muted)] transition-all cursor-pointer shadow-xs"
-              >
-                <Sparkles className="w-4 h-4 text-orange-500" />
-                <span>{hero.secondaryCtaText || 'See Dashboard'}</span>
-              </button>
+              {isAuthenticated ? (
+                <button
+                  type="button"
+                  onClick={onOpenDashboard}
+                  className="inline-flex items-center gap-2 px-5 py-3.5 text-sm font-semibold rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--muted)] transition-all cursor-pointer shadow-xs"
+                >
+                  <Sparkles className="w-4 h-4 text-orange-500" />
+                  <span>{hero.secondaryCtaText || 'See Dashboard'}</span>
+                </button>
+              ) : (
+                <a
+                  href="/templates"
+                  onClick={(e) => {
+                    if (onNavigate) {
+                      e.preventDefault();
+                      onNavigate('/templates');
+                    }
+                  }}
+                  className="inline-flex items-center gap-2 px-5 py-3.5 text-sm font-semibold rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--muted)] transition-all cursor-pointer shadow-xs"
+                >
+                  <Sparkles className="w-4 h-4 text-orange-500" />
+                  <span>Browse Free Templates</span>
+                </a>
+              )}
             </div>
 
             {/* Honest feature tick markers */}

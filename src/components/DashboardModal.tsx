@@ -257,7 +257,7 @@ export const DashboardModal: React.FC<DashboardModalProps> = ({
               title="Manage or upgrade subscription"
             >
               <CreditCard className="w-3.5 h-3.5" />
-              <span>{currentPlan === 'free' ? 'Starter · Upgrade' : `${planDef.name} Plan`}</span>
+              <span>{currentPlan === 'free' ? 'Free · Upgrade' : `${planDef.name} Plan`}</span>
             </button>
 
             <button

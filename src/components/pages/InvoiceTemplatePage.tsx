@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
+  Calendar,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -8,13 +9,20 @@ import {
   QrCode,
   ShieldCheck,
   Sparkles,
+  User,
 } from 'lucide-react';
 import {
+  FOUNDER_NAME,
+  FOUNDER_ROLE,
   GST_DISCLAIMER,
   INVOICE_TEMPLATES,
   InvoiceTemplateDefinition,
+  LAST_UPDATED_DISPLAY,
+  LAST_UPDATED_ISO,
   WHAT_IS_INVOBILL,
 } from '../../data/seoPages';
+import { formatAmountInWords } from '../../utils/indianAmountWords';
+import type { GstTaxMode } from '../../types';
 
 interface InvoiceTemplatePageProps {
   template: InvoiceTemplateDefinition;
@@ -34,17 +42,38 @@ export const InvoiceTemplatePage: React.FC<InvoiceTemplatePageProps> = ({
 }) => {
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const sample = template.sampleInvoice;
+  const [previewGstMode, setPreviewGstMode] = useState<GstTaxMode>(sample.gstMode || 'single');
+
+  useEffect(() => {
+    setPreviewGstMode(sample.gstMode || 'single');
+  }, [template.slug, sample.gstMode]);
 
   const subtotal = sample.items.reduce((acc, item) => acc + item.quantity * item.rate, 0);
   const taxAmount = (subtotal * (sample.taxRate || 0)) / 100;
   const discount = sample.discountAmount || 0;
   const total = Math.max(0, subtotal + taxAmount - discount);
+  const hasHsnColumn = sample.items.some((item) => Boolean(item.hsnCode));
+  const isGstTemplate = Boolean(sample.gstMode && sample.gstMode !== 'single');
 
   const otherTemplates = INVOICE_TEMPLATES.filter((t) => t.slug !== template.slug);
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();
     onNavigate(path);
+  };
+
+  const handleUseTemplateWithPreviewMode = () => {
+    if (isGstTemplate) {
+      onUseTemplate({
+        ...template,
+        sampleInvoice: {
+          ...sample,
+          gstMode: previewGstMode,
+        },
+      });
+      return;
+    }
+    onUseTemplate(template);
   };
 
   return (
@@ -86,12 +115,35 @@ export const InvoiceTemplatePage: React.FC<InvoiceTemplatePageProps> = ({
             {/* Left Copy & CTA */}
             <div className="space-y-5">
               <p className="text-xs font-bold uppercase tracking-wider text-orange-600">
-                {template.badge} · Free PDF · No Signup · No Watermark
+                {template.badge} · Free PDF · No Signup
               </p>
 
               <h1 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-tight leading-[1.14] text-[#1A202C] dark:text-white">
                 {template.meta.h1}
               </h1>
+
+              {/* Visible Author Byline & Last Updated Date */}
+              <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--muted-foreground)]">
+                <span className="inline-flex items-center gap-1.5">
+                  <User className="w-3.5 h-3.5 text-orange-600" />
+                  <span>
+                    By <strong className="text-[var(--foreground)]">{FOUNDER_NAME}</strong> ·{' '}
+                    {FOUNDER_ROLE}
+                  </span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-orange-600" />
+                  <span>
+                    Last updated:{' '}
+                    <time
+                      dateTime={LAST_UPDATED_ISO}
+                      className="font-semibold text-[var(--foreground)]"
+                    >
+                      {LAST_UPDATED_DISPLAY}
+                    </time>
+                  </span>
+                </span>
+              </div>
 
               <p className="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
                 {WHAT_IS_INVOBILL}
@@ -100,7 +152,7 @@ export const InvoiceTemplatePage: React.FC<InvoiceTemplatePageProps> = ({
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <button
                   type="button"
-                  onClick={() => onUseTemplate(template)}
+                  onClick={handleUseTemplateWithPreviewMode}
                   className="btn-pill-dark inline-flex items-center gap-2.5 pl-5 pr-3 py-3 text-sm font-bold cursor-pointer group"
                 >
                   <span>Use {template.shortTitle} Free</span>
@@ -114,7 +166,7 @@ export const InvoiceTemplatePage: React.FC<InvoiceTemplatePageProps> = ({
                   onClick={(e) => handleLinkClick(e, '/templates')}
                   className="inline-flex items-center gap-1.5 px-4 py-3 rounded-full border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--muted)] text-xs sm:text-sm font-semibold text-[var(--foreground)] transition-colors"
                 >
-                  <span>All 6 Templates</span>
+                  <span>All {INVOICE_TEMPLATES.length} Templates</span>
                 </a>
               </div>
 
@@ -142,7 +194,7 @@ export const InvoiceTemplatePage: React.FC<InvoiceTemplatePageProps> = ({
               >
                 <div>
                   <p className="text-[10px] uppercase tracking-wider font-semibold opacity-85">
-                    Live Sample Preview
+                    {isGstTemplate ? 'TAX INVOICE · Live Sample Preview' : 'Live Sample Preview'}
                   </p>
                   <p className="text-sm font-extrabold">{sample.businessName}</p>
                 </div>
@@ -152,6 +204,38 @@ export const InvoiceTemplatePage: React.FC<InvoiceTemplatePageProps> = ({
               </div>
 
               <div className="p-5 sm:p-6 space-y-4 text-xs">
+                {isGstTemplate && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+                    <span className="text-[11px] font-semibold text-[var(--muted-foreground)]">
+                      Preview GST Split:
+                    </span>
+                    <div className="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)] text-[11px]">
+                      <button
+                        type="button"
+                        onClick={() => setPreviewGstMode('cgst_sgst')}
+                        className={`px-2.5 py-1 rounded-md font-bold cursor-pointer transition-colors ${
+                          previewGstMode === 'cgst_sgst'
+                            ? 'bg-[#1E3A8A] text-white'
+                            : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+                        }`}
+                      >
+                        CGST + SGST (Intra-State)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewGstMode('igst')}
+                        className={`px-2.5 py-1 rounded-md font-bold cursor-pointer transition-colors ${
+                          previewGstMode === 'igst'
+                            ? 'bg-[#1E3A8A] text-white'
+                            : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+                        }`}
+                      >
+                        IGST (Inter-State)
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 <div className="grid grid-cols-2 gap-4 pb-3 border-b border-[var(--border)]">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
@@ -160,6 +244,11 @@ export const InvoiceTemplatePage: React.FC<InvoiceTemplatePageProps> = ({
                     <p className="font-bold text-[var(--foreground)] mt-0.5">
                       {sample.businessName}
                     </p>
+                    {sample.gstNumber && (
+                      <p className="text-[11px] font-mono text-[var(--foreground)]/80 mt-0.5">
+                        GSTIN: {sample.gstNumber}
+                      </p>
+                    )}
                     <p className="text-[11px] text-[var(--muted-foreground)] mt-0.5">
                       {sample.businessAddress}
                     </p>
@@ -171,9 +260,19 @@ export const InvoiceTemplatePage: React.FC<InvoiceTemplatePageProps> = ({
                     <p className="font-bold text-[var(--foreground)] mt-0.5">
                       {sample.clientName}
                     </p>
+                    {sample.clientGst && (
+                      <p className="text-[11px] font-mono text-[var(--foreground)]/80 mt-0.5">
+                        GSTIN: {sample.clientGst}
+                      </p>
+                    )}
                     <p className="text-[11px] text-[var(--muted-foreground)] mt-0.5">
                       {sample.clientAddress}
                     </p>
+                    {sample.placeOfSupply && (
+                      <p className="text-[11px] font-semibold text-[var(--foreground)]/80 mt-1">
+                        Place of Supply: {sample.placeOfSupply}
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -183,6 +282,7 @@ export const InvoiceTemplatePage: React.FC<InvoiceTemplatePageProps> = ({
                     <thead>
                       <tr className="border-b border-[var(--border)] text-[10px] uppercase tracking-wider text-[var(--muted-foreground)]">
                         <th className="py-1.5 pr-2 font-bold">Item / Description</th>
+                        {hasHsnColumn && <th className="py-1.5 px-2 font-bold">HSN/SAC</th>}
                         <th className="py-1.5 px-2 font-bold text-right">Qty</th>
                         <th className="py-1.5 pl-2 font-bold text-right">Amount</th>
                       </tr>
@@ -193,6 +293,11 @@ export const InvoiceTemplatePage: React.FC<InvoiceTemplatePageProps> = ({
                           <td className="py-2 pr-2 font-medium text-[var(--foreground)]">
                             {item.description}
                           </td>
+                          {hasHsnColumn && (
+                            <td className="py-2 px-2 font-mono text-[11px] text-[var(--muted-foreground)]">
+                              {item.hsnCode || '—'}
+                            </td>
+                          )}
                           <td className="py-2 px-2 text-right font-mono text-[var(--muted-foreground)]">
                             {item.quantity}
                           </td>
@@ -209,13 +314,40 @@ export const InvoiceTemplatePage: React.FC<InvoiceTemplatePageProps> = ({
                 {/* Math Breakdown */}
                 <div className="pt-3 border-t border-[var(--border)] space-y-1.5">
                   <div className="flex justify-between text-[var(--muted-foreground)]">
-                    <span>Subtotal</span>
+                    <span>Taxable Subtotal</span>
                     <span className="font-mono">
                       {sample.currency}
                       {subtotal.toLocaleString('en-IN')}
                     </span>
                   </div>
-                  {sample.taxRate > 0 && (
+                  {sample.taxRate > 0 && previewGstMode === 'cgst_sgst' && (
+                    <>
+                      <div className="flex justify-between text-[var(--muted-foreground)]">
+                        <span>CGST ({sample.taxRate / 2}%)</span>
+                        <span className="font-mono">
+                          {sample.currency}
+                          {(taxAmount / 2).toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-[var(--muted-foreground)]">
+                        <span>SGST ({sample.taxRate / 2}%)</span>
+                        <span className="font-mono">
+                          {sample.currency}
+                          {(taxAmount / 2).toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                    </>
+                  )}
+                  {sample.taxRate > 0 && previewGstMode === 'igst' && (
+                    <div className="flex justify-between text-[var(--muted-foreground)]">
+                      <span>IGST ({sample.taxRate}%)</span>
+                      <span className="font-mono">
+                        {sample.currency}
+                        {taxAmount.toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                  )}
+                  {sample.taxRate > 0 && previewGstMode === 'single' && (
                     <div className="flex justify-between text-[var(--muted-foreground)]">
                       <span>Tax / GST ({sample.taxRate}%)</span>
                       <span className="font-mono">
@@ -242,6 +374,16 @@ export const InvoiceTemplatePage: React.FC<InvoiceTemplatePageProps> = ({
                       {total.toLocaleString('en-IN')}
                     </span>
                   </div>
+                  {sample.showAmountInWords && (
+                    <div className="pt-2 text-[11px] text-[var(--foreground)]/85 bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
+                      <span className="font-bold uppercase tracking-wider text-[10px] text-[var(--muted-foreground)] block">
+                        Amount in Words (Indian Format)
+                      </span>
+                      <span className="font-semibold">
+                        {formatAmountInWords(total, sample.currency)}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 {sample.notes && (
@@ -252,7 +394,7 @@ export const InvoiceTemplatePage: React.FC<InvoiceTemplatePageProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => onUseTemplate(template)}
+                  onClick={handleUseTemplateWithPreviewMode}
                   className="w-full py-2.5 px-4 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white font-bold text-xs inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
@@ -365,11 +507,21 @@ export const InvoiceTemplatePage: React.FC<InvoiceTemplatePageProps> = ({
       {/* Related Templates Strip */}
       <section className="px-5 sm:px-6 py-12 border-t border-[var(--border)]">
         <div className="max-w-6xl mx-auto space-y-5">
-          <h2 className="text-xl font-extrabold text-[var(--foreground)]">
-            More Free Indian Invoice &amp; Bill Templates
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xl font-extrabold text-[var(--foreground)]">
+              More Free Indian Invoice &amp; Bill Templates
+            </h2>
+            <a
+              href="/templates"
+              onClick={(e) => handleLinkClick(e, '/templates')}
+              className="text-xs font-bold text-orange-600 hover:underline inline-flex items-center gap-1"
+            >
+              <span>Browse all {INVOICE_TEMPLATES.length} templates</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            {otherTemplates.map((other) => (
+            {otherTemplates.slice(0, 5).map((other) => (
               <a
                 key={other.slug}
                 href={other.path}

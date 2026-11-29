@@ -43,7 +43,7 @@ export const PlansPageView: React.FC<PlansPageViewProps> = ({
   onOpenGenerator,
   onOpenDashboard,
 }) => {
-  const { currentPlan, currentUser } = useAuth();
+  const { currentPlan, currentUser, isAuthenticated } = useAuth();
   const activePlanDef = getPlanDefinition(currentPlan);
 
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
@@ -84,14 +84,16 @@ export const PlansPageView: React.FC<PlansPageViewProps> = ({
               <span>Current: {activePlanDef.name}</span>
             </span>
 
-            <button
-              type="button"
-              onClick={onOpenDashboard}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--muted)] border border-[var(--border)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Dashboard</span>
-            </button>
+            {isAuthenticated && (
+              <button
+                type="button"
+                onClick={onOpenDashboard}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--muted)] border border-[var(--border)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Dashboard</span>
+              </button>
+            )}
 
             <button
               type="button"
@@ -117,7 +119,7 @@ export const PlansPageView: React.FC<PlansPageViewProps> = ({
               Pick the plan that scales with your billing
             </h1>
             <p className="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
-              Start free with Starter, upgrade to Pro for white-label PDFs and unlimited clients, or unlock Business for online Razorpay invoice checkout and GST accounting exports.
+              Start on Free (₹0, up to 10 invoices/month), upgrade to Pro (₹149/month or ₹1,499/year, 50 invoices/month, watermark-free PDFs &amp; UPI QR), or choose Business (₹499/month or ₹4,999/year) for unlimited invoices.
             </p>
           </div>
 
@@ -175,7 +177,7 @@ export const PlansPageView: React.FC<PlansPageViewProps> = ({
               >
                 <span>Annual</span>
                 <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px] font-extrabold">
-                  2 mos free
+                  Save 16%
                 </span>
               </button>
             </div>
@@ -323,7 +325,7 @@ export const PlansPageView: React.FC<PlansPageViewProps> = ({
               <thead>
                 <tr className="border-b border-[var(--border)] text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
                   <th className="py-3.5 px-6">Capability</th>
-                  <th className="py-3.5 px-5">Starter ({formatPlanCurrency(0, currency)})</th>
+                  <th className="py-3.5 px-5">Free ({formatPlanCurrency(0, currency)})</th>
                   <th className="py-3.5 px-5 text-[var(--primary)]">
                     Pro ({formatPlanCurrency(SUBSCRIPTION_PLANS[1].pricing[currency][billingCycle], currency)})
                   </th>

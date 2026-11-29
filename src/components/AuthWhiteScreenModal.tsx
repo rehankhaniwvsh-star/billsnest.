@@ -897,7 +897,7 @@ export const AuthWhiteScreenModal: React.FC<AuthWhiteScreenModalProps> = ({
 
                   <p className="text-[11px] text-[var(--muted-foreground)] text-center leading-relaxed">
                     {activeTab === 'signup'
-                      ? 'Instant access without OTP · Free Starter plan included'
+                      ? 'Instant access without OTP · Free plan included (up to 10 invoices/mo)'
                       : 'Log in directly with your email and password — no OTP needed'}
                   </p>
                 </form>

@@ -1,10 +1,18 @@
 import {
   BRAND_NAME,
   BRAND_TAGLINE,
+  BUSINESS_LOCATION,
+  COMPARE_FAQS,
+  COMPARE_ROWS,
   CONTACT_EMAIL,
   DEFAULT_SITE_URL,
+  FOUNDER_NAME,
+  FOUNDER_ORIGIN_STORY,
+  FOUNDER_ROLE,
+  FREE_TOOLS,
   GST_DISCLAIMER,
   HOME_FAQS,
+  HOME_HOW_TO_STEPS,
   INSTAGRAM_HANDLE,
   INSTAGRAM_URL,
   INVOICE_TEMPLATES,
@@ -12,15 +20,20 @@ import {
   LAST_UPDATED_DISPLAY,
   LAST_UPDATED_ISO,
   TOOL_FAQS,
+  TOOLS_HUB_FAQS,
   WHAT_IS_INVOBILL,
   getAllSitemapPages,
   getBlogPostBySlug,
   getPageMetaForPath,
   getTemplateBySlug,
+  getToolBySlug,
+  isPrivateNoindexPath,
   normalizePathname,
   type FaqEntry,
   type PageMetaConfig,
 } from '../src/data/seoPages';
+import { serializeStructuredDataJsonLd } from '../src/utils/structuredData';
+import { formatAmountInWords } from '../src/utils/indianAmountWords';
 
 function escapeHtml(value: string): string {
   return String(value || '')
@@ -41,6 +54,9 @@ export function resolveSiteOrigin(hostHeader?: string | null): string {
   else if (host.endsWith(':80')) host = host.slice(0, -3);
 
   if (!host) return DEFAULT_SITE_URL;
+  if (host.toLowerCase() === 'billsnest.vercel.app') {
+    return DEFAULT_SITE_URL;
+  }
   if (host.includes('localhost') || host.includes('127.0.0.1')) {
     return `http://${host}`;
   }
@@ -55,11 +71,31 @@ export function buildOgImageUrl(baseUrl: string, slug: string): string {
 }
 
 export function buildHeadMetaHtml(pathname: string, baseUrl: string): string {
+  const normalized = normalizePathname(pathname);
+  if (isPrivateNoindexPath(normalized)) {
+    const labelMap: Record<string, string> = {
+      '/dashboard': 'Invoices Dashboard',
+      '/admin': 'Owner Admin',
+      '/account': 'Account',
+      '/settings': 'Account Settings',
+      '/login': 'Sign In',
+      '/signup': 'Create Account',
+    };
+    const pageTitle = labelMap[normalized] || 'Private Area';
+    return [
+      `<title>${escapeHtml(pageTitle)} | ${escapeHtml(BRAND_NAME)}</title>`,
+      `<meta name="description" content="Private account area on ${escapeHtml(BRAND_NAME)}." />`,
+      `<meta name="robots" content="noindex, nofollow" />`,
+      `<meta name="googlebot" content="noindex, nofollow" />`,
+    ].join('\n    ');
+  }
+
   const meta = getPageMetaForPath(pathname);
   const canonicalUrl = `${baseUrl}${meta.path === '/' ? '/' : meta.path}`;
   const ogImageUrl = buildOgImageUrl(baseUrl, meta.slug);
+  const jsonLd = serializeStructuredDataJsonLd(pathname, baseUrl);
 
-  return [
+  const tags = [
     `<title>${escapeHtml(meta.title)}</title>`,
     `<meta name="description" content="${escapeHtml(meta.description)}" />`,
     `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />`,
@@ -78,7 +114,13 @@ export function buildHeadMetaHtml(pathname: string, baseUrl: string): string {
     `<meta name="twitter:title" content="${escapeHtml(meta.title)}" />`,
     `<meta name="twitter:description" content="${escapeHtml(meta.description)}" />`,
     `<meta name="twitter:image" content="${escapeHtml(ogImageUrl)}" />`,
-  ].join('\n    ');
+  ];
+
+  if (jsonLd) {
+    tags.push(`<script id="invobill-jsonld" type="application/ld+json">${jsonLd}</script>`);
+  }
+
+  return tags.join('\n    ');
 }
 
 function renderFaqHtml(faqs: FaqEntry[], heading = 'Frequently Asked Questions'): string {
@@ -114,6 +156,7 @@ function renderSharedHeaderHtml(): string {
       <a href="/">${escapeHtml(BRAND_NAME)} — ${escapeHtml(BRAND_TAGLINE)}</a>
       <a href="/invoice-generator">Invoice Generator</a>
       <a href="/templates">Templates</a>
+      <a href="/tools">Free Tools</a>
       <a href="/blog">Blog</a>
       <a href="/about">About</a>
       <a href="/contact">Contact</a>
@@ -125,6 +168,9 @@ function renderSharedFooterHtml(): string {
   const templateLinks = INVOICE_TEMPLATES.map(
     (t) => `<li><a href="${escapeHtml(t.path)}">${escapeHtml(t.name)}</a></li>`
   ).join('');
+  const toolLinks = FREE_TOOLS.map(
+    (tool) => `<li><a href="${escapeHtml(tool.path)}">${escapeHtml(tool.name)}</a></li>`
+  ).join('');
   return `<footer>
     <p>${escapeHtml(WHAT_IS_INVOBILL)}</p>
     <nav aria-label="Footer navigation">
@@ -132,7 +178,9 @@ function renderSharedFooterHtml(): string {
         <li><a href="/">Home</a></li>
         <li><a href="/invoice-generator">Free Invoice Generator</a></li>
         <li><a href="/templates">Invoice Templates</a></li>
+        <li><a href="/tools">Free Billing &amp; GST Tools</a></li>
         <li><a href="/blog">Blog &amp; Guides</a></li>
+        <li><a href="/compare">Invobill vs Alternatives</a></li>
         <li><a href="/about">About</a></li>
         <li><a href="/contact">Contact</a></li>
         <li><a href="/privacy">Privacy Policy</a></li>
@@ -140,8 +188,11 @@ function renderSharedFooterHtml(): string {
         <li><a href="/llms.txt">LLMs Index</a></li>
       </ul>
       <ul>${templateLinks}</ul>
+      <ul>${toolLinks}</ul>
     </nav>
-    <p>Contact: <a href="mailto:${escapeHtml(CONTACT_EMAIL)}">${escapeHtml(
+    <p>Founded by ${escapeHtml(FOUNDER_NAME)} (${escapeHtml(FOUNDER_ROLE)}) · ${escapeHtml(
+    BUSINESS_LOCATION
+  )} · Contact: <a href="mailto:${escapeHtml(CONTACT_EMAIL)}">${escapeHtml(
     CONTACT_EMAIL
   )}</a> · Instagram: <a href="${escapeHtml(INSTAGRAM_URL)}">@${escapeHtml(
     INSTAGRAM_HANDLE
@@ -156,6 +207,16 @@ function renderSharedFooterHtml(): string {
  */
 export function renderInitialRouteHtml(pathname: string): string {
   const normalized = normalizePathname(pathname);
+  if (isPrivateNoindexPath(normalized)) {
+    return `<div class="invobill-ssr-shell" data-ssr-route="${escapeHtml(normalized)}">
+    <main>
+      <h1>${escapeHtml(BRAND_NAME)} Account</h1>
+      <p>Sign in to access your private workspace on ${escapeHtml(BRAND_NAME)}.</p>
+      <p><a href="/">Return to ${escapeHtml(BRAND_NAME)} Home</a></p>
+    </main>
+  </div>`;
+  }
+
   const meta = getPageMetaForPath(normalized);
 
   let mainContent = '';
@@ -183,14 +244,14 @@ export function renderInitialRouteHtml(pathname: string): string {
         <h2>How do I create a free invoice in 3 steps?</h2>
         <p>Creating a watermark-free invoice takes under two minutes on phone or desktop. Choose a template or open the generator, enter your business, client, and line item details in INR or another currency, then download a crisp PDF with optional GST fields and UPI QR code—no signup needed.</p>
         <ol>
-          <li><h3>1. Enter your details and line items</h3><p>Add your business or freelancer name, client details, invoice number, items, quantity, rate, and optional GST percentage.</p></li>
-          <li><h3>2. Add your brand color and UPI QR</h3><p>Customize the layout (Modern, Classic, or Minimal) and include your bank details or UPI ID for instant zero-fee payments.</p></li>
-          <li><h3>3. Download clean PDF with no watermark</h3><p>Export a print-ready A4 PDF or PNG image immediately and share via WhatsApp or email with no signup required.</p></li>
+          ${HOME_HOW_TO_STEPS.map(
+            (s, i) => `<li><h3>${i + 1}. ${escapeHtml(s.title)}</h3><p>${escapeHtml(s.body)}</p></li>`
+          ).join('')}
         </ol>
       </section>
       <section>
         <h2>Which free Indian invoice templates are included?</h2>
-        <p>Invobill includes ready-to-use invoice and bill formats built specifically for Indian freelancers, GST billing, tailors, photographers, tutors, and home bakers. Every template is free to edit and download without watermarks.</p>
+        <p>Invobill includes ${INVOICE_TEMPLATES.length} ready-to-use invoice, bill, quotation, and receipt formats built for India—including Freelancer, GST, Tax Invoice, Proforma, Quotation, Payment Receipt, Rent Receipt, Clinic, Restaurant, Contractor, Transport, Tailor, Photographer, Tutor, and Home Baker bills—plus <a href="/tools">4 free billing &amp; GST tools</a>.</p>
         ${templateCards}
       </section>
       <p><small>${escapeHtml(GST_DISCLAIMER)}</small></p>
@@ -235,18 +296,46 @@ export function renderInitialRouteHtml(pathname: string): string {
     const slug = normalized.replace('/templates/', '');
     const tpl = getTemplateBySlug(slug);
     if (tpl) {
-      const subtotal = tpl.sampleInvoice.items.reduce(
+      const sample = tpl.sampleInvoice;
+      const subtotal = sample.items.reduce(
         (sum, item) => sum + item.quantity * item.rate,
         0
       );
-      const itemRows = tpl.sampleInvoice.items
+      const taxAmount = (subtotal * (sample.taxRate || 0)) / 100;
+      const discount = sample.discountAmount || 0;
+      const grandTotal = Math.max(0, subtotal + taxAmount - discount);
+      const hasHsn = sample.items.some((i) => Boolean(i.hsnCode));
+      const itemRows = sample.items
         .map(
           (i) =>
-            `<tr><td>${escapeHtml(i.description)}</td><td>${i.quantity}</td><td>${escapeHtml(
-              tpl.sampleInvoice.currency
+            `<tr><td>${escapeHtml(i.description)}</td>${
+              hasHsn ? `<td>${escapeHtml(i.hsnCode || '—')}</td>` : ''
+            }<td>${i.quantity}</td><td>${escapeHtml(
+              sample.currency
             )}${i.rate.toLocaleString('en-IN')}</td></tr>`
         )
         .join('');
+      const taxSummaryHtml =
+        sample.taxRate > 0
+          ? sample.gstMode === 'cgst_sgst'
+            ? `<p><strong>CGST (${sample.taxRate / 2}%):</strong> ${escapeHtml(sample.currency)}${(
+                taxAmount / 2
+              ).toLocaleString('en-IN')} · <strong>SGST (${sample.taxRate / 2}%):</strong> ${escapeHtml(
+                sample.currency
+              )}${(taxAmount / 2).toLocaleString('en-IN')} (or switch to IGST ${sample.taxRate}% for inter-state)</p>`
+            : sample.gstMode === 'igst'
+            ? `<p><strong>IGST (${sample.taxRate}%):</strong> ${escapeHtml(
+                sample.currency
+              )}${taxAmount.toLocaleString('en-IN')}</p>`
+            : `<p><strong>Tax (${sample.taxRate}%):</strong> ${escapeHtml(
+                sample.currency
+              )}${taxAmount.toLocaleString('en-IN')}</p>`
+          : '';
+      const wordsHtml = sample.showAmountInWords
+        ? `<p><strong>Amount in Words:</strong> ${escapeHtml(
+            formatAmountInWords(grandTotal, sample.currency)
+          )}</p>`
+        : '';
       const fieldItems = tpl.includedFields
         .map((f) => `<li>${escapeHtml(f)}</li>`)
         .join('');
@@ -263,6 +352,9 @@ export function renderInitialRouteHtml(pathname: string): string {
         ${renderBreadcrumbsHtml(tpl.meta)}
         <article>
           <h1>${escapeHtml(tpl.meta.h1)}</h1>
+          <p>By <strong>${escapeHtml(FOUNDER_NAME)}</strong> (${escapeHtml(
+        FOUNDER_ROLE
+      )}) · Last updated: <time datetime="${LAST_UPDATED_ISO}">${LAST_UPDATED_DISPLAY}</time></p>
           <p>${escapeHtml(WHAT_IS_INVOBILL)}</p>
           <section>
             <h2>${escapeHtml(tpl.introQuestion)}</h2>
@@ -273,13 +365,24 @@ export function renderInitialRouteHtml(pathname: string): string {
           </section>
           <section>
             <h2>Live Sample Preview: ${escapeHtml(tpl.name)}</h2>
-            <p><strong>From:</strong> ${escapeHtml(tpl.sampleInvoice.businessName)} · <strong>Bill To:</strong> ${escapeHtml(
-              tpl.sampleInvoice.clientName
-            )} · <strong>Invoice #:</strong> ${escapeHtml(tpl.sampleInvoice.invoiceNumber)}</p>
-            <table><thead><tr><th>Description</th><th>Qty</th><th>Rate</th></tr></thead><tbody>${itemRows}</tbody></table>
-            <p><strong>Sample Subtotal:</strong> ${escapeHtml(
-              tpl.sampleInvoice.currency
+            <p><strong>From:</strong> ${escapeHtml(sample.businessName)}${
+        sample.gstNumber ? ` (GSTIN: ${escapeHtml(sample.gstNumber)})` : ''
+      } · <strong>Bill To:</strong> ${escapeHtml(sample.clientName)}${
+        sample.clientGst ? ` (GSTIN: ${escapeHtml(sample.clientGst)})` : ''
+      }${sample.placeOfSupply ? ` · <strong>Place of Supply:</strong> ${escapeHtml(sample.placeOfSupply)}` : ''} · <strong>Invoice #:</strong> ${escapeHtml(
+        sample.invoiceNumber
+      )}</p>
+            <table><thead><tr><th>Description</th>${
+              hasHsn ? '<th>HSN/SAC</th>' : ''
+            }<th>Qty</th><th>Rate</th></tr></thead><tbody>${itemRows}</tbody></table>
+            <p><strong>Subtotal:</strong> ${escapeHtml(
+              sample.currency
             )}${subtotal.toLocaleString('en-IN')}</p>
+            ${taxSummaryHtml}
+            <p><strong>Total Due:</strong> ${escapeHtml(
+              sample.currency
+            )}${grandTotal.toLocaleString('en-IN')}</p>
+            ${wordsHtml}
           </section>
           <section>
             <h2>What fields are included in this template?</h2>
@@ -291,6 +394,64 @@ export function renderInitialRouteHtml(pathname: string): string {
           </section>
           ${tpl.showGstNote ? `<p><small>${escapeHtml(GST_DISCLAIMER)}</small></p>` : ''}
           ${renderFaqHtml(tpl.faqs, `${tpl.shortTitle} FAQs`)}
+        </article>
+      `;
+    }
+  } else if (normalized === '/tools') {
+    const toolCards = FREE_TOOLS.map(
+      (tool) =>
+        `<article><h2><a href="${escapeHtml(tool.path)}">${escapeHtml(
+          tool.name
+        )}</a></h2><p>${escapeHtml(tool.summary)}</p><p><a href="${escapeHtml(
+          tool.path
+        )}">Open ${escapeHtml(tool.shortTitle)} Free</a></p></article>`
+    ).join('\n');
+
+    mainContent = `
+      ${renderBreadcrumbsHtml(meta)}
+      <h1>${escapeHtml(meta.h1)}</h1>
+      <p>By <strong>${escapeHtml(FOUNDER_NAME)}</strong> (${escapeHtml(
+      FOUNDER_ROLE
+    )}) · Last updated: <time datetime="${LAST_UPDATED_ISO}">${LAST_UPDATED_DISPLAY}</time></p>
+      <p>${escapeHtml(WHAT_IS_INVOBILL)}</p>
+      ${toolCards}
+      <p><small>${escapeHtml(GST_DISCLAIMER)}</small></p>
+      ${renderFaqHtml(TOOLS_HUB_FAQS, 'Free Billing & GST Tools FAQs')}
+    `;
+  } else if (normalized.startsWith('/tools/')) {
+    const slug = normalized.replace('/tools/', '');
+    const tool = getToolBySlug(slug);
+    if (tool) {
+      const stepsHtml = tool.howItWorksSteps
+        .map(
+          (s, idx) =>
+            `<li><h3>${idx + 1}. ${escapeHtml(s.title)}</h3><p>${escapeHtml(
+              s.detail
+            )}</p></li>`
+        )
+        .join('');
+
+      mainContent = `
+        ${renderBreadcrumbsHtml(tool.meta)}
+        <article>
+          <h1>${escapeHtml(tool.meta.h1)}</h1>
+          <p>By <strong>${escapeHtml(FOUNDER_NAME)}</strong> (${escapeHtml(
+        FOUNDER_ROLE
+      )}) · Last updated: <time datetime="${LAST_UPDATED_ISO}">${LAST_UPDATED_DISPLAY}</time></p>
+          <p>${escapeHtml(tool.summary)}</p>
+          <section>
+            <h2>${escapeHtml(tool.introQuestion)}</h2>
+            <p>${escapeHtml(tool.introAnswer)}</p>
+            <p><a href="/invoice-generator">Open Free Invoice Generator</a> · <a href="/templates/${escapeHtml(
+              tool.relatedTemplateSlug
+            )}">View Related Template</a></p>
+          </section>
+          <section>
+            <h2>How to use ${escapeHtml(tool.shortTitle)} in 3 steps</h2>
+            <ol>${stepsHtml}</ol>
+          </section>
+          <p><small>${escapeHtml(GST_DISCLAIMER)}</small></p>
+          ${renderFaqHtml(tool.faqs, `${tool.shortTitle} FAQs`)}
         </article>
       `;
     }
@@ -346,13 +507,67 @@ export function renderInitialRouteHtml(pathname: string): string {
         </article>
       `;
     }
+  } else if (normalized === '/compare') {
+    const compareRowsHtml = COMPARE_ROWS.map(
+      (row) =>
+        `<tr><th>${escapeHtml(row.criterion)}</th><td>${escapeHtml(row.invobill)}</td><td>${escapeHtml(
+          row.vyapar
+        )}</td><td>${escapeHtml(row.zohoInvoice)}</td><td>${escapeHtml(row.refrens)}</td></tr>`
+    ).join('\n');
+
+    mainContent = `
+      ${renderBreadcrumbsHtml(meta)}
+      <article>
+        <h1>${escapeHtml(meta.h1)}</h1>
+        <p>By <strong>${escapeHtml(FOUNDER_NAME)}</strong> (${escapeHtml(
+      FOUNDER_ROLE
+    )}) · Last updated: <time datetime="${LAST_UPDATED_ISO}">${LAST_UPDATED_DISPLAY}</time></p>
+        <p>${escapeHtml(WHAT_IS_INVOBILL)}</p>
+        <p><strong>Transparency note:</strong> Competitor pricing, limits, and plan features change frequently. Any third-party cell marked <code>[VERIFY]</code> should be confirmed directly on that provider’s official website.</p>
+        <section>
+          <h2>How does Invobill compare with Vyapar, Zoho Invoice, and Refrens?</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Feature / Criterion</th>
+                <th>Invobill</th>
+                <th>Vyapar</th>
+                <th>Zoho Invoice</th>
+                <th>Refrens</th>
+              </tr>
+            </thead>
+            <tbody>${compareRowsHtml}</tbody>
+          </table>
+        </section>
+        <p><small>${escapeHtml(GST_DISCLAIMER)}</small></p>
+        ${renderFaqHtml(COMPARE_FAQS, 'Comparison FAQs')}
+      </article>
+    `;
   } else if (normalized === '/about') {
     mainContent = `
       ${renderBreadcrumbsHtml(meta)}
       <h1>${escapeHtml(meta.h1)}</h1>
+      <p>Last updated: <time datetime="${LAST_UPDATED_ISO}">${LAST_UPDATED_DISPLAY}</time></p>
       <section>
         <h2>What is Invobill?</h2>
         <p>${escapeHtml(WHAT_IS_INVOBILL)}</p>
+      </section>
+      <section>
+        <h2>Who created Invobill?</h2>
+        <p><strong>${escapeHtml(FOUNDER_NAME)}</strong> — ${escapeHtml(
+      FOUNDER_ROLE
+    )} · Based in ${escapeHtml(BUSINESS_LOCATION)}.</p>
+        <p>${escapeHtml(FOUNDER_ORIGIN_STORY)}</p>
+        <ul>
+          <li>Founder &amp; Author: ${escapeHtml(FOUNDER_NAME)} (${escapeHtml(FOUNDER_ROLE)})</li>
+          <li>Location: ${escapeHtml(BUSINESS_LOCATION)}</li>
+          <li>Contact Email: <a href="mailto:${escapeHtml(CONTACT_EMAIL)}">${escapeHtml(
+      CONTACT_EMAIL
+    )}</a></li>
+          <li>Official Instagram: <a href="${escapeHtml(INSTAGRAM_URL)}">@${escapeHtml(
+      INSTAGRAM_HANDLE
+    )}</a></li>
+        </ul>
       </section>
       <section>
         <h2>Who is Invobill built for?</h2>
@@ -364,9 +579,12 @@ export function renderInitialRouteHtml(pathname: string): string {
     mainContent = `
       ${renderBreadcrumbsHtml(meta)}
       <h1>${escapeHtml(meta.h1)}</h1>
-      <p>Have a question, bug report, or request for a new Indian bill template? Reach out to the Invobill team directly.</p>
+      <p>Have a question, bug report, or request for a new Indian bill template? Reach out to ${escapeHtml(
+        FOUNDER_NAME
+      )} at ${escapeHtml(BRAND_NAME)} directly.</p>
       <ul>
         <li>Email: <a href="mailto:${escapeHtml(CONTACT_EMAIL)}">${escapeHtml(CONTACT_EMAIL)}</a></li>
+        <li>Location: ${escapeHtml(BUSINESS_LOCATION)}</li>
         <li>Instagram: <a href="${escapeHtml(INSTAGRAM_URL)}">@${escapeHtml(INSTAGRAM_HANDLE)}</a></li>
       </ul>
     `;
@@ -428,6 +646,54 @@ export function injectSsrIntoIndexHtml(
   return html;
 }
 
+export function buildNotFoundHeadMetaHtml(): string {
+  return [
+    `<title>Page Not Found (404) | ${escapeHtml(BRAND_NAME)}</title>`,
+    `<meta name="description" content="The page you requested could not be found on Invobill. Open our free online invoice generator or browse Indian invoice templates." />`,
+    `<meta name="robots" content="noindex, follow" />`,
+  ].join('\n    ');
+}
+
+export function renderNotFoundHtml(pathname: string): string {
+  return `<div class="invobill-ssr-shell" data-ssr-route="404">
+    ${renderSharedHeaderHtml()}
+    <main>
+      <h1>Page Not Found (404)</h1>
+      <p>We could not find <code>${escapeHtml(pathname)}</code> on ${escapeHtml(BRAND_NAME)}.</p>
+      <nav aria-label="Helpful links">
+        <ul>
+          <li><a href="/">Go to Invobill Home</a></li>
+          <li><a href="/invoice-generator">Open Free Invoice Generator</a></li>
+          <li><a href="/templates">Browse Free Invoice Templates</a></li>
+          <li><a href="/blog">Read Invoicing &amp; GST Guides</a></li>
+        </ul>
+      </nav>
+    </main>
+    ${renderSharedFooterHtml()}
+  </div>`;
+}
+
+export function injectNotFoundIntoIndexHtml(
+  templateHtml: string,
+  pathname: string
+): string {
+  const headTags = buildNotFoundHeadMetaHtml();
+  const bodyHtml = renderNotFoundHtml(pathname);
+  let html = templateHtml;
+
+  if (html.includes('<!--SEO_META_START-->') && html.includes('<!--SEO_META_END-->')) {
+    html = html.replace(
+      /<!--SEO_META_START-->[\s\S]*?<!--SEO_META_END-->/,
+      `<!--SEO_META_START-->\n    ${headTags}\n    <!--SEO_META_END-->`
+    );
+  }
+  html = html.replace(
+    /<div id="root"><\/div>/i,
+    `<div id="root">${bodyHtml}</div>`
+  );
+  return html;
+}
+
 export function buildSitemapXml(baseUrl: string): string {
   const pages = getAllSitemapPages();
   const urlsXml = pages
@@ -474,6 +740,10 @@ User-agent: *
 Allow: /
 Allow: /api/og
 Disallow: /api/
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /account
+Disallow: /settings
 
 Sitemap: ${baseUrl}/sitemap.xml
 `;
@@ -490,11 +760,13 @@ export function buildLlmsTxt(baseUrl: string): string {
 > ${WHAT_IS_INVOBILL}
 
 ## Key Facts
-- Product: Free online invoice generator (no signup required, no watermark on PDF downloads)
+- Product: Free online invoice generator (no signup required to start)
 - Tagline: ${BRAND_TAGLINE}
-- Primary Audience: Freelancers, tutors, tailors, photographers, home bakers, and small businesses in India
-- Core Features: Live invoice preview, clean A4 PDF & PNG download, optional GST tax calculation, logo & accent color customization, multi-currency (INR ₹, USD $, EUR €, GBP £), bank transfer details, and scannable UPI QR code
-- Pricing: ₹0 for free invoice generation (no watermark)
+- Founder & Author: ${FOUNDER_NAME} (${FOUNDER_ROLE})
+- Location: ${BUSINESS_LOCATION}
+- Primary Audience: Freelancers, tutors, tailors, photographers, home bakers, clinics, restaurants, contractors, transporters, and small businesses in India
+- Core Features: Live invoice preview, clean A4 PDF & PNG download, 15 Indian invoice/bill/receipt templates, 4 free browser utilities (GST Calculator, Indian Rupees Amount to Words Converter, UPI QR Generator, FY/GST Invoice Number Generator), GST support (GSTIN, Place of Supply, HSN/SAC column, CGST+SGST & IGST split, Indian-format Amount in Words), logo & accent color customization, multi-currency (INR ₹, USD $, EUR €, GBP £), bank transfer details, and scannable UPI QR code
+- Pricing: ₹0 Free plan (up to 10 invoices/month); Pro ₹149/mo (50/mo, no watermark); Business ₹499/mo (unlimited)
 - Contact: ${CONTACT_EMAIL}
 - Instagram: ${INSTAGRAM_URL}
 

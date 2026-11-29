@@ -12,7 +12,7 @@ import {
   collection,
   onSnapshot,
   query,
-  orderBy,
+  where,
   limit,
   serverTimestamp,
   Timestamp,
@@ -151,6 +151,7 @@ export async function saveInvoiceToFirestore(
       clientPhone: invoice.clientPhone || '',
       clientGst: invoice.clientGst || '',
       clientAddress: invoice.clientAddress || '',
+      placeOfSupply: invoice.placeOfSupply || '',
       businessName: invoice.businessName || '',
       businessEmail: invoice.businessEmail || '',
       businessLogoLetter: invoice.businessLogoLetter || 'I',
@@ -166,6 +167,8 @@ export async function saveInvoiceToFirestore(
       status: invoice.status || 'Draft',
       taxRate: invoice.taxRate ?? 0,
       taxType: invoice.taxType || 'add',
+      gstMode: invoice.gstMode || 'single',
+      showAmountInWords: invoice.showAmountInWords ?? false,
       discountAmount: invoice.discountAmount ?? 0,
       discountType: invoice.discountType || 'amount',
       notes: invoice.notes || '',
@@ -174,7 +177,7 @@ export async function saveInvoiceToFirestore(
       items: invoice.items || [],
       bankDetails: invoice.bankDetails || {},
       showBankDetails: invoice.showBankDetails ?? true,
-      hideWatermark: invoice.hideWatermark ?? false,
+      hideWatermark: invoice.hideWatermark ?? true,
       createdAt: invoice.createdAt || new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
@@ -234,12 +237,15 @@ export function subscribeToUserInvoices(
             clientPhone: d.clientPhone || '',
             clientGst: d.clientGst || '',
             clientAddress: d.clientAddress || '',
+            placeOfSupply: d.placeOfSupply || '',
             invoiceNumber: d.invoiceNumber || docSnap.id,
             issueDate: d.issueDate || '',
             dueDate: d.dueDate || '',
             items: d.items || [],
             taxRate: d.taxRate ?? 0,
             taxType: d.taxType || 'add',
+            gstMode: d.gstMode || 'single',
+            showAmountInWords: d.showAmountInWords ?? false,
             discountAmount: d.discountAmount ?? 0,
             discountType: d.discountType || 'amount',
             notes: d.notes || '',
@@ -249,7 +255,7 @@ export function subscribeToUserInvoices(
             templateStyle: d.templateStyle || 'Modern',
             bankDetails: d.bankDetails || {},
             showBankDetails: d.showBankDetails ?? true,
-            hideWatermark: d.hideWatermark ?? false,
+            hideWatermark: d.hideWatermark ?? true,
             createdAt: d.createdAt,
           });
         });
@@ -410,6 +416,7 @@ export async function submitTestimonialToFirestore(
       company,
       quote,
       rating,
+      approved: false,
       createdAt: serverTimestamp(),
     });
 
@@ -421,6 +428,7 @@ export async function submitTestimonialToFirestore(
       company,
       quote,
       rating,
+      approved: false,
       createdAt: new Date().toISOString(),
       source: 'firestore',
     };
@@ -431,7 +439,7 @@ export async function submitTestimonialToFirestore(
 }
 
 /**
- * Real-time subscription to public testimonials stored in Firestore
+ * Real-time subscription to owner-approved public testimonials stored in Firestore
  */
 export function subscribeToTestimonials(
   onTestimonials: (testimonials: TestimonialItem[]) => void
@@ -440,7 +448,7 @@ export function subscribeToTestimonials(
   try {
     const q = query(
       collection(db, 'testimonials'),
-      orderBy('createdAt', 'desc'),
+      where('approved', '==', true),
       limit(24)
     );
     return onSnapshot(
@@ -449,6 +457,7 @@ export function subscribeToTestimonials(
         const list: TestimonialItem[] = [];
         snapshot.forEach((docSnap) => {
           const d = docSnap.data();
+          if (d.approved !== true) return;
           let createdAtIso = '';
           if (d.createdAt instanceof Timestamp) {
             createdAtIso = d.createdAt.toDate().toISOString();
@@ -463,10 +472,12 @@ export function subscribeToTestimonials(
             company: typeof d.company === 'string' ? d.company : '',
             quote: typeof d.quote === 'string' ? d.quote : '',
             rating: typeof d.rating === 'number' ? d.rating : 5,
+            approved: true,
             createdAt: createdAtIso,
             source: 'firestore',
           });
         });
+        list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
         onTestimonials(list);
       },
       (error) => {

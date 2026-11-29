@@ -14,10 +14,16 @@ import {
   buildOgSvgForSlug,
   buildRobotsTxt,
   buildSitemapXml,
+  injectNotFoundIntoIndexHtml,
   injectSsrIntoIndexHtml,
   resolveSiteOrigin,
 } from "./server/ssrRenderer";
-import { getAllSitemapPages } from "./src/data/seoPages";
+import {
+  DEFAULT_SITE_URL,
+  getAllSitemapPages,
+  isKnownPagePath,
+  isPrivateNoindexPath,
+} from "./src/data/seoPages";
 import {
   VerifyPinSchema,
   LoginSchema,
@@ -39,6 +45,33 @@ async function startServer() {
 
   // Trust proxy for accurate client IP resolution behind Cloud Run / Nginx
   app.set("trust proxy", 1);
+
+  // Permanent 301 redirect from legacy billsnest.vercel.app domain + trailing-slash normalization
+  app.use((req, res, next) => {
+    const rawHost = ((req.headers["x-forwarded-host"] as string) || req.get("host") || "")
+      .split(",")[0]
+      .trim()
+      .toLowerCase()
+      .replace(/:\d+$/, "");
+
+    if (rawHost === "billsnest.vercel.app") {
+      return res.redirect(301, `${DEFAULT_SITE_URL}${req.originalUrl}`);
+    }
+
+    if (
+      req.method === "GET" &&
+      req.path.length > 1 &&
+      req.path.endsWith("/") &&
+      !req.path.startsWith("/api/")
+    ) {
+      const queryIndex = req.originalUrl.indexOf("?");
+      const querySuffix = queryIndex >= 0 ? req.originalUrl.slice(queryIndex) : "";
+      const cleanPath = req.path.replace(/\/+$/, "") || "/";
+      return res.redirect(301, `${cleanPath}${querySuffix}`);
+    }
+
+    next();
+  });
 
   app.use(express.json({ limit: "2mb" }));
 
@@ -189,8 +222,23 @@ async function startServer() {
   });
 
   // Dynamic per-page OpenGraph image card endpoint (/api/og?slug=...)
+  // Serves crisp 1200x630 PNG cards for WhatsApp, X, Facebook, LinkedIn with SVG fallback
   app.get("/api/og", (req, res) => {
-    const slug = typeof req.query.slug === "string" ? req.query.slug : "home";
+    const slug = (typeof req.query.slug === "string" ? req.query.slug : "home")
+      .toLowerCase()
+      .replace(/[^a-z0-9-]/g, "");
+    const candidatePngPaths = [
+      path.join(process.cwd(), "public", "og", `${slug}.png`),
+      path.join(process.cwd(), "dist", "og", `${slug}.png`),
+      path.join(process.cwd(), "public", "og", "home.png"),
+    ];
+    for (const pngPath of candidatePngPaths) {
+      if (fs.existsSync(pngPath)) {
+        res.setHeader("Content-Type", "image/png");
+        res.setHeader("Cache-Control", "public, max-age=86400");
+        return res.status(200).sendFile(pngPath);
+      }
+    }
     const svg = buildOgSvgForSlug(slug);
     res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
     res.setHeader("Cache-Control", "public, max-age=86400");
@@ -974,9 +1022,19 @@ Provide clear, factual, actionable data with specific numbers, effective dates, 
         const baseUrl = resolveSiteOrigin(
           (req.headers["x-forwarded-host"] as string) || req.get("host")
         );
-        const ssrInjected = injectSsrIntoIndexHtml(rawTemplate, req.path, baseUrl);
+        const known = isKnownPagePath(req.path);
+        const isPrivate = isPrivateNoindexPath(req.path);
+        const ssrInjected = known
+          ? injectSsrIntoIndexHtml(rawTemplate, req.path, baseUrl)
+          : injectNotFoundIntoIndexHtml(rawTemplate, req.path);
         const finalHtml = await vite.transformIndexHtml(req.originalUrl, ssrInjected);
-        res.status(200).set({ "Content-Type": "text/html; charset=utf-8" }).send(finalHtml);
+        if (isPrivate) {
+          res.setHeader("X-Robots-Tag", "noindex, nofollow");
+        }
+        res
+          .status(known ? 200 : 404)
+          .set({ "Content-Type": "text/html; charset=utf-8" })
+          .send(finalHtml);
       } catch (err) {
         vite.ssrFixStacktrace(err as Error);
         next(err);
@@ -994,8 +1052,18 @@ Provide clear, factual, actionable data with specific numbers, effective dates, 
       const baseUrl = resolveSiteOrigin(
         (req.headers["x-forwarded-host"] as string) || req.get("host")
       );
-      const finalHtml = injectSsrIntoIndexHtml(rawTemplate, req.path, baseUrl);
-      res.status(200).set({ "Content-Type": "text/html; charset=utf-8" }).send(finalHtml);
+      const known = isKnownPagePath(req.path);
+      const isPrivate = isPrivateNoindexPath(req.path);
+      const finalHtml = known
+        ? injectSsrIntoIndexHtml(rawTemplate, req.path, baseUrl)
+        : injectNotFoundIntoIndexHtml(rawTemplate, req.path);
+      if (isPrivate) {
+        res.setHeader("X-Robots-Tag", "noindex, nofollow");
+      }
+      res
+        .status(known ? 200 : 404)
+        .set({ "Content-Type": "text/html; charset=utf-8" })
+        .send(finalHtml);
     });
   }
 

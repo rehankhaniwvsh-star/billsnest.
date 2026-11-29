@@ -108,6 +108,12 @@ export const InvoiceItemSchema = z
       .trim()
       .min(1, "Description is required")
       .max(500, "Description cannot exceed 500 characters"),
+    hsnCode: z
+      .string()
+      .trim()
+      .max(20, "HSN/SAC code cannot exceed 20 characters")
+      .optional()
+      .default(""),
     quantity: z
       .number()
       .positive("Quantity must be greater than 0")
@@ -222,6 +228,12 @@ export const InvoiceSchema = z
       .max(300, "Client address cannot exceed 300 characters")
       .optional()
       .default(""),
+    placeOfSupply: z
+      .string()
+      .trim()
+      .max(80, "Place of Supply cannot exceed 80 characters")
+      .optional()
+      .default(""),
     issueDate: z
       .string()
       .trim()
@@ -244,6 +256,8 @@ export const InvoiceSchema = z
       .max(100, "Tax rate cannot exceed 100%")
       .default(0),
     taxType: z.enum(["add", "deduct"]).optional().default("add"),
+    gstMode: z.enum(["single", "cgst_sgst", "igst"]).optional().default("single"),
+    showAmountInWords: z.boolean().optional().default(false),
     discountAmount: z
       .number()
       .min(0, "Discount amount cannot be negative")
@@ -266,7 +280,7 @@ export const InvoiceSchema = z
     templateStyle: z.enum(["Classic", "Modern", "Minimal"]).optional(),
     bankDetails: BankDetailsSchema.optional(),
     showBankDetails: z.boolean().optional().default(true),
-    hideWatermark: z.boolean().optional().default(false),
+    hideWatermark: z.boolean().optional().default(true),
     createdAt: z.string().optional(),
   })
   .strict();

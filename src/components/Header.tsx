@@ -109,6 +109,22 @@ export const Header: React.FC<HeaderProps> = ({
             Templates
           </a>
           <a
+            href="/tools"
+            onClick={(e) => {
+              if (onNavigate) {
+                e.preventDefault();
+                onNavigate('/tools');
+              }
+            }}
+            className={`text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
+              currentPath.startsWith('/tools')
+                ? 'text-orange-600 font-semibold'
+                : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+            }`}
+          >
+            Tools
+          </a>
+          <a
             href="/blog"
             onClick={(e) => {
               if (onNavigate) {
@@ -147,13 +163,15 @@ export const Header: React.FC<HeaderProps> = ({
           >
             Plans
           </button>
-          <button
-            type="button"
-            onClick={onOpenDashboard}
-            className="text-sm font-semibold text-[var(--primary)] hover:opacity-80 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <span>Dashboard</span>
-          </button>
+          {isAuthenticated && (
+            <button
+              type="button"
+              onClick={onOpenDashboard}
+              className="text-sm font-semibold text-[var(--primary)] hover:opacity-80 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <span>Dashboard</span>
+            </button>
+          )}
         </nav>
 
         {/* Action Buttons */}
@@ -170,7 +188,11 @@ export const Header: React.FC<HeaderProps> = ({
                 {currentUser.avatarUrl ? (
                   <img
                     src={currentUser.avatarUrl}
-                    alt={currentUser.name}
+                    alt={`${currentUser.name} profile photo`}
+                    width={24}
+                    height={24}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-6 h-6 rounded-full object-cover border border-zinc-200"
                   />
@@ -382,6 +404,19 @@ export const Header: React.FC<HeaderProps> = ({
             Invoice Templates
           </a>
           <a
+            href="/tools"
+            onClick={(e) => {
+              setMobileMenuOpen(false);
+              if (onNavigate) {
+                e.preventDefault();
+                onNavigate('/tools');
+              }
+            }}
+            className="block text-sm font-medium text-[var(--foreground)] py-1.5"
+          >
+            Free GST &amp; UPI Tools
+          </a>
+          <a
             href="/blog"
             onClick={(e) => {
               setMobileMenuOpen(false);
@@ -425,7 +460,16 @@ export const Header: React.FC<HeaderProps> = ({
               <div className="p-3 bg-[var(--muted)]/50 rounded-xl border border-[var(--border)] space-y-2">
                 <div className="flex items-center gap-2.5">
                   {currentUser.avatarUrl ? (
-                    <img src={currentUser.avatarUrl} alt={currentUser.name} referrerPolicy="no-referrer" className="w-8 h-8 rounded-full" />
+                    <img
+                      src={currentUser.avatarUrl}
+                      alt={`${currentUser.name} profile photo`}
+                      width={32}
+                      height={32}
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className="w-8 h-8 rounded-full object-cover"
+                    />
                   ) : (
                     <div className="w-8 h-8 rounded-full bg-orange-600 text-white font-bold flex items-center justify-center text-xs">
                       {currentUser.name.charAt(0)}
@@ -480,16 +524,18 @@ export const Header: React.FC<HeaderProps> = ({
               <span>Create Invoice Now</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenCms();
-              }}
-              className="w-full py-2.5 text-center text-xs font-semibold text-orange-600 bg-orange-500/10 border border-orange-500/30 rounded-full flex items-center justify-center gap-1.5"
-            >
-              {isAdminAuthenticated ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
-              <span>{isAdminAuthenticated ? 'Open CMS Admin' : 'Owner Admin Login'}</span>
-            </button>
+            {isAdminAuthenticated && (
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenCms();
+                }}
+                className="w-full py-2.5 text-center text-xs font-semibold text-orange-600 bg-orange-500/10 border border-orange-500/30 rounded-full flex items-center justify-center gap-1.5"
+              >
+                <Unlock className="w-3.5 h-3.5" />
+                <span>Open CMS Admin</span>
+              </button>
+            )}
           </div>
         </div>
       )}

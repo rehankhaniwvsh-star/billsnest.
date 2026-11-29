@@ -549,7 +549,7 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
                           <thead>
                             <tr className="border-b border-[var(--border)] text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] bg-[var(--muted)]/30">
                               <th className="py-2 px-3">Capability</th>
-                              <th className="py-2 px-2.5">Starter ({formatPlanCurrency(0, currency)})</th>
+                              <th className="py-2 px-2.5">Free ({formatPlanCurrency(0, currency)})</th>
                               <th
                                 className={`py-2 px-2.5 ${
                                   selectedPlan === 'pro' ? 'text-[var(--primary)]' : ''

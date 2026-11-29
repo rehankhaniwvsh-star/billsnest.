@@ -1,16 +1,23 @@
 import React from 'react';
 import {
   ArrowRight,
+  Calendar,
   CheckCircle2,
   ChevronRight,
   ExternalLink,
   Instagram,
   Mail,
+  MapPin,
   ShieldCheck,
+  User,
 } from 'lucide-react';
 import {
+  BUSINESS_LOCATION,
   CONTACT_EMAIL,
   CORE_PAGES,
+  FOUNDER_NAME,
+  FOUNDER_ORIGIN_STORY,
+  FOUNDER_ROLE,
   GST_DISCLAIMER,
   INSTAGRAM_HANDLE,
   INSTAGRAM_URL,
@@ -60,12 +67,15 @@ export const StaticInfoPage: React.FC<StaticInfoPageProps> = ({ page, onNavigate
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#1A202C] dark:text-white">
             {meta.h1}
           </h1>
-          {page === 'privacy' && (
-            <p className="text-xs text-[var(--muted-foreground)]">
-              Last updated:{' '}
-              <time dateTime={LAST_UPDATED_ISO} className="font-semibold text-[var(--foreground)]">
-                {LAST_UPDATED_DISPLAY}
-              </time>
+          {(page === 'privacy' || page === 'about') && (
+            <p className="text-xs text-[var(--muted-foreground)] inline-flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-orange-600" />
+              <span>
+                Last updated:{' '}
+                <time dateTime={LAST_UPDATED_ISO} className="font-semibold text-[var(--foreground)]">
+                  {LAST_UPDATED_DISPLAY}
+                </time>
+              </span>
             </p>
           )}
         </header>
@@ -77,16 +87,76 @@ export const StaticInfoPage: React.FC<StaticInfoPageProps> = ({ page, onNavigate
               <p className="text-[var(--foreground)]">{WHAT_IS_INVOBILL}</p>
             </section>
 
+            {/* Founder & Origin Story */}
+            <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-orange-500/10 text-orange-600 flex items-center justify-center font-extrabold text-base shrink-0">
+                    {FOUNDER_NAME.charAt(0)}
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-extrabold text-[var(--foreground)]">
+                      Meet the Founder: {FOUNDER_NAME}
+                    </h2>
+                    <p className="text-xs text-[var(--muted-foreground)]">
+                      {FOUNDER_ROLE} · {BUSINESS_LOCATION}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <p className="text-sm text-[var(--foreground)]/90 leading-relaxed">
+                {FOUNDER_ORIGIN_STORY}
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
+                <div className="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 flex items-start gap-2">
+                  <MapPin className="w-4 h-4 text-orange-600 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-bold text-[var(--foreground)]">Location</p>
+                    <p className="text-[var(--muted-foreground)]">{BUSINESS_LOCATION}</p>
+                  </div>
+                </div>
+
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  className="rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-orange-500/40 p-3 flex items-start gap-2 transition-colors"
+                >
+                  <Mail className="w-4 h-4 text-orange-600 shrink-0 mt-0.5" />
+                  <div className="min-w-0">
+                    <p className="font-bold text-[var(--foreground)]">Email</p>
+                    <p className="font-mono text-orange-600 truncate">{CONTACT_EMAIL}</p>
+                  </div>
+                </a>
+
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-orange-500/40 p-3 flex items-start gap-2 transition-colors"
+                >
+                  <Instagram className="w-4 h-4 text-orange-600 shrink-0 mt-0.5" />
+                  <div className="min-w-0">
+                    <p className="font-bold text-[var(--foreground)] flex items-center gap-1">
+                      <span>Instagram</span>
+                      <ExternalLink className="w-3 h-3 text-[var(--muted-foreground)]" />
+                    </p>
+                    <p className="font-mono text-orange-600 truncate">@{INSTAGRAM_HANDLE}</p>
+                  </div>
+                </a>
+              </div>
+            </section>
+
             <section className="space-y-3">
               <h2 className="text-xl font-extrabold text-[var(--foreground)]">
-                What features are included for free?
+                What features are included?
               </h2>
               <ul className="space-y-2.5 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 text-sm text-[var(--foreground)]">
                 {[
-                  'Create and download A4 PDF and PNG invoices with zero watermark',
-                  'No signup required to build, preview, or export invoices',
+                  'Create and download A4 PDF and PNG invoices directly from your browser',
+                  'No signup required to start creating, previewing, or exporting invoices',
                   'Multi-currency support including INR (₹), USD ($), EUR (€), and GBP (£)',
-                  'Optional GST / tax percentage calculation and discount fields',
+                  'GST billing fields: Supplier & Buyer GSTIN, Place of Supply, HSN/SAC column, CGST+SGST or IGST split, and Amount in Words (Indian format)',
                   'Scannable UPI QR codes and bank transfer details on bills',
                   '6 India-specific templates for freelancers, GST billing, tailors, photographers, tutors, and home bakers',
                 ].map((item, idx) => (
@@ -111,7 +181,7 @@ export const StaticInfoPage: React.FC<StaticInfoPageProps> = ({ page, onNavigate
               <strong className="text-[var(--foreground)]">Tax &amp; GST Note:</strong> {GST_DISCLAIMER}
             </div>
 
-            <div>
+            <div className="flex flex-wrap items-center gap-3">
               <a
                 href="/invoice-generator"
                 onClick={(e) => handleLinkClick(e, '/invoice-generator')}
@@ -122,6 +192,13 @@ export const StaticInfoPage: React.FC<StaticInfoPageProps> = ({ page, onNavigate
                   <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </a>
+              <a
+                href="/compare"
+                onClick={(e) => handleLinkClick(e, '/compare')}
+                className="inline-flex items-center gap-1.5 px-4 py-3 rounded-full border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--muted)] text-xs sm:text-sm font-semibold text-[var(--foreground)] transition-colors"
+              >
+                <span>Compare Invobill vs Alternatives</span>
+              </a>
             </div>
           </div>
         )}
@@ -129,7 +206,7 @@ export const StaticInfoPage: React.FC<StaticInfoPageProps> = ({ page, onNavigate
         {page === 'contact' && (
           <div className="space-y-6 text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
             <p>
-              Have feedback, found a bug, or want us to add a new Indian bill template (for example, salon bill, car rental invoice, or gym fee receipt)? Reach out using the channels below.
+              Have feedback, found a bug, or want us to add a new Indian bill template (for example, salon bill, car rental invoice, or gym fee receipt)? Reach out to {FOUNDER_NAME} ({FOUNDER_ROLE}) using the channels below.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -165,6 +242,14 @@ export const StaticInfoPage: React.FC<StaticInfoPageProps> = ({ page, onNavigate
                   DM us for quick template ideas, freelance tips, and product updates.
                 </p>
               </a>
+            </div>
+
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+              <User className="w-4 h-4 text-orange-600 shrink-0" />
+              <span>
+                Operated by <strong className="text-[var(--foreground)]">{FOUNDER_NAME}</strong> (
+                {FOUNDER_ROLE}) · {BUSINESS_LOCATION}
+              </span>
             </div>
           </div>
         )}

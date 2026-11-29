@@ -34,6 +34,7 @@ import { BrandLogo } from './BrandLogo';
 import { InvoiceSchema, validateStrict, ValidationErrorDetail } from '../schemas/strictSchemas';
 import { UpiPaymentModal } from './UpiPaymentModal';
 import { calculateInvoiceMath } from '../utils/invoiceCalculations';
+import { formatAmountInWords } from '../utils/indianAmountWords';
 import { useAuth } from '../context/AuthContext';
 import { getPlanDefinition } from '../data/subscriptionPlans';
 import {
@@ -131,7 +132,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
   onOpenUpgrade,
   onPayInvoiceRazorpay,
 }) => {
-  const { currentUser, currentPlan, planEntitlements } = useAuth();
+  const { currentUser, currentPlan, planEntitlements, isAuthenticated } = useAuth();
   const planDef = getPlanDefinition(currentPlan);
   const currentMonthPrefix = new Date().toISOString().slice(0, 7);
   const monthlyInvoiceCount = invoices.filter((inv) =>
@@ -149,7 +150,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
       invoices[0] || {
         id: `inv-${Date.now()}`,
         businessName: brand.brandName || 'Invobill Studio',
-        businessEmail: brand.contactEmail || 'billing@invobill.app',
+        businessEmail: brand.contactEmail || 'invobills@gmail.com',
         businessLogoLetter: brand.logoLetter || 'I',
         clientName: 'Customer Name',
         clientEmail: 'client@example.com',
@@ -701,7 +702,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
               )}
             </div>
 
-            {onOpenDashboard && (
+            {isAuthenticated && onOpenDashboard && (
               <button
                 type="button"
                 onClick={onOpenDashboard}
@@ -734,8 +735,13 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
               type="button"
               onClick={() => {
                 if (isAtFreeMonthlyLimit && onOpenUpgrade) {
-                  showToast('Starter monthly limit (5 invoices) reached — upgrade to Pro for unlimited.');
-                  onOpenUpgrade('pro');
+                  const nextPlan = currentPlan === 'pro' ? 'business' : 'pro';
+                  showToast(
+                    `${planDef.name} monthly limit (${planEntitlements.maxInvoicesPerMonth} invoices) reached — upgrade to ${
+                      nextPlan === 'business' ? 'Business (Unlimited)' : 'Pro (50/mo)'
+                    }.`
+                  );
+                  onOpenUpgrade(nextPlan);
                   return;
                 }
                 onCreateNew();
@@ -1543,15 +1549,28 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                               </button>
                             </div>
 
-                            <input
-                              type="text"
-                              value={item.description}
-                              placeholder="Item description or service name"
-                              onChange={(e) =>
-                                handleItemChange(item.id, 'description', e.target.value)
-                              }
-                              className={inputClass}
-                            />
+                            <div className="grid grid-cols-1 sm:grid-cols-[1fr_110px] gap-2">
+                              <input
+                                type="text"
+                                value={item.description}
+                                placeholder="Item description or service name"
+                                onChange={(e) =>
+                                  handleItemChange(item.id, 'description', e.target.value)
+                                }
+                                className={inputClass}
+                              />
+                              <input
+                                type="text"
+                                value={item.hsnCode || ''}
+                                placeholder="HSN / SAC"
+                                maxLength={20}
+                                aria-label="HSN or SAC code (optional)"
+                                onChange={(e) =>
+                                  handleItemChange(item.id, 'hsnCode', e.target.value)
+                                }
+                                className={`${inputClass} font-mono text-xs`}
+                              />
+                            </div>
 
                             <div className="grid grid-cols-3 gap-2.5 items-end">
                               <div>
@@ -1722,18 +1741,104 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                         </div>
                       </div>
 
+                      {/* Indian GST Split (CGST/SGST vs IGST), Place of Supply & Amount in Words */}
+                      <div className="space-y-3 pt-2 border-t border-[var(--border)]">
+                        {invoice.taxType !== 'deduct' && (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="space-y-1.5">
+                              <label className="block text-[11px] font-semibold text-[var(--foreground)]">
+                                GST Breakdown Format
+                              </label>
+                              <div className="grid grid-cols-3 rounded-lg border border-[var(--border)] p-0.5 bg-[var(--muted)] text-[10px]">
+                                {(
+                                  [
+                                    { id: 'single', label: 'Standard' },
+                                    { id: 'cgst_sgst', label: 'CGST+SGST' },
+                                    { id: 'igst', label: 'IGST' },
+                                  ] as const
+                                ).map((opt) => (
+                                  <button
+                                    key={opt.id}
+                                    type="button"
+                                    onClick={() =>
+                                      setInvoice((prev) => ({
+                                        ...prev,
+                                        gstMode: opt.id,
+                                        showAmountInWords:
+                                          opt.id !== 'single' ? true : prev.showAmountInWords,
+                                      }))
+                                    }
+                                    className={`px-2 py-1 rounded font-semibold cursor-pointer transition-colors ${
+                                      (invoice.gstMode || 'single') === opt.id
+                                        ? 'bg-[var(--primary)] text-white'
+                                        : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+                                    }`}
+                                  >
+                                    {opt.label}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <label className="block text-[11px] font-semibold text-[var(--foreground)]">
+                                Place of Supply (Optional)
+                              </label>
+                              <input
+                                type="text"
+                                value={invoice.placeOfSupply || ''}
+                                placeholder="e.g., Telangana (36)"
+                                maxLength={80}
+                                onChange={(e) =>
+                                  setInvoice((prev) => ({
+                                    ...prev,
+                                    placeOfSupply: e.target.value,
+                                  }))
+                                }
+                                className={inputClass}
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        <label className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer text-xs">
+                          <span className="font-medium text-[var(--foreground)]">
+                            Show Amount in Words (Indian format — Lakhs / Crores)
+                          </span>
+                          <input
+                            type="checkbox"
+                            checked={Boolean(invoice.showAmountInWords)}
+                            onChange={(e) =>
+                              setInvoice((prev) => ({
+                                ...prev,
+                                showAmountInWords: e.target.checked,
+                              }))
+                            }
+                            className="w-4 h-4 accent-[var(--primary)] cursor-pointer"
+                          />
+                        </label>
+                      </div>
+
                       {/* Quick Totals Summary Strip */}
-                      <div className="p-3.5 rounded-xl bg-[var(--muted)]/50 border border-[var(--border)] flex items-center justify-between text-xs">
-                        <span className="font-semibold text-[var(--muted-foreground)]">
-                          Calculated Total Due
-                        </span>
-                        <span
-                          className="font-mono text-base font-extrabold tabular-nums"
-                          style={{ color: themeHex }}
-                        >
-                          {invoice.currency}
-                          {grandTotal.toLocaleString()}
-                        </span>
+                      <div className="p-3.5 rounded-xl bg-[var(--muted)]/50 border border-[var(--border)] space-y-1.5 text-xs">
+                        <div className="flex items-center justify-between">
+                          <span className="font-semibold text-[var(--muted-foreground)]">
+                            Calculated Total Due
+                          </span>
+                          <span
+                            className="font-mono text-base font-extrabold tabular-nums"
+                            style={{ color: themeHex }}
+                          >
+                            {invoice.currency}
+                            {grandTotal.toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                        {invoice.showAmountInWords && (
+                          <p className="text-[11px] text-[var(--muted-foreground)] leading-snug">
+                            <strong className="text-[var(--foreground)]">In words:</strong>{' '}
+                            {formatAmountInWords(grandTotal, invoice.currency)}
+                          </p>
+                        )}
                       </div>
                     </div>
                   )}
@@ -1894,45 +1999,32 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                   </button>
                 </div>
 
-                {/* Toggle White-Label Footer */}
+                {/* Toggle Optional Invobill Footer (Hidden / Clean by default; small "Made with Invobill" if enabled) */}
                 <div className="pt-2 border-t border-[var(--border)] flex items-center justify-between gap-3">
                   <div>
                     <div className="text-xs font-bold text-[var(--foreground)] flex items-center gap-1.5">
-                      <span>White-Label PDF &amp; PNG</span>
-                      {!planEntitlements.removeWatermarkAllowed && (
-                        <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-[var(--accent)] text-[var(--primary)]">
-                          Pro
-                        </span>
-                      )}
+                      <span>Clean PDF &amp; PNG (No Footer)</span>
                     </div>
                     <div className="text-[11px] text-[var(--muted-foreground)]">
-                      Remove &ldquo;Powered by Invobill&rdquo; footer from downloaded documents
+                      Small &ldquo;Made with Invobill&rdquo; footer is hidden by default — toggle if you want to show it
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => {
-                      if (!planEntitlements.removeWatermarkAllowed && onOpenUpgrade) {
-                        showToast('White-label exports are unlocked on Pro & Business plans.');
-                        onOpenUpgrade('pro');
-                        return;
-                      }
                       setInvoice((prev) => ({
                         ...prev,
-                        hideWatermark: !prev.hideWatermark,
+                        hideWatermark: prev.hideWatermark === false ? true : false,
                       }));
                     }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer shrink-0 inline-flex items-center gap-1.5 ${
-                      invoice.hideWatermark && planEntitlements.removeWatermarkAllowed
+                      invoice.hideWatermark !== false
                         ? 'bg-emerald-600 text-white border-emerald-600'
                         : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)]'
                     }`}
                   >
-                    {!planEntitlements.removeWatermarkAllowed && <Lock className="w-3 h-3" />}
                     <span>
-                      {invoice.hideWatermark && planEntitlements.removeWatermarkAllowed
-                        ? 'White-Label'
-                        : 'Show Footer'}
+                      {invoice.hideWatermark !== false ? 'Clean (No Footer)' : 'Footer Shown'}
                     </span>
                   </button>
                 </div>
@@ -2115,12 +2207,12 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                     )}
 
                     <div className="min-w-0">
-                      <h1
+                      <div
                         className="text-lg sm:text-xl font-extrabold leading-tight truncate"
                         style={{ color: bannerTextColor }}
                       >
                         {invoice.businessName || brand.brandName || 'Your Business'}
-                      </h1>
+                      </div>
                       {senderMetaItems.length > 0 && (
                         <p
                           className="text-[11px] mt-1 leading-relaxed break-words"
@@ -2205,9 +2297,9 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                     )}
 
                     <div className="min-w-0">
-                      <h1 className="text-lg font-extrabold text-slate-900 leading-tight">
+                      <div className="text-lg font-extrabold text-slate-900 leading-tight">
                         {invoice.businessName || brand.brandName || 'Your Business'}
-                      </h1>
+                      </div>
                       {senderMetaItems.length > 0 && (
                         <p className="text-[11px] text-slate-500 mt-0.5">
                           {senderMetaItems.join(' • ')}
@@ -2283,6 +2375,11 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                         {invoice.clientAddress}
                       </div>
                     )}
+                    {invoice.placeOfSupply && (
+                      <div className="text-[11px] font-semibold text-slate-600 pt-1">
+                        Place of Supply: {invoice.placeOfSupply}
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-6 text-xs sm:text-right shrink-0">
@@ -2305,58 +2402,69 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                   </div>
                 </div>
 
-                {/* Line Items Table (# | DESCRIPTION | QTY | RATE | AMOUNT) */}
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs border-collapse">
-                    <thead>
-                      <tr
-                        className="text-[10px] font-extrabold uppercase tracking-wider"
-                        style={{
-                          color: themeHex,
-                          borderBottom: `2px solid ${themeHex}`,
-                        }}
-                      >
-                        <th className="py-2.5 pr-2 w-8">#</th>
-                        <th className="py-2.5 px-2">DESCRIPTION</th>
-                        <th className="py-2.5 px-2 text-center w-14">QTY</th>
-                        <th className="py-2.5 px-2 text-right w-24">RATE</th>
-                        <th className="py-2.5 pl-2 text-right w-28">AMOUNT</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {invoice.items.map((item, idx) => (
-                        <tr key={item.id}>
-                          <td className="py-3 pr-2 font-mono text-[11px] text-slate-400 tabular-nums">
-                            {idx + 1}
-                          </td>
-                          <td className="py-3 px-2 font-semibold text-slate-900">
-                            {item.description || 'Deliverable'}
-                          </td>
-                          <td className="py-3 px-2 text-center text-slate-600 tabular-nums">
-                            {item.quantity}
-                          </td>
-                          <td className="py-3 px-2 text-right font-mono text-slate-700 tabular-nums">
-                            {invoice.currency}
-                            {item.rate.toLocaleString()}
-                          </td>
-                          <td className="py-3 pl-2 text-right font-mono font-bold text-slate-900 tabular-nums">
-                            {invoice.currency}
-                            {(item.quantity * item.rate).toLocaleString()}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                {/* Line Items Table (# | DESCRIPTION | [HSN/SAC] | QTY | RATE | AMOUNT) */}
+                {(() => {
+                  const hasHsnColumn = invoice.items.some((i) => Boolean(i.hsnCode?.trim()));
+                  return (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs border-collapse">
+                        <thead>
+                          <tr
+                            className="text-[10px] font-extrabold uppercase tracking-wider"
+                            style={{
+                              color: themeHex,
+                              borderBottom: `2px solid ${themeHex}`,
+                            }}
+                          >
+                            <th className="py-2.5 pr-2 w-8">#</th>
+                            <th className="py-2.5 px-2">DESCRIPTION</th>
+                            {hasHsnColumn && <th className="py-2.5 px-2 w-24">HSN/SAC</th>}
+                            <th className="py-2.5 px-2 text-center w-14">QTY</th>
+                            <th className="py-2.5 px-2 text-right w-24">RATE</th>
+                            <th className="py-2.5 pl-2 text-right w-28">AMOUNT</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {invoice.items.map((item, idx) => (
+                            <tr key={item.id}>
+                              <td className="py-3 pr-2 font-mono text-[11px] text-slate-400 tabular-nums">
+                                {idx + 1}
+                              </td>
+                              <td className="py-3 px-2 font-semibold text-slate-900">
+                                {item.description || 'Deliverable'}
+                              </td>
+                              {hasHsnColumn && (
+                                <td className="py-3 px-2 font-mono text-[11px] text-slate-500">
+                                  {item.hsnCode?.trim() || '—'}
+                                </td>
+                              )}
+                              <td className="py-3 px-2 text-center text-slate-600 tabular-nums">
+                                {item.quantity}
+                              </td>
+                              <td className="py-3 px-2 text-right font-mono text-slate-700 tabular-nums">
+                                {invoice.currency}
+                                {item.rate.toLocaleString('en-IN')}
+                              </td>
+                              <td className="py-3 pl-2 text-right font-mono font-bold text-slate-900 tabular-nums">
+                                {invoice.currency}
+                                {(item.quantity * item.rate).toLocaleString('en-IN')}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  );
+                })()}
 
                 {/* Totals Breakdown */}
                 <div className="flex justify-end pt-1">
-                  <div className="w-full sm:w-64 space-y-1.5 text-xs">
+                  <div className="w-full sm:w-72 space-y-1.5 text-xs">
                     <div className="flex justify-between text-slate-500">
                       <span>Subtotal</span>
                       <span className="font-mono font-semibold text-slate-900 tabular-nums">
                         {invoice.currency}
-                        {subtotal.toLocaleString()}
+                        {subtotal.toLocaleString('en-IN')}
                       </span>
                     </div>
 
@@ -2367,7 +2475,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                         </span>
                         <span className="font-mono font-semibold tabular-nums">
                           -{invoice.currency}
-                          {discountValue.toLocaleString()}
+                          {discountValue.toLocaleString('en-IN')}
                         </span>
                       </div>
                     )}
@@ -2377,29 +2485,62 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                         <span>Net Taxable Base</span>
                         <span className="font-mono tabular-nums">
                           {invoice.currency}
-                          {taxableAmount.toLocaleString()}
+                          {taxableAmount.toLocaleString('en-IN')}
                         </span>
                       </div>
                     )}
 
-                    {taxRate > 0 && (
-                      <div
-                        className={`flex justify-between ${
-                          isTaxDeduct ? 'text-rose-600' : 'text-slate-500'
-                        }`}
-                      >
-                        <span>
-                          {isTaxDeduct
-                            ? `Tax Deduction (TDS -${taxRate}%)`
-                            : `Tax (+${taxRate}%)`}
-                        </span>
+                    {taxRate > 0 && isTaxDeduct && (
+                      <div className="flex justify-between text-rose-600">
+                        <span>{`Tax Deduction (TDS -${taxRate}%)`}</span>
                         <span className="font-mono font-semibold tabular-nums">
-                          {isTaxDeduct ? '-' : '+'}
-                          {invoice.currency}
-                          {taxAmount.toLocaleString()}
+                          -{invoice.currency}
+                          {taxAmount.toLocaleString('en-IN')}
                         </span>
                       </div>
                     )}
+
+                    {taxRate > 0 && !isTaxDeduct && invoice.gstMode === 'cgst_sgst' && (
+                      <>
+                        <div className="flex justify-between text-slate-500">
+                          <span>{`CGST (+${taxRate / 2}%)`}</span>
+                          <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                            +{invoice.currency}
+                            {(taxAmount / 2).toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                        <div className="flex justify-between text-slate-500">
+                          <span>{`SGST (+${taxRate / 2}%)`}</span>
+                          <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                            +{invoice.currency}
+                            {(taxAmount / 2).toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                      </>
+                    )}
+
+                    {taxRate > 0 && !isTaxDeduct && invoice.gstMode === 'igst' && (
+                      <div className="flex justify-between text-slate-500">
+                        <span>{`IGST (+${taxRate}%)`}</span>
+                        <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                          +{invoice.currency}
+                          {taxAmount.toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                    )}
+
+                    {taxRate > 0 &&
+                      !isTaxDeduct &&
+                      invoice.gstMode !== 'cgst_sgst' &&
+                      invoice.gstMode !== 'igst' && (
+                        <div className="flex justify-between text-slate-500">
+                          <span>{`Tax (+${taxRate}%)`}</span>
+                          <span className="font-mono font-semibold tabular-nums">
+                            +{invoice.currency}
+                            {taxAmount.toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                      )}
 
                     <div className="h-px bg-slate-200 my-1.5" />
 
@@ -2410,11 +2551,22 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                         style={{ color: themeHex }}
                       >
                         {invoice.currency}
-                        {grandTotal.toLocaleString()}
+                        {grandTotal.toLocaleString('en-IN')}
                       </span>
                     </div>
                   </div>
                 </div>
+
+                {invoice.showAmountInWords && (
+                  <div className="bg-slate-50 border border-slate-200/80 rounded-lg px-3.5 py-2.5 text-[11px] text-slate-700">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                      Amount in Words
+                    </span>
+                    <span className="font-semibold text-slate-900">
+                      {formatAmountInWords(grandTotal, invoice.currency)}
+                    </span>
+                  </div>
+                )}
 
                 {/* Bank Wire & Scannable UPI QR Card */}
                 {hasBankSection && invoice.bankDetails && (
@@ -2571,10 +2723,10 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                   </div>
                 )}
 
-                {/* Footer Watermark (Respects White-Label setting on Pro/Business) */}
-                {!(invoice.hideWatermark && planEntitlements.removeWatermarkAllowed) && (
-                  <div className="text-center pt-3 border-t border-slate-100 text-[10.5px] text-slate-400">
-                    Powered by {brand.brandName || 'Invobill'} • Professional Branded Invoicing
+                {/* Optional Footer (Hidden by default; user-controlled opt-in) */}
+                {invoice.hideWatermark === false && (
+                  <div className="text-center pt-3 border-t border-slate-100 text-[10px] text-slate-400">
+                    Made with {brand.brandName || 'Invobill'}
                   </div>
                 )}
               </div>

@@ -32,9 +32,9 @@ export const AddTestimonialModal: React.FC<AddTestimonialModalProps> = ({
   onClose,
   onSubmitted,
 }) => {
-  const { currentUser, signInWithGoogle } = useAuth();
+  const { signInWithGoogle } = useAuth();
 
-  const [rating, setRating] = useState<number>(5);
+  const [rating, setRating] = useState<number>(0);
   const [hoveredRating, setHoveredRating] = useState<number>(0);
   const [author, setAuthor] = useState<string>('');
   const [role, setRole] = useState<string>('');
@@ -52,12 +52,10 @@ export const AddTestimonialModal: React.FC<AddTestimonialModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     setIsFirebaseSignedIn(Boolean(auth.currentUser));
-    setAuthor((prev) => prev || auth.currentUser?.displayName || currentUser?.name || '');
-    setCompany((prev) => prev || currentUser?.companyName || '');
     setErrorMsg(null);
     setSubmittedItem(null);
     setIsSubmitting(false);
-  }, [isOpen, currentUser]);
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -78,18 +76,12 @@ export const AddTestimonialModal: React.FC<AddTestimonialModalProps> = ({
     setErrorMsg(null);
     setIsSigningIn(true);
     try {
-      const account = await signInWithGoogle();
+      await signInWithGoogle();
       const verified = Boolean(auth.currentUser);
       setIsFirebaseSignedIn(verified);
-      if (account?.name && !author.trim()) {
-        setAuthor(account.name);
-      }
-      if (account?.companyName && !company.trim()) {
-        setCompany(account.companyName);
-      }
       if (!verified) {
         setErrorMsg(
-          'Google pop-up sign-in was blocked or cancelled. Please allow pop-ups to verify your account and publish to Firestore.'
+          'Google pop-up sign-in was blocked or cancelled. Please allow pop-ups to verify your account and submit your testimonial.'
         );
       }
     } catch (err: any) {
@@ -146,6 +138,7 @@ export const AddTestimonialModal: React.FC<AddTestimonialModalProps> = ({
 
       setSubmittedItem(created);
       setQuote('');
+      setRating(0);
       if (onSubmitted) {
         onSubmitted(created);
       }
@@ -153,7 +146,7 @@ export const AddTestimonialModal: React.FC<AddTestimonialModalProps> = ({
       const raw = err?.message || '';
       if (raw.includes('permission-denied') || raw.includes('insufficient permissions')) {
         setErrorMsg(
-          'Your account must have a verified Google sign-in to publish a testimonial. Please sign in with Google and try again.'
+          'Your account must have a verified Google sign-in to submit a testimonial. Please sign in with Google and try again.'
         );
       } else {
         setErrorMsg('Unable to save testimonial right now. Please try again.');
@@ -222,10 +215,10 @@ export const AddTestimonialModal: React.FC<AddTestimonialModalProps> = ({
 
               <div className="space-y-1.5">
                 <h4 className="text-lg font-bold text-[var(--foreground)]">
-                  Testimonial Published
+                  Submitted for Review
                 </h4>
                 <p className="text-xs sm:text-sm text-[var(--muted-foreground)] max-w-sm mx-auto">
-                  Thank you, {submittedItem.author}. Your {submittedItem.rating}-star review is now saved and live in the Client Stories section.
+                  Thank you, {submittedItem.author}. Your {submittedItem.rating}-star feedback has been saved and will appear in Client Stories once approved by the Invobill team.
                 </p>
               </div>
 
@@ -261,7 +254,7 @@ export const AddTestimonialModal: React.FC<AddTestimonialModalProps> = ({
                 onClick={handleResetAndClose}
                 className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white transition-colors cursor-pointer"
               >
-                View in Client Stories
+                Done
               </button>
             </div>
           ) : (
@@ -298,7 +291,9 @@ export const AddTestimonialModal: React.FC<AddTestimonialModalProps> = ({
                     Your Rating
                   </label>
                   <span className="text-xs font-semibold text-[var(--muted-foreground)] font-mono tabular-nums">
-                    {activeStarValue}/5 · {RATING_LABELS[activeStarValue]}
+                    {activeStarValue > 0
+                      ? `${activeStarValue}/5 · ${RATING_LABELS[activeStarValue]}`
+                      : 'Select 1–5 stars'}
                   </span>
                 </div>
 

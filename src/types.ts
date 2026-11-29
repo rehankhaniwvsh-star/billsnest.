@@ -55,6 +55,7 @@ export interface TestimonialItem {
   userId?: string;
   createdAt?: string;
   source?: 'firestore' | 'cms';
+  approved?: boolean;
 }
 
 export interface BankDetails {
@@ -178,9 +179,12 @@ export interface CustomerOnboardingAnswers {
 export interface InvoiceItem {
   id: string;
   description: string;
+  hsnCode?: string;
   quantity: number;
   rate: number;
 }
+
+export type GstTaxMode = 'single' | 'cgst_sgst' | 'igst';
 
 export interface InvoiceData {
   id?: string;
@@ -198,12 +202,15 @@ export interface InvoiceData {
   clientPhone?: string;
   clientGst?: string;
   clientAddress?: string;
+  placeOfSupply?: string;
   invoiceNumber: string;
   issueDate: string;
   dueDate: string;
   items: InvoiceItem[];
   taxRate: number;
   taxType?: 'add' | 'deduct';
+  gstMode?: GstTaxMode;
+  showAmountInWords?: boolean;
   discountAmount: number;
   discountType?: 'amount' | 'percentage';
   notes: string;

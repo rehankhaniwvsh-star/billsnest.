@@ -18,6 +18,7 @@ export const initialInvoices: InvoiceData[] = [
     discountAmount: 1000,
     themeColor: '#FF5238',
     templateStyle: 'Modern',
+    hideWatermark: true,
     notes: 'Thank you for choosing Nova Studio for your branding project!',
     bankDetails: {
       bankName: 'HDFC Bank Ltd',
@@ -49,6 +50,7 @@ export const initialInvoices: InvoiceData[] = [
     discountAmount: 0,
     themeColor: '#2563EB',
     templateStyle: 'Classic',
+    hideWatermark: true,
     notes: 'Payment due within 15 business days.',
     bankDetails: {
       bankName: 'Standard Chartered Bank',
@@ -80,6 +82,7 @@ export const initialInvoices: InvoiceData[] = [
     discountAmount: 0,
     themeColor: '#3F7A4E',
     templateStyle: 'Minimal',
+    hideWatermark: true,
     notes: 'Draft invoice for upcoming design retainer.',
     bankDetails: {
       bankName: 'Silicon Valley Bank / First Republic',
@@ -109,6 +112,7 @@ export const initialInvoices: InvoiceData[] = [
     discountAmount: 500,
     themeColor: '#DC2626',
     templateStyle: 'Classic',
+    hideWatermark: true,
     notes: 'Overdue balance notice. Please process immediately.',
     bankDetails: {
       bankName: 'HDFC Bank Ltd',

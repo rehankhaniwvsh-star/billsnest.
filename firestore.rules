@@ -60,36 +60,56 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous';
     }
 
+    function isOwnerAdmin() {
+      return isAuthenticatedUser()
+        && request.auth.token.email == 'uzafa.shop@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
     function isValidTestimonial(data) {
-      return data.keys().hasAll(['userId', 'author', 'role', 'company', 'quote', 'rating', 'createdAt'])
-        && data.keys().hasOnly(['userId', 'author', 'role', 'company', 'quote', 'rating', 'createdAt'])
+      return data.keys().hasAll(['userId', 'author', 'role', 'company', 'quote', 'rating', 'approved', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'author', 'role', 'company', 'quote', 'rating', 'approved', 'createdAt'])
         && data.userId is string && data.userId == request.auth.uid
         && data.author is string && data.author.size() >= 2 && data.author.size() <= 80
         && data.role is string && data.role.size() <= 80
         && data.company is string && data.company.size() <= 80
         && data.quote is string && data.quote.size() >= 10 && data.quote.size() <= 500
         && data.rating is int && data.rating >= 1 && data.rating <= 5
+        && data.approved is bool
         && data.createdAt is timestamp;
     }
 
-    // Public Testimonials Collection (zero PII; signed-in non-anonymous users can submit and manage their own)
+    // Moderated Testimonials Collection:
+    // - Submissions always start with approved == false (cannot self-approve)
+    // - Public reads only return owner-approved testimonials
+    // - Only the site owner can flip approved to true
     match /testimonials/{testimonialId} {
-      allow get: if isValidId(testimonialId);
-      allow list: if request.query.limit != null && request.query.limit <= 50;
+      allow get: if isValidId(testimonialId)
+        && (resource.data.approved == true
+          || (isAuthenticatedUser() && resource.data.userId == request.auth.uid)
+          || isOwnerAdmin());
+      allow list: if request.query.limit != null
+        && request.query.limit <= 50
+        && (resource.data.approved == true || isOwnerAdmin());
       allow create: if isAuthenticatedUser()
         && isValidId(testimonialId)
         && isValidTestimonial(request.resource.data)
+        && request.resource.data.approved == false
         && request.resource.data.createdAt == request.time;
-      allow update: if isAuthenticatedUser()
-        && isValidId(testimonialId)
-        && resource.data.userId == request.auth.uid
-        && isValidTestimonial(request.resource.data)
-        && request.resource.data.userId == resource.data.userId
-        && request.resource.data.createdAt == resource.data.createdAt
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['author', 'role', 'company', 'quote', 'rating']);
-      allow delete: if isAuthenticatedUser()
-        && isValidId(testimonialId)
-        && resource.data.userId == request.auth.uid;
+      allow update: if isValidId(testimonialId) && (
+        (isOwnerAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['approved'])
+          && request.resource.data.approved is bool)
+        || (isAuthenticatedUser()
+          && resource.data.userId == request.auth.uid
+          && isValidTestimonial(request.resource.data)
+          && request.resource.data.userId == resource.data.userId
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.approved == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['author', 'role', 'company', 'quote', 'rating', 'approved']))
+      );
+      allow delete: if isValidId(testimonialId)
+        && ((isAuthenticatedUser() && resource.data.userId == request.auth.uid) || isOwnerAdmin());
     }
 
     // User Profile Document

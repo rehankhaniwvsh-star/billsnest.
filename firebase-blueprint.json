@@ -280,13 +280,17 @@
           "type": "integer",
           "description": "Star rating from 1 to 5"
         },
+        "approved": {
+          "type": "boolean",
+          "description": "Owner approval flag; only true testimonials are displayed publicly"
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
           "description": "Server-assigned creation timestamp"
         }
       },
-      "required": ["userId", "author", "role", "company", "quote", "rating", "createdAt"]
+      "required": ["userId", "author", "role", "company", "quote", "rating", "approved", "createdAt"]
     }
   },
   "firestore": {

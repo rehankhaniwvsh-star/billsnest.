@@ -85,6 +85,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
                 <User className="w-3.5 h-3.5 text-orange-600" />
                 <span>
                   By <strong className="text-[var(--foreground)]">{post.author}</strong>
+                  {post.authorRole ? ` · ${post.authorRole}` : ''}
                 </span>
               </span>
               <span className="inline-flex items-center gap-1.5">

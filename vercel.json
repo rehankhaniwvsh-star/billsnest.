@@ -1,8 +1,28 @@
 {
-  "rewrites": [
+  "trailingSlash": false,
+  "cleanUrls": true,
+  "redirects": [
     {
-      "source": "/((?!api/|assets/|sitemap|robots\\.txt|llms\\.txt|googleacb1159f81828443\\.html).*)",
-      "destination": "/index.html"
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "billsnest.vercel.app"
+        }
+      ],
+      "destination": "https://invobills.vercel.app/:path*",
+      "statusCode": 301
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(dashboard|admin|account|settings|login|signup)(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ]
 }
