@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   X,
   Check,
@@ -8,22 +8,28 @@ import {
   Loader2,
   CheckCircle2,
   Sparkles,
-  Layers,
-  ChevronDown,
+  Tag,
+  RefreshCw,
+  Zap,
+  Printer,
 } from 'lucide-react';
 import {
   BillingCycle,
   PlanCurrency,
   SubscriptionPlanId,
 } from '../types';
+import type {
+  CheckoutPricingPreview,
+  PaymentMode,
+  ReceiptRecord,
+} from '../types/billing';
 import {
-  SUBSCRIPTION_PLANS,
-  PLAN_COMPARISON_ROWS,
-  getPlanDefinition,
-  getPlanAmountInMinorUnits,
   formatPlanCurrency,
+  getPlanPrice,
 } from '../data/subscriptionPlans';
 import { useAuth } from '../context/AuthContext';
+import { useBilling } from '../context/BillingContext';
+import { billingApi } from '../services/billingApi';
 
 declare global {
   interface Window {
@@ -61,65 +67,175 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
   initialCurrency = 'INR',
   invoiceCheckout = null,
 }) => {
-  const { currentUser, currentPlan, upgradePlan } = useAuth();
+  const { currentUser, isAuthenticated, openAuthModal, upgradePlan } = useAuth();
+  const { plans, activeLaunchOffer, entitlements, refreshBilling, startFreeTrial } = useBilling();
 
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlanId>(
     initialPlan === 'free' ? 'pro' : initialPlan
   );
   const [billingCycle, setBillingCycle] = useState<BillingCycle>(initialCycle);
   const [currency, setCurrency] = useState<PlanCurrency>(initialCurrency);
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>('one_time');
+
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCouponCode, setAppliedCouponCode] = useState('');
+  const [applyLaunchOffer, setApplyLaunchOffer] = useState(true);
+  const [couponStatus, setCouponStatus] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
+  const [validatingCoupon, setValidatingCoupon] = useState(false);
+
+  const [pricingPreview, setPricingPreview] = useState<CheckoutPricingPreview | null>(null);
 
   const [customerName, setCustomerName] = useState<string>(currentUser?.name || '');
   const [customerEmail, setCustomerEmail] = useState<string>(currentUser?.email || '');
 
   const [isProcessing, setIsProcessing] = useState(false);
+  const [startingTrial, setStartingTrial] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [showComparison, setShowComparison] = useState(true);
   const [verifiedReceipt, setVerifiedReceipt] = useState<{
-    orderId: string;
+    orderId?: string;
+    subscriptionId?: string;
     paymentId: string;
     title: string;
     amountFormatted: string;
+    receiptRecord?: ReceiptRecord;
   } | null>(null);
+
+  const isInvoiceMode = !!invoiceCheckout;
+  const paidPlans = plans.filter((p) => p.id !== 'free' && p.active);
+  const planDef =
+    paidPlans.find((p) => p.id === selectedPlan) ||
+    paidPlans[0] ||
+    plans.find((p) => p.id === 'pro') ||
+    plans[0];
 
   useEffect(() => {
     if (!isOpen) return;
     setSelectedPlan(initialPlan === 'free' ? 'pro' : initialPlan);
     setBillingCycle(initialCycle);
     setCurrency(initialCurrency);
-    setCustomerName(
-      invoiceCheckout?.clientName || currentUser?.name || ''
-    );
-    setCustomerEmail(
-      invoiceCheckout?.clientEmail || currentUser?.email || ''
-    );
+    setPaymentMode('one_time');
+    setCouponInput('');
+    setAppliedCouponCode('');
+    setCouponStatus(null);
+    setApplyLaunchOffer(true);
+    setCustomerName(invoiceCheckout?.clientName || currentUser?.name || '');
+    setCustomerEmail(invoiceCheckout?.clientEmail || currentUser?.email || '');
     setErrorMsg(null);
     setVerifiedReceipt(null);
     setIsProcessing(false);
   }, [isOpen, initialPlan, initialCycle, initialCurrency, invoiceCheckout, currentUser]);
 
+  const refreshPricingPreview = useCallback(
+    async (codeOverride?: string) => {
+      if (isInvoiceMode || !isOpen) return;
+      const codeToUse = codeOverride !== undefined ? codeOverride : appliedCouponCode;
+      try {
+        const res = await billingApi.validateCoupon({
+          planId: selectedPlan,
+          billingCycle,
+          currency,
+          couponCode: codeToUse,
+          applyLaunchOffer,
+        });
+        setPricingPreview(res.pricing);
+      } catch {
+        const fallbackBase = planDef ? getPlanPrice(planDef, currency, billingCycle) : 149;
+        setPricingPreview({
+          baseAmount: fallbackBase,
+          discountAmount: 0,
+          taxableAmount: Math.round((fallbackBase / 1.18) * 100) / 100,
+          gstRate: 18,
+          gstAmount: Math.round((fallbackBase - fallbackBase / 1.18) * 100) / 100,
+          finalTotal: fallbackBase,
+          appliedCoupon: null,
+          appliedLaunchOffer: null,
+          discountLabel: null,
+        });
+      }
+    },
+    [isInvoiceMode, isOpen, selectedPlan, billingCycle, currency, appliedCouponCode, applyLaunchOffer, planDef]
+  );
+
+  useEffect(() => {
+    refreshPricingPreview();
+  }, [refreshPricingPreview]);
+
   if (!isOpen) return null;
 
-  const isInvoiceMode = !!invoiceCheckout;
-  const paidPlans = SUBSCRIPTION_PLANS.filter((p) => p.id !== 'free');
-  const planDef = getPlanDefinition(selectedPlan);
+  const baseMajor = isInvoiceMode
+    ? invoiceCheckout.amountMajor
+    : pricingPreview?.baseAmount ?? (planDef ? getPlanPrice(planDef, currency, billingCycle) : 149);
 
-  const orderAmountMinor = isInvoiceMode
-    ? Math.round(invoiceCheckout.amountMajor * 100)
-    : getPlanAmountInMinorUnits(selectedPlan, billingCycle, currency);
+  const finalMajor = isInvoiceMode
+    ? invoiceCheckout.amountMajor
+    : pricingPreview?.finalTotal ?? baseMajor;
 
-  const orderCurrency: PlanCurrency = isInvoiceMode
-    ? invoiceCheckout.currency
-    : currency;
+  const orderCurrency: PlanCurrency = isInvoiceMode ? invoiceCheckout.currency : currency;
+  const displayAmount = formatPlanCurrency(finalMajor, orderCurrency);
 
-  const displayAmount = isInvoiceMode
-    ? formatPlanCurrency(invoiceCheckout.amountMajor, invoiceCheckout.currency)
-    : formatPlanCurrency(planDef.pricing[currency][billingCycle], currency);
+  const handleApplyCoupon = async () => {
+    const clean = couponInput.trim().toUpperCase();
+    setCouponStatus(null);
+    if (!clean) {
+      setAppliedCouponCode('');
+      await refreshPricingPreview('');
+      return;
+    }
+    setValidatingCoupon(true);
+    try {
+      const res = await billingApi.validateCoupon({
+        planId: selectedPlan,
+        billingCycle,
+        currency,
+        couponCode: clean,
+        applyLaunchOffer: false,
+      });
+      setAppliedCouponCode(clean);
+      setPricingPreview(res.pricing);
+      setCouponStatus({
+        type: 'success',
+        message: `${res.pricing.discountLabel || clean} applied — saving ${formatPlanCurrency(
+          res.pricing.discountAmount,
+          currency
+        )}!`,
+      });
+    } catch (err: any) {
+      setAppliedCouponCode('');
+      setCouponStatus({
+        type: 'error',
+        message: err?.message || 'Coupon code is invalid or expired.',
+      });
+    } finally {
+      setValidatingCoupon(false);
+    }
+  };
+
+  const handleStartTrialInModal = async () => {
+    setErrorMsg(null);
+    if (!isAuthenticated) {
+      onClose();
+      openAuthModal('signup');
+      return;
+    }
+    setStartingTrial(true);
+    const res = await startFreeTrial();
+    setStartingTrial(false);
+    if (res.success) {
+      setVerifiedReceipt({
+        paymentId: 'TRIAL-NO-CARD',
+        title: `${entitlements.trialDays}-Day Free Pro Trial Activated`,
+        amountFormatted: formatPlanCurrency(0, 'INR'),
+      });
+    } else {
+      setErrorMsg(res.message);
+    }
+  };
 
   const ensureRazorpayScriptLoaded = (): Promise<boolean> => {
-    if (typeof window.Razorpay === 'function') {
-      return Promise.resolve(true);
-    }
+    if (typeof window.Razorpay === 'function') return Promise.resolve(true);
     return new Promise((resolve) => {
       const existing = document.querySelector<HTMLScriptElement>(
         'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
@@ -138,7 +254,6 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
         }, 120);
         return;
       }
-
       const script = document.createElement('script');
       script.src = 'https://checkout.razorpay.com/v1/checkout.js';
       script.async = true;
@@ -151,6 +266,13 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
   const handleRazorpayPay = async () => {
     setErrorMsg(null);
 
+    if (!isInvoiceMode && !isAuthenticated) {
+      onClose();
+      openAuthModal('signin');
+      return;
+    }
+
+    const orderAmountMinor = Math.round(finalMajor * 100);
     if (orderAmountMinor < 100) {
       setErrorMsg('Minimum payable amount is 100 paise / 1.00 unit.');
       return;
@@ -168,87 +290,108 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
     }
 
     try {
-      const receipt = isInvoiceMode
-        ? `inv_${invoiceCheckout.invoiceNumber}_${Date.now()}`.slice(0, 38)
-        : `sub_${selectedPlan}_${billingCycle}_${Date.now()}`.slice(0, 38);
-
-      const parseApiResponse = async (res: Response, endpoint: string) => {
-        const rawText = await res.text();
-        try {
-          return rawText ? JSON.parse(rawText) : {};
-        } catch {
-          if (res.status === 404) {
-            throw new Error(
-              `Payment endpoint (${endpoint}) was not found (HTTP 404). Make sure the backend server or /api serverless functions are deployed.`
-            );
-          }
-          throw new Error(
-            `Payment service returned an invalid response (HTTP ${res.status}). Please verify server deployment and Razorpay keys.`
-          );
+      if (isInvoiceMode) {
+        // Invoice client payment flow (existing behavior preserved)
+        const receiptRef = `inv_${invoiceCheckout.invoiceNumber}_${Date.now()}`.slice(0, 38);
+        const orderRes = await fetch('/api/create-order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            amount: orderAmountMinor,
+            currency: orderCurrency,
+            receipt: receiptRef,
+            invoiceId: invoiceCheckout.invoiceNumber,
+            notes: { type: 'invoice_payment', invoiceNumber: invoiceCheckout.invoiceNumber },
+          }),
+        });
+        const orderData = await orderRes.json();
+        if (!orderRes.ok || !orderData.success || !orderData.order_id) {
+          throw new Error(orderData.error || 'Could not create Razorpay order.');
         }
-      };
 
-      const orderRes = await fetch('/api/create-order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          amount: orderAmountMinor,
-          currency: orderCurrency,
-          receipt,
-          ...(isInvoiceMode
-            ? { invoiceId: invoiceCheckout.invoiceNumber }
-            : { planId: selectedPlan, billingCycle }),
-          notes: isInvoiceMode
-            ? {
-                type: 'invoice_payment',
-                invoiceNumber: invoiceCheckout.invoiceNumber,
+        let paymentHandled = false;
+        const rzp = new window.Razorpay({
+          key: orderData.key_id || import.meta.env.VITE_RAZORPAY_KEY_ID || '',
+          amount: orderData.amount,
+          currency: orderData.currency,
+          name: invoiceCheckout.businessName || 'Invobill',
+          description: `Payment for Invoice ${invoiceCheckout.invoiceNumber}`,
+          order_id: orderData.order_id,
+          prefill: { name: customerName, email: customerEmail },
+          theme: { color: '#FF5238' },
+          modal: {
+            ondismiss: () => {
+              if (!paymentHandled) {
+                setIsProcessing(false);
+                setErrorMsg('Checkout cancelled. No amount was charged.');
               }
-            : {
-                type: 'subscription',
-                planId: selectedPlan,
-                billingCycle,
-                userId: currentUser?.id || 'guest',
-              },
-        }),
+            },
+          },
+          handler: async (response: {
+            razorpay_payment_id: string;
+            razorpay_order_id: string;
+            razorpay_signature: string;
+          }) => {
+            paymentHandled = true;
+            const verifyRes = await fetch('/api/verify-payment', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                currency: orderCurrency,
+                amount: orderAmountMinor,
+                invoiceId: invoiceCheckout.invoiceNumber,
+              }),
+            });
+            const verifyData = await verifyRes.json();
+            if (!verifyRes.ok || !verifyData.success) {
+              setErrorMsg(verifyData.error || 'Payment verification failed.');
+              setIsProcessing(false);
+              return;
+            }
+            invoiceCheckout.onPaymentVerified(
+              response.razorpay_payment_id,
+              response.razorpay_order_id
+            );
+            setVerifiedReceipt({
+              orderId: response.razorpay_order_id,
+              paymentId: response.razorpay_payment_id,
+              title: `Invoice ${invoiceCheckout.invoiceNumber} Paid`,
+              amountFormatted: displayAmount,
+            });
+            setIsProcessing(false);
+          },
+        });
+        rzp.open();
+        return;
+      }
+
+      // Subscription / Plan Upgrade Flow (Supports Auto-Renew Subscription & One-Time Order)
+      const checkoutRes = await billingApi.createCheckout({
+        planId: selectedPlan,
+        billingCycle,
+        currency,
+        paymentMode,
+        couponCode: appliedCouponCode,
+        applyLaunchOffer: !appliedCouponCode && applyLaunchOffer,
+        customerName,
+        customerEmail,
       });
 
-      const orderData = await parseApiResponse(orderRes, '/api/create-order');
-
-      if (!orderRes.ok || !orderData.success || !orderData.order_id) {
-        setErrorMsg(orderData.error || 'Could not create Razorpay order. Please try again.');
-        setIsProcessing(false);
-        return;
-      }
-
-      const keyId =
-        orderData.key_id || import.meta.env.VITE_RAZORPAY_KEY_ID || '';
-
-      if (!keyId) {
-        setErrorMsg('Razorpay Key ID is not configured in environment.');
-        setIsProcessing(false);
-        return;
-      }
-
       let paymentHandled = false;
-
-      const rzp = new window.Razorpay({
-        key: keyId,
-        amount: orderData.amount,
-        currency: orderData.currency,
-        name: isInvoiceMode
-          ? invoiceCheckout.businessName || 'Invobill'
-          : 'Invobill',
-        description: isInvoiceMode
-          ? `Payment for Invoice ${invoiceCheckout.invoiceNumber}`
-          : `${planDef.name} Plan (${billingCycle === 'annual' ? 'Annual' : 'Monthly'})`,
-        order_id: orderData.order_id,
+      const rzpOptions: Record<string, unknown> = {
+        key: checkoutRes.key_id || import.meta.env.VITE_RAZORPAY_KEY_ID || '',
+        name: 'Invobill',
+        description: `${planDef.name} Plan (${billingCycle === 'annual' ? 'Annual' : 'Monthly'}${
+          checkoutRes.mode === 'subscription' ? ' · Auto-Renew' : ' · One-Time'
+        })`,
         prefill: {
           name: customerName || currentUser?.name || 'Invobill Customer',
           email: customerEmail || currentUser?.email || '',
         },
-        theme: {
-          color: '#FF5238',
-        },
+        theme: { color: '#FF5238' },
         modal: {
           ondismiss: () => {
             if (!paymentHandled) {
@@ -259,72 +402,65 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
         },
         handler: async (response: {
           razorpay_payment_id: string;
-          razorpay_order_id: string;
+          razorpay_order_id?: string;
+          razorpay_subscription_id?: string;
           razorpay_signature: string;
         }) => {
           paymentHandled = true;
           try {
-            const verifyRes = await fetch('/api/verify-payment', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-              body: JSON.stringify({
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-                currency: orderCurrency,
-                amount: orderAmountMinor,
-                ...(isInvoiceMode
-                  ? { invoiceId: invoiceCheckout.invoiceNumber }
-                  : { planId: selectedPlan, billingCycle }),
-              }),
+            const verified = await billingApi.verifyCheckout({
+              paymentMode: checkoutRes.mode,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_subscription_id:
+                response.razorpay_subscription_id || checkoutRes.subscription_id,
+              razorpay_signature: response.razorpay_signature,
+              planId: selectedPlan,
+              billingCycle,
+              currency,
+              couponCode: appliedCouponCode || undefined,
+              launchOfferId: checkoutRes.pricing.appliedLaunchOffer?.id,
+              customerName,
+              customerEmail,
             });
 
-            const verifyData = await parseApiResponse(verifyRes, '/api/verify-payment');
-
-            if (!verifyRes.ok || !verifyData.success) {
-              setErrorMsg(
-                verifyData.error ||
-                  'Payment signature verification failed. Please contact support if charged.'
-              );
-              setIsProcessing(false);
-              return;
-            }
-
-            if (isInvoiceMode) {
-              invoiceCheckout.onPaymentVerified(
-                response.razorpay_payment_id,
-                response.razorpay_order_id
-              );
-            } else {
-              await upgradePlan({
-                planId: selectedPlan,
-                billingCycle,
-                currency: orderCurrency,
-                amount: orderAmountMinor,
-                orderId: response.razorpay_order_id,
-                paymentId: response.razorpay_payment_id,
-              });
-            }
+            await upgradePlan({
+              planId: selectedPlan,
+              billingCycle,
+              currency,
+              amount: verified.transaction.total,
+              orderId: response.razorpay_order_id || checkoutRes.subscription_id,
+              paymentId: response.razorpay_payment_id,
+            });
+            await refreshBilling();
 
             setVerifiedReceipt({
               orderId: response.razorpay_order_id,
+              subscriptionId: response.razorpay_subscription_id || checkoutRes.subscription_id,
               paymentId: response.razorpay_payment_id,
-              title: isInvoiceMode
-                ? `Invoice ${invoiceCheckout.invoiceNumber} Paid`
-                : `${planDef.name} Plan Activated`,
-              amountFormatted: displayAmount,
+              title: `${planDef.name} Plan Activated`,
+              amountFormatted: formatPlanCurrency(verified.transaction.total, currency),
+              receiptRecord: verified.receipt,
             });
             setIsProcessing(false);
           } catch (verifyErr: any) {
             setErrorMsg(
-              verifyErr?.message ||
-                'Network error while verifying payment signature.'
+              verifyErr?.message || 'Payment verification failed. Contact invobills@gmail.com if charged.'
             );
             setIsProcessing(false);
           }
         },
-      });
+      };
 
+      if (checkoutRes.mode === 'subscription' && checkoutRes.subscription_id) {
+        rzpOptions.subscription_id = checkoutRes.subscription_id;
+      } else {
+        rzpOptions.amount = checkoutRes.amount;
+        rzpOptions.currency = checkoutRes.currency;
+        rzpOptions.order_id = checkoutRes.order_id;
+      }
+
+      const rzp = new window.Razorpay(rzpOptions);
       rzp.on('payment.failed', (failureResp: any) => {
         const reason =
           failureResp?.error?.description ||
@@ -333,23 +469,41 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
         setErrorMsg(`Payment failed: ${reason}`);
         setIsProcessing(false);
       });
-
       rzp.open();
     } catch (err: any) {
-      setErrorMsg(
-        err?.message || 'Unable to initiate Razorpay checkout. Please try again.'
-      );
+      setErrorMsg(err?.message || 'Unable to initiate Razorpay checkout.');
       setIsProcessing(false);
     }
   };
 
+  const handlePrintReceipt = () => {
+    if (!verifiedReceipt?.receiptRecord) return;
+    const r = verifiedReceipt.receiptRecord;
+    const cur = r.currency === 'INR' ? '₹' : '$';
+    const w = window.open('', '_blank', 'width=640,height=760');
+    if (!w) return;
+    w.document.write(`<!doctype html><html><head><title>Receipt ${r.receiptNumber}</title>
+      <style>body{font-family:system-ui,-apple-system,sans-serif;padding:32px;color:#0f172a;} .box{max-width:540px;margin:0 auto;border:1px solid #e2e8f0;border-radius:12px;padding:24px;} table{width:100%;border-collapse:collapse;margin-top:16px;} td{padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:13px;} .num{text-align:right;font-family:monospace;}</style>
+      </head><body><div class="box">
+      <div style="font-size:11px;text-transform:uppercase;color:#ff5238;font-weight:700;">Tax Payment Receipt</div>
+      <h1 style="margin:4px 0 0;font-size:20px;">${r.sellerName} · ${r.receiptNumber}</h1>
+      <p style="font-size:12px;color:#64748b;margin:4px 0 16px;">Issued ${new Date(r.issuedAt).toLocaleString()} · ${r.sellerLocation}</p>
+      <table>
+        <tr><td>Customer</td><td class="num">${r.userName} (${r.userEmail})</td></tr>
+        <tr><td>Plan</td><td class="num">${r.planName} (${r.billingCycle})</td></tr>
+        <tr><td>Payment ID</td><td class="num">${r.paymentId}</td></tr>
+        <tr><td>Subtotal</td><td class="num">${cur}${r.subtotal}</td></tr>
+        ${r.discount > 0 ? `<tr><td>Discount</td><td class="num">-${cur}${r.discount}</td></tr>` : ''}
+        <tr><td>Taxable Value</td><td class="num">${cur}${r.taxableAmount}</td></tr>
+        <tr><td>GST (${r.gstRate}%)</td><td class="num">${cur}${r.gstAmount}</td></tr>
+        <tr><td><strong>Total Paid</strong></td><td class="num"><strong>${cur}${r.total}</strong></td></tr>
+      </table></div><script>window.print();</script></body></html>`);
+    w.document.close();
+  };
+
   return (
     <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-      <div
-        className={`bg-[var(--card)] border border-[var(--border)] rounded-2xl w-full shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col transition-all ${
-          !isInvoiceMode && !verifiedReceipt ? 'max-w-2xl' : 'max-w-lg'
-        }`}
-      >
+      <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
         {/* Header */}
         <div className="px-6 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5">
@@ -363,7 +517,7 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
                   : 'Upgrade Invobill Plan'}
               </h3>
               <p className="text-[11px] text-[var(--muted-foreground)]">
-                Razorpay Standard Checkout · UPI, Cards, Netbanking
+                Razorpay Checkout · Auto-Renew or One-Time UPI, Cards &amp; Netbanking
               </p>
             </div>
           </div>
@@ -379,9 +533,8 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-5 overflow-y-auto">
+        <div className="p-6 space-y-4 overflow-y-auto">
           {verifiedReceipt ? (
-            /* Success Receipt View */
             <div className="space-y-5 text-center py-2">
               <div className="w-12 h-12 rounded-full bg-emerald-500/15 text-emerald-600 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-7 h-7" />
@@ -392,7 +545,13 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
                   {verifiedReceipt.title}
                 </h4>
                 <p className="text-xs text-[var(--muted-foreground)] mt-1">
-                  HMAC-SHA256 signature verified on server. Your account has been updated immediately.
+                  {verifiedReceipt.receiptRecord
+                    ? `Receipt ${verifiedReceipt.receiptRecord.receiptNumber} generated${
+                        verifiedReceipt.receiptRecord.emailStatus === 'sent'
+                          ? ` and emailed to ${verifiedReceipt.receiptRecord.userEmail}.`
+                          : ' and saved to your account.'
+                      }`
+                    : 'Your plan entitlements are now active immediately.'}
                 </p>
               </div>
 
@@ -403,38 +562,88 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
                     {verifiedReceipt.amountFormatted}
                   </span>
                 </div>
+                {verifiedReceipt.receiptRecord && (
+                  <>
+                    <div className="flex justify-between">
+                      <span className="text-[var(--muted-foreground)]">Receipt Number</span>
+                      <span className="font-mono text-[11px] text-[var(--foreground)]">
+                        {verifiedReceipt.receiptRecord.receiptNumber}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-[var(--muted-foreground)]">
+                        GST ({verifiedReceipt.receiptRecord.gstRate}%)
+                      </span>
+                      <span className="font-mono text-[11px] text-[var(--foreground)] tabular-nums">
+                        {formatPlanCurrency(
+                          verifiedReceipt.receiptRecord.gstAmount,
+                          verifiedReceipt.receiptRecord.currency
+                        )}
+                      </span>
+                    </div>
+                  </>
+                )}
                 <div className="flex justify-between gap-3">
                   <span className="text-[var(--muted-foreground)] shrink-0">Payment ID</span>
                   <span className="font-mono text-[11px] text-[var(--foreground)] truncate">
                     {verifiedReceipt.paymentId}
                   </span>
                 </div>
-                <div className="flex justify-between gap-3">
-                  <span className="text-[var(--muted-foreground)] shrink-0">Order ID</span>
-                  <span className="font-mono text-[11px] text-[var(--foreground)] truncate">
-                    {verifiedReceipt.orderId}
-                  </span>
-                </div>
               </div>
 
-              <button
-                type="button"
-                onClick={onClose}
-                className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white cursor-pointer"
-              >
-                Continue to Invobill
-              </button>
+              <div className="flex items-center gap-2">
+                {verifiedReceipt.receiptRecord && (
+                  <button
+                    type="button"
+                    onClick={handlePrintReceipt}
+                    className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--muted)] text-[var(--foreground)] cursor-pointer inline-flex items-center justify-center gap-1.5"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    <span>Print Receipt</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white cursor-pointer"
+                >
+                  Continue to Invobill
+                </button>
+              </div>
             </div>
           ) : (
             <>
               {!isInvoiceMode ? (
                 <>
-                  {/* Tier Selector */}
+                  {/* 7-Day Free Pro Trial Shortcut */}
+                  {!entitlements.trialUsed && entitlements.effectivePlanId === 'free' && (
+                    <div className="rounded-xl border border-[var(--primary)]/30 bg-[var(--accent)]/45 p-3.5 flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <div className="text-xs font-extrabold text-[var(--foreground)] flex items-center gap-1.5">
+                          <Sparkles className="w-3.5 h-3.5 text-[var(--primary)]" />
+                          <span>Try Pro free for {entitlements.trialDays} days</span>
+                        </div>
+                        <p className="text-[11px] text-[var(--muted-foreground)] mt-0.5">
+                          No credit card required · One trial per account · Full UPI QR &amp; zero watermark
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={startingTrial}
+                        onClick={handleStartTrialInModal}
+                        className="px-3.5 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+                      >
+                        {startingTrial ? 'Activating...' : 'Start Free Trial'}
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Plan Selector */}
                   <div className="grid grid-cols-2 gap-2.5">
                     {paidPlans.map((plan) => {
                       const active = selectedPlan === plan.id;
                       const priceStr = formatPlanCurrency(
-                        plan.pricing[currency][billingCycle],
+                        getPlanPrice(plan, currency, billingCycle),
                         currency
                       );
                       return (
@@ -444,7 +653,7 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
                           onClick={() => setSelectedPlan(plan.id)}
                           className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                             active
-                              ? 'border-[var(--primary)] bg-[var(--accent)]/60'
+                              ? 'border-[var(--primary)] bg-[var(--accent)]/55'
                               : 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]/40'
                           }`}
                         >
@@ -452,9 +661,9 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
                             <span className="text-xs font-extrabold text-[var(--foreground)]">
                               {plan.name}
                             </span>
-                            {currentPlan === plan.id && (
-                              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700">
-                                Active
+                            {entitlements.effectivePlanId === plan.id && (
+                              <span className="text-[10px] font-bold text-emerald-700">
+                                Current
                               </span>
                             )}
                           </div>
@@ -463,6 +672,11 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
                             <span className="text-[11px] font-sans font-medium text-[var(--muted-foreground)]">
                               /{billingCycle === 'annual' ? 'yr' : 'mo'}
                             </span>
+                          </div>
+                          <div className="text-[10.5px] text-[var(--muted-foreground)] mt-0.5">
+                            {plan.limits.maxInvoicesPerMonth < 0
+                              ? 'Unlimited invoices/mo'
+                              : `${plan.limits.maxInvoicesPerMonth} invoices/mo`}
                           </div>
                         </button>
                       );
@@ -483,7 +697,7 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
                               : 'text-[var(--muted-foreground)]'
                           }`}
                         >
-                          {cycle === 'monthly' ? 'Monthly' : 'Annual (2 mos free)'}
+                          {cycle === 'monthly' ? 'Monthly' : 'Annual (Save 16%)'}
                         </button>
                       ))}
                     </div>
@@ -506,103 +720,140 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
                     </div>
                   </div>
 
-                  {/* Selected Plan Quick Benefits */}
-                  <div className="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3.5 space-y-2">
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--foreground)]">
-                      <Sparkles className="w-3.5 h-3.5 text-[var(--primary)]" />
-                      <span>Included in {planDef.name}</span>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                      {planDef.highlights.slice(0, 4).map((item, idx) => (
-                        <div
-                          key={idx}
-                          className="flex items-center gap-2 text-[11px] text-[var(--muted-foreground)]"
-                        >
-                          <Check className="w-3 h-3 text-emerald-600 shrink-0" />
-                          <span>{item}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Detailed Plan Comparison inside Purchase Flow */}
-                  <div className="border border-[var(--border)] rounded-xl overflow-hidden bg-[var(--background)]">
+                  {/* Payment Mode: One-Time vs Auto-Renewing Subscription */}
+                  <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
-                      onClick={() => setShowComparison((v) => !v)}
-                      className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-[var(--foreground)] hover:bg-[var(--muted)]/50 transition-colors cursor-pointer"
+                      onClick={() => setPaymentMode('one_time')}
+                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                        paymentMode === 'one_time'
+                          ? 'border-[var(--primary)] bg-[var(--accent)]/35'
+                          : 'border-[var(--border)] bg-[var(--background)]'
+                      }`}
                     >
-                      <span className="inline-flex items-center gap-1.5">
-                        <Layers className="w-3.5 h-3.5 text-[var(--primary)]" />
-                        <span>Detailed Plan Comparison</span>
-                      </span>
-                      <ChevronDown
-                        className={`w-4 h-4 text-[var(--muted-foreground)] transition-transform ${
-                          showComparison ? 'rotate-180' : ''
-                        }`}
-                      />
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--foreground)]">
+                        <Zap className="w-3.5 h-3.5 text-[var(--primary)]" />
+                        <span>One-Time Payment</span>
+                      </div>
+                      <p className="text-[10.5px] text-[var(--muted-foreground)] mt-0.5">
+                        Instant UPI, Cards or Netbanking · No auto-debit
+                      </p>
                     </button>
 
-                    {showComparison && (
-                      <div className="overflow-x-auto border-t border-[var(--border)] bg-[var(--card)]">
-                        <table className="w-full text-left text-[11px] border-collapse">
-                          <thead>
-                            <tr className="border-b border-[var(--border)] text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] bg-[var(--muted)]/30">
-                              <th className="py-2 px-3">Capability</th>
-                              <th className="py-2 px-2.5">Free ({formatPlanCurrency(0, currency)})</th>
-                              <th
-                                className={`py-2 px-2.5 ${
-                                  selectedPlan === 'pro' ? 'text-[var(--primary)]' : ''
-                                }`}
-                              >
-                                Pro ({formatPlanCurrency(SUBSCRIPTION_PLANS[1].pricing[currency][billingCycle], currency)})
-                              </th>
-                              <th
-                                className={`py-2 px-2.5 ${
-                                  selectedPlan === 'business' ? 'text-[var(--primary)]' : ''
-                                }`}
-                              >
-                                Business ({formatPlanCurrency(SUBSCRIPTION_PLANS[2].pricing[currency][billingCycle], currency)})
-                              </th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-[var(--border)]">
-                            {PLAN_COMPARISON_ROWS.map((row) => (
-                              <tr key={row.label}>
-                                <td className="py-1.5 px-3 font-semibold text-[var(--foreground)]">
-                                  {row.label}
-                                </td>
-                                <td className="py-1.5 px-2.5 text-[var(--muted-foreground)] tabular-nums">
-                                  {row.free}
-                                </td>
-                                <td
-                                  className={`py-1.5 px-2.5 font-semibold tabular-nums ${
-                                    selectedPlan === 'pro'
-                                      ? 'bg-[var(--accent)]/35 text-[var(--foreground)]'
-                                      : 'text-[var(--foreground)]'
-                                  }`}
-                                >
-                                  {row.pro}
-                                </td>
-                                <td
-                                  className={`py-1.5 px-2.5 font-semibold tabular-nums ${
-                                    selectedPlan === 'business'
-                                      ? 'bg-[var(--accent)]/35 text-[var(--foreground)]'
-                                      : 'text-[var(--foreground)]'
-                                  }`}
-                                >
-                                  {row.business}
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMode('subscription')}
+                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                        paymentMode === 'subscription'
+                          ? 'border-[var(--primary)] bg-[var(--accent)]/35'
+                          : 'border-[var(--border)] bg-[var(--background)]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--foreground)]">
+                        <RefreshCw className="w-3.5 h-3.5 text-[var(--primary)]" />
+                        <span>Auto-Renew Subscription</span>
                       </div>
-                    )}
+                      <p className="text-[10.5px] text-[var(--muted-foreground)] mt-0.5">
+                        Hands-free renewal via Razorpay · Cancel anytime
+                      </p>
+                    </button>
                   </div>
+
+                  {/* Coupon Code & Launch Offer */}
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <div className="relative flex-1">
+                        <Tag className="w-3.5 h-3.5 text-[var(--muted-foreground)] absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="text"
+                          value={couponInput}
+                          onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                          placeholder="Have a coupon code?"
+                          className="w-full pl-8 pr-3 py-2 text-xs font-mono uppercase bg-[var(--background)] border border-[var(--border)] rounded-lg text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        disabled={validatingCoupon}
+                        onClick={handleApplyCoupon}
+                        className="px-3.5 py-2 rounded-lg text-xs font-bold border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--muted)] text-[var(--foreground)] cursor-pointer whitespace-nowrap"
+                      >
+                        {validatingCoupon ? 'Checking...' : appliedCouponCode ? 'Update' : 'Apply'}
+                      </button>
+                    </div>
+
+                    {couponStatus && (
+                      <p
+                        className={`text-[11px] font-medium ${
+                          couponStatus.type === 'success' ? 'text-emerald-600' : 'text-rose-600'
+                        }`}
+                      >
+                        {couponStatus.message}
+                      </p>
+                    )}
+
+                    {activeLaunchOffer &&
+                      activeLaunchOffer.applicablePlans.includes(selectedPlan) &&
+                      !appliedCouponCode && (
+                        <label className="flex items-center justify-between gap-2 text-[11px] bg-emerald-500/8 border border-emerald-500/20 rounded-lg px-3 py-2 cursor-pointer">
+                          <span className="flex items-center gap-2 font-semibold text-emerald-800 dark:text-emerald-300">
+                            <input
+                              type="checkbox"
+                              checked={applyLaunchOffer}
+                              onChange={(e) => setApplyLaunchOffer(e.target.checked)}
+                            />
+                            <span>
+                              Apply {activeLaunchOffer.badgeText} (
+                              {Math.max(
+                                0,
+                                activeLaunchOffer.totalQuantity - activeLaunchOffer.redeemedCount
+                              )}{' '}
+                              spots left)
+                            </span>
+                          </span>
+                          <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        </label>
+                      )}
+                  </div>
+
+                  {/* Price & GST Breakdown */}
+                  {pricingPreview && (
+                    <div className="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3.5 space-y-1.5 text-xs">
+                      <div className="flex justify-between text-[var(--muted-foreground)]">
+                        <span>
+                          {planDef.name} ({billingCycle === 'annual' ? 'Annual' : 'Monthly'})
+                        </span>
+                        <span className="font-mono tabular-nums">
+                          {formatPlanCurrency(pricingPreview.baseAmount, currency)}
+                        </span>
+                      </div>
+                      {pricingPreview.discountAmount > 0 && (
+                        <div className="flex justify-between text-emerald-600 font-semibold">
+                          <span>{pricingPreview.discountLabel || 'Discount'}</span>
+                          <span className="font-mono tabular-nums">
+                            -{formatPlanCurrency(pricingPreview.discountAmount, currency)}
+                          </span>
+                        </div>
+                      )}
+                      <div className="flex justify-between text-[var(--muted-foreground)] text-[11px]">
+                        <span>
+                          Taxable Value + GST ({pricingPreview.gstRate}%)
+                        </span>
+                        <span className="font-mono tabular-nums">
+                          {formatPlanCurrency(pricingPreview.taxableAmount, currency)} +{' '}
+                          {formatPlanCurrency(pricingPreview.gstAmount, currency)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between border-t border-[var(--border)] pt-2 font-extrabold text-[var(--foreground)]">
+                        <span>Total Payable</span>
+                        <span className="font-mono text-sm text-[var(--primary)] tabular-nums">
+                          {formatPlanCurrency(pricingPreview.finalTotal, currency)}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </>
               ) : (
-                /* Invoice Online Payment Summary */
                 <div className="bg-[var(--background)] border border-[var(--border)] rounded-xl p-4 space-y-2 text-xs">
                   <div className="flex justify-between">
                     <span className="text-[var(--muted-foreground)]">Billed By</span>
@@ -653,7 +904,6 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
                 </div>
               </div>
 
-              {/* Error Banner */}
               {errorMsg && (
                 <div className="flex items-start gap-2 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-700 dark:text-rose-300">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -674,11 +924,18 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
                       <Loader2 className="w-4 h-4 animate-spin" />
                       <span>Opening Razorpay Checkout...</span>
                     </>
+                  ) : !isInvoiceMode && !isAuthenticated ? (
+                    <>
+                      <CreditCard className="w-4 h-4" />
+                      <span>Sign In to Pay {displayAmount}</span>
+                    </>
                   ) : (
                     <>
                       <CreditCard className="w-4 h-4" />
                       <span className="tabular-nums">
-                        Pay {displayAmount} with Razorpay
+                        {paymentMode === 'subscription' && !isInvoiceMode
+                          ? `Subscribe (${displayAmount}/${billingCycle === 'annual' ? 'yr' : 'mo'})`
+                          : `Pay ${displayAmount} with Razorpay`}
                       </span>
                     </>
                   )}
@@ -686,7 +943,7 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
 
                 <div className="flex items-center justify-center gap-1.5 text-[10.5px] text-[var(--muted-foreground)]">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Verified order & HMAC-SHA256 signature validation</span>
+                  <span>Server-verified HMAC signature · Automatic GST receipt emailed</span>
                 </div>
               </div>
             </>

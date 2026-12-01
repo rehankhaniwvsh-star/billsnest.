@@ -20,6 +20,16 @@ service cloud.firestore {
       return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isAuthenticatedUser() {
+      return isSignedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    function isOwnerAdmin() {
+      return isAuthenticatedUser()
+        && request.auth.token.email == 'uzafa.shop@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
     function isValidUserProfile(data) {
       return data.keys().hasAll(['uid', 'email'])
         && data.uid is string && data.uid == request.auth.uid
@@ -31,7 +41,7 @@ service cloud.firestore {
         && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 1000))
         && (!('plan' in data) || (data.plan is string && data.plan in ['free', 'pro', 'business']))
         && (!('billingCycle' in data) || (data.billingCycle is string && data.billingCycle in ['monthly', 'annual']))
-        && (!('subscriptionStatus' in data) || (data.subscriptionStatus is string && data.subscriptionStatus in ['active', 'trialing', 'cancelled']))
+        && (!('subscriptionStatus' in data) || (data.subscriptionStatus is string && data.subscriptionStatus in ['active', 'trialing', 'past_due', 'cancelled', 'expired']))
         && (!('subscriptionCurrency' in data) || (data.subscriptionCurrency is string && data.subscriptionCurrency in ['INR', 'USD']))
         && (!('lastPaymentId' in data) || (data.lastPaymentId is string && data.lastPaymentId.size() <= 100))
         && (!('lastOrderId' in data) || (data.lastOrderId is string && data.lastOrderId.size() <= 100));
@@ -56,16 +66,6 @@ service cloud.firestore {
         && data.status is string && data.status == 'verified';
     }
 
-    function isAuthenticatedUser() {
-      return isSignedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous';
-    }
-
-    function isOwnerAdmin() {
-      return isAuthenticatedUser()
-        && request.auth.token.email == 'uzafa.shop@gmail.com'
-        && request.auth.token.email_verified == true;
-    }
-
     function isValidTestimonial(data) {
       return data.keys().hasAll(['userId', 'author', 'role', 'company', 'quote', 'rating', 'approved', 'createdAt'])
         && data.keys().hasOnly(['userId', 'author', 'role', 'company', 'quote', 'rating', 'approved', 'createdAt'])
@@ -79,10 +79,81 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
-    // Moderated Testimonials Collection:
-    // - Submissions always start with approved == false (cannot self-approve)
-    // - Public reads only return owner-approved testimonials
-    // - Only the site owner can flip approved to true
+    function isValidPlan(data) {
+      return data.keys().hasAll(['id', 'name', 'monthlyPriceInr', 'yearlyPriceInr', 'active'])
+        && data.id is string && data.id in ['free', 'pro', 'business']
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && data.monthlyPriceInr is number && data.monthlyPriceInr >= 0
+        && data.yearlyPriceInr is number && data.yearlyPriceInr >= 0
+        && data.active is bool;
+    }
+
+    // Editable Plans Collection (publicly readable when active; admin-only writes)
+    match /plans/{planId} {
+      allow get: if isValidId(planId) && (resource.data.active == true || isOwnerAdmin());
+      allow list: if request.query.limit != null && request.query.limit <= 20
+        && (resource.data.active == true || isOwnerAdmin());
+      allow create, update: if isOwnerAdmin() && isValidId(planId) && isValidPlan(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Launch Offers Collection (active offers publicly readable; admin-only writes)
+    match /launch_offers/{offerId} {
+      allow get: if isValidId(offerId) && (resource.data.active == true || isOwnerAdmin());
+      allow list: if request.query.limit != null && request.query.limit <= 20
+        && (resource.data.active == true || isOwnerAdmin());
+      allow create, update, delete: if isOwnerAdmin() && isValidId(offerId);
+    }
+
+    // Subscriptions Collection (user reads own; admin manages all; users cannot self-escalate)
+    match /subscriptions/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isOwnerAdmin());
+      allow list: if isOwnerAdmin() && request.query.limit != null && request.query.limit <= 100;
+      allow create, update, delete: if isOwnerAdmin() && isValidId(userId);
+    }
+
+    // Monthly Usage Counters Collection (user reads own; admin manages all)
+    match /usage/{usageId} {
+      allow get: if isValidId(usageId)
+        && ((isAuthenticatedUser() && resource.data.userId == request.auth.uid) || isOwnerAdmin());
+      allow list: if isOwnerAdmin() && request.query.limit != null && request.query.limit <= 100;
+      allow create, update, delete: if isOwnerAdmin() && isValidId(usageId);
+    }
+
+    // Transactions & Receipts (user reads own; admin reads/updates refund notes)
+    match /transactions/{txId} {
+      allow get: if isValidId(txId)
+        && ((isAuthenticatedUser() && resource.data.userId == request.auth.uid) || isOwnerAdmin());
+      allow list: if isOwnerAdmin() && request.query.limit != null && request.query.limit <= 100;
+      allow create, update: if isOwnerAdmin() && isValidId(txId);
+      allow delete: if false;
+    }
+
+    match /receipts/{receiptId} {
+      allow get: if isValidId(receiptId)
+        && ((isAuthenticatedUser() && resource.data.userId == request.auth.uid) || isOwnerAdmin());
+      allow list: if isOwnerAdmin() && request.query.limit != null && request.query.limit <= 100;
+      allow create: if isOwnerAdmin() && isValidId(receiptId);
+      allow update, delete: if false;
+    }
+
+    // Coupons Collection (strictly admin-only; customer validation happens server-side)
+    match /coupons/{couponId} {
+      allow get, list: if isOwnerAdmin() && (request.query.limit == null || request.query.limit <= 100);
+      allow create, update, delete: if isOwnerAdmin() && isValidId(couponId);
+    }
+
+    // Immutable Admin Audit Logs (admin-only append & read)
+    match /audit_logs/{logId} {
+      allow get: if isOwnerAdmin() && isValidId(logId);
+      allow list: if isOwnerAdmin() && request.query.limit != null && request.query.limit <= 100;
+      allow create: if isOwnerAdmin() && isValidId(logId)
+        && request.resource.data.keys().hasAll(['actorEmail', 'action', 'reason', 'createdAt'])
+        && request.resource.data.reason is string && request.resource.data.reason.size() >= 3;
+      allow update, delete: if false;
+    }
+
+    // Moderated Testimonials Collection
     match /testimonials/{testimonialId} {
       allow get: if isValidId(testimonialId)
         && (resource.data.approved == true
@@ -114,10 +185,13 @@ service cloud.firestore {
 
     // User Profile Document
     match /users/{userId} {
-      allow get: if isValidId(userId) && isOwner(userId);
-      allow list: if false; // PII Protection: do not allow unbounded listing of user accounts
+      allow get: if isValidId(userId) && (isOwner(userId) || isOwnerAdmin());
+      allow list: if false; // PII Protection
       allow create: if isValidId(userId) && isOwner(userId) && isValidUserProfile(request.resource.data);
-      allow update: if isValidId(userId) && isOwner(userId) && isValidUserProfile(request.resource.data);
+      allow update: if isValidId(userId) && (
+        (isOwner(userId) && isValidUserProfile(request.resource.data))
+        || isOwnerAdmin()
+      );
       allow delete: if isValidId(userId) && isOwner(userId);
 
       // Invoices subcollection owned by the user
@@ -134,13 +208,180 @@ service cloud.firestore {
 
       // Subscription payment receipts subcollection owned by the user
       match /payments/{paymentId} {
-        allow get: if isValidId(userId) && isOwner(userId) && isValidId(paymentId);
-        allow list: if isValidId(userId) && isOwner(userId);
+        allow get: if isValidId(userId) && (isOwner(userId) || isOwnerAdmin()) && isValidId(paymentId);
+        allow list: if isValidId(userId) && (isOwner(userId) || isOwnerAdmin());
         allow create: if isValidId(userId) && isOwner(userId) && isValidId(paymentId)
           && isValidSubscriptionPayment(request.resource.data);
-        allow update: if false; // Payment receipts are immutable
-        allow delete: if false; // Payment receipts cannot be tampered with
+        allow update: if false;
+        allow delete: if false;
       }
+    }
+
+    // ------------------------------------------------------------------
+    // RBAC HELPER FOR ADMIN TEAM ROLES (super_admin, admin, editor, support)
+    // ------------------------------------------------------------------
+    function isValidAnalyticsEvent(data) {
+      return data.keys().hasAll(['sessionId', 'eventName', 'path', 'timestamp'])
+        && data.sessionId is string && data.sessionId.size() > 0 && data.sessionId.size() <= 128
+        && data.eventName is string && data.eventName.size() > 0 && data.eventName.size() <= 64
+        && data.path is string && data.path.size() > 0 && data.path.size() <= 300
+        && data.timestamp is string && data.timestamp.size() > 0 && data.timestamp.size() <= 64;
+    }
+
+    function isValidNewsletterSubscriber(data) {
+      return data.keys().hasAll(['email', 'status', 'subscribedAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 256
+        && data.status is string && data.status in ['subscribed', 'unsubscribed']
+        && data.subscribedAt is string && data.subscribedAt.size() <= 64;
+    }
+
+    function isValidSupportMessage(data) {
+      return data.keys().hasAll(['email', 'subject', 'message', 'status', 'createdAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 256
+        && data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 160
+        && data.message is string && data.message.size() >= 2 && data.message.size() <= 2000
+        && data.status is string && data.status in ['new', 'in_progress', 'resolved']
+        && data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidAdminTeamMember(data) {
+      return data.keys().hasAll(['id', 'email', 'role', 'active'])
+        && data.id is string && data.id.size() <= 128
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 256
+        && data.role is string && data.role in ['super_admin', 'admin', 'editor', 'support']
+        && data.active is bool;
+    }
+
+    function isValidOnlineSession(data) {
+      return data.keys().hasAll(['sessionId', 'path', 'lastHeartbeatAt'])
+        && data.sessionId is string && data.sessionId.size() > 0 && data.sessionId.size() <= 128
+        && data.path is string && data.path.size() > 0 && data.path.size() <= 300
+        && data.lastHeartbeatAt is string && data.lastHeartbeatAt.size() > 0 && data.lastHeartbeatAt.size() <= 64
+        && (!('device' in data) || data.device in ['desktop', 'mobile', 'tablet']);
+    }
+
+    function isValidSelfAdminUser(data, userId) {
+      return isOwner(userId)
+        && data.keys().hasAll(['id', 'email', 'planId', 'status', 'role'])
+        && data.id == request.auth.uid
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 256
+        && data.planId == 'free'
+        && data.status == 'active'
+        && data.role == 'user';
+    }
+
+    // 1. First-Party Visitor Analytics Events (public create-only with strict validation; admin-only read)
+    match /analytics_events/{eventId} {
+      allow get: if isOwnerAdmin() && isValidId(eventId);
+      allow list: if isOwnerAdmin() && request.query.limit != null && request.query.limit <= 1000;
+      allow create: if isValidId(eventId) && isValidAnalyticsEvent(request.resource.data);
+      allow update, delete: if isOwnerAdmin() && isValidId(eventId);
+    }
+
+    // 1b. Real-Time Heartbeat Online Sessions (public visitors upsert their own sessionId heartbeat; admin-only read)
+    match /online_sessions/{sessionId} {
+      allow get: if isOwnerAdmin() && isValidId(sessionId);
+      allow list: if isOwnerAdmin() && request.query.limit != null && request.query.limit <= 200;
+      allow create, update: if isValidId(sessionId) && isValidOnlineSession(request.resource.data);
+      allow delete: if isOwnerAdmin() && isValidId(sessionId);
+    }
+
+    // 1c. Pre-Aggregated Daily & Monthly Metrics Counters (strictly admin-only)
+    match /metrics_daily/{dateKey} {
+      allow get: if isOwnerAdmin() && isValidId(dateKey);
+      allow list: if isOwnerAdmin() && request.query.limit != null && request.query.limit <= 366;
+      allow create, update, delete: if isOwnerAdmin() && isValidId(dateKey);
+    }
+
+    match /metrics_monthly/{monthKey} {
+      allow get: if isOwnerAdmin() && isValidId(monthKey);
+      allow list: if isOwnerAdmin() && request.query.limit != null && request.query.limit <= 60;
+      allow create, update, delete: if isOwnerAdmin() && isValidId(monthKey);
+    }
+
+    // 1d. Admin Live Notification Feed (strictly admin-only)
+    match /live_notifications/{notifId} {
+      allow get: if isOwnerAdmin() && isValidId(notifId);
+      allow list: if isOwnerAdmin() && request.query.limit != null && request.query.limit <= 100;
+      allow create, update, delete: if isOwnerAdmin() && isValidId(notifId);
+    }
+
+    // 2. Managed Subscribers Collection (strictly admin-only)
+    match /admin_subscribers/{subId} {
+      allow get: if isOwnerAdmin() && isValidId(subId);
+      allow list: if isOwnerAdmin() && request.query.limit != null && request.query.limit <= 500;
+      allow create, update, delete: if isOwnerAdmin() && isValidId(subId);
+    }
+
+    // 3. Managed Users Directory (admin-only reads; users may create own non-privileged record on signup)
+    match /admin_users/{userId} {
+      allow get: if isOwnerAdmin() && isValidId(userId);
+      allow list: if isOwnerAdmin() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isValidId(userId) && (isOwnerAdmin() || isValidSelfAdminUser(request.resource.data, userId));
+      allow update, delete: if isOwnerAdmin() && isValidId(userId);
+    }
+
+    // 4. Saved Generated Invoices Directory (strictly admin-only)
+    match /admin_invoices/{invoiceId} {
+      allow get: if isOwnerAdmin() && isValidId(invoiceId);
+      allow list: if isOwnerAdmin() && request.query.limit != null && request.query.limit <= 500;
+      allow create, update, delete: if isOwnerAdmin() && isValidId(invoiceId);
+    }
+
+    // 5. Newsletter Subscribers (public create-only with strict schema; admin-only read/manage)
+    match /newsletter_subscribers/{subId} {
+      allow get: if isOwnerAdmin() && isValidId(subId);
+      allow list: if isOwnerAdmin() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isValidId(subId) && isValidNewsletterSubscriber(request.resource.data);
+      allow update, delete: if isOwnerAdmin() && isValidId(subId);
+    }
+
+    // 6. Feedback & Support Inbox Messages (public create-only contact form; admin-only read/manage)
+    match /support_messages/{msgId} {
+      allow get: if isOwnerAdmin() && isValidId(msgId);
+      allow list: if isOwnerAdmin() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isValidId(msgId) && isValidSupportMessage(request.resource.data);
+      allow update, delete: if isOwnerAdmin() && isValidId(msgId);
+    }
+
+    // 7. Invoice Templates Manager (enabled templates publicly readable; admin-only writes)
+    match /invoice_templates/{templateId} {
+      allow get: if isValidId(templateId) && (resource.data.enabled == true || isOwnerAdmin());
+      allow list: if request.query.limit != null && request.query.limit <= 100
+        && (resource.data.enabled == true || isOwnerAdmin());
+      allow create, update, delete: if isOwnerAdmin() && isValidId(templateId);
+    }
+
+    // 8. SEO Pages Manager (publicly readable; admin-only writes)
+    match /seo_pages/{pageId} {
+      allow get: if isValidId(pageId);
+      allow list: if request.query.limit != null && request.query.limit <= 200;
+      allow create, update, delete: if isOwnerAdmin() && isValidId(pageId);
+    }
+
+    // 9. Global Site Configs (public runtime configs readable; ops_settings admin-only)
+    match /site_config/{configId} {
+      allow get: if isValidId(configId)
+        && ((configId in ['seo_global', 'notifications', 'feature_flags']) || isOwnerAdmin());
+      allow list: if isOwnerAdmin() && request.query.limit != null && request.query.limit <= 50;
+      allow create, update, delete: if isOwnerAdmin() && isValidId(configId);
+    }
+
+    // 10. Admin Team & RBAC Roles (strictly owner/super_admin managed)
+    match /admin_team/{memberId} {
+      allow get: if isOwnerAdmin() && isValidId(memberId);
+      allow list: if isOwnerAdmin() && request.query.limit != null && request.query.limit <= 100;
+      allow create, update: if isOwnerAdmin() && isValidId(memberId) && isValidAdminTeamMember(request.resource.data);
+      allow delete: if isOwnerAdmin() && isValidId(memberId);
+    }
+
+    // 11. Immutable Admin Login Activity Logs (strictly admin-only)
+    match /admin_login_logs/{logId} {
+      allow get: if isOwnerAdmin() && isValidId(logId);
+      allow list: if isOwnerAdmin() && request.query.limit != null && request.query.limit <= 500;
+      allow create: if isOwnerAdmin() && isValidId(logId)
+        && request.resource.data.keys().hasAll(['email', 'role', 'status', 'createdAt']);
+      allow update, delete: if false;
     }
   }
 }

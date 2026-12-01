@@ -291,6 +291,187 @@
         }
       },
       "required": ["userId", "author", "role", "company", "quote", "rating", "approved", "createdAt"]
+    },
+    "AnalyticsEvent": {
+      "title": "AnalyticsEvent",
+      "description": "First-party anonymous visitor page view or custom interaction event",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "eventName": { "type": "string", "maxLength": 64 },
+        "path": { "type": "string", "maxLength": 300 },
+        "referrer": { "type": "string", "maxLength": 300 },
+        "utmSource": { "type": "string", "maxLength": 100 },
+        "utmMedium": { "type": "string", "maxLength": 100 },
+        "utmCampaign": { "type": "string", "maxLength": 120 },
+        "device": { "type": "string", "enum": ["desktop", "mobile", "tablet"] },
+        "browser": { "type": "string", "maxLength": 64 },
+        "os": { "type": "string", "maxLength": 64 },
+        "screenSize": { "type": "string", "maxLength": 32 },
+        "country": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "language": { "type": "string", "maxLength": 32 },
+        "ipHash": { "type": "string", "maxLength": 128 },
+        "timeOnPageSec": { "type": "number" },
+        "timestamp": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["sessionId", "eventName", "path", "timestamp"]
+    },
+    "AdminSubscriber": {
+      "title": "AdminSubscriber",
+      "description": "Managed paid/trial subscriber record with UTM source, payment method, and payment history",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 256 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "planId": { "type": "string", "enum": ["free", "pro", "business"] },
+        "billingCycle": { "type": "string", "enum": ["monthly", "annual"] },
+        "status": { "type": "string", "enum": ["trial", "active", "past_due", "cancelled", "expired"] },
+        "startDate": { "type": "string", "maxLength": 64 },
+        "renewalDate": { "type": "string", "maxLength": 64 },
+        "amountPaid": { "type": "number" },
+        "couponUsed": { "type": "string", "maxLength": 64 },
+        "utmSource": { "type": "string", "maxLength": 100 },
+        "paymentMethod": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name", "email", "planId", "status"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Managed Invobill user account record with usage stats, status, role, and login history",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 256 },
+        "signupDate": { "type": "string", "maxLength": 64 },
+        "planId": { "type": "string", "enum": ["free", "pro", "business"] },
+        "invoicesThisMonth": { "type": "number" },
+        "monthlyLimit": { "type": "number" },
+        "lastLoginAt": { "type": "string", "maxLength": 64 },
+        "country": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["active", "suspended", "banned"] },
+        "role": { "type": "string", "enum": ["user", "super_admin", "admin", "editor", "support"] }
+      },
+      "required": ["id", "name", "email", "planId", "status"]
+    },
+    "AdminInvoice": {
+      "title": "AdminInvoice",
+      "description": "Saved generated invoice record viewable in the admin Invoices section",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 64 },
+        "clientName": { "type": "string", "maxLength": 120 },
+        "clientEmail": { "type": "string", "maxLength": 256 },
+        "userName": { "type": "string", "maxLength": 120 },
+        "userEmail": { "type": "string", "maxLength": 256 },
+        "issueDate": { "type": "string", "maxLength": 32 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 16 },
+        "status": { "type": "string", "enum": ["Draft", "Sent", "Paid", "Overdue"] },
+        "templateStyle": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "invoiceNumber", "clientName", "amount", "status"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Email subscriber collected on public Invobill pages",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 256 },
+        "sourcePage": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["subscribed", "unsubscribed"] },
+        "subscribedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["email", "status", "subscribedAt"]
+    },
+    "SupportMessage": {
+      "title": "SupportMessage",
+      "description": "Customer feedback or contact form ticket in the admin support inbox",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 256 },
+        "subject": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["new", "in_progress", "resolved"] },
+        "priority": { "type": "string", "enum": ["critical", "high", "normal"] },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["email", "subject", "message", "status", "createdAt"]
+    },
+    "InvoiceTemplateConfig": {
+      "title": "InvoiceTemplateConfig",
+      "description": "Managed invoice template configuration (Free or Pro, ordering, default, preview)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 80 },
+        "slug": { "type": "string", "maxLength": 80 },
+        "tier": { "type": "string", "enum": ["free", "pro"] },
+        "enabled": { "type": "boolean" },
+        "isDefault": { "type": "boolean" },
+        "sortOrder": { "type": "number" }
+      },
+      "required": ["id", "name", "slug", "tier", "enabled"]
+    },
+    "SeoPageConfig": {
+      "title": "SeoPageConfig",
+      "description": "Per-page SEO title, meta description, OG image, canonical URL, and JSON-LD schema",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "path": { "type": "string", "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 160 },
+        "metaDescription": { "type": "string", "maxLength": 360 },
+        "ogImage": { "type": "string", "maxLength": 500 },
+        "canonicalUrl": { "type": "string", "maxLength": 300 },
+        "jsonLd": { "type": "string", "maxLength": 8000 }
+      },
+      "required": ["id", "path", "title"]
+    },
+    "SiteConfigDoc": {
+      "title": "SiteConfigDoc",
+      "description": "Singleton runtime config documents (seo_global, notifications, feature_flags)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id"]
+    },
+    "AdminTeamMember": {
+      "title": "AdminTeamMember",
+      "description": "Admin console team member with RBAC role assignment",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 256 },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "editor", "support"] },
+        "active": { "type": "boolean" }
+      },
+      "required": ["id", "email", "role", "active"]
+    },
+    "AdminLoginLog": {
+      "title": "AdminLoginLog",
+      "description": "Immutable admin sign-in activity log record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 256 },
+        "role": { "type": "string", "maxLength": 40 },
+        "method": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["success", "denied"] },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["email", "role", "status", "createdAt"]
     }
   },
   "firestore": {
@@ -309,6 +490,98 @@
     "/testimonials/{testimonialId}": {
       "schema": "Testimonial",
       "description": "Publicly readable customer testimonials submitted by verified authenticated users"
+    },
+    "/plans/{planId}": {
+      "schema": "Plan",
+      "description": "Editable subscription plan definitions (free, pro, business) with pricing, limits, and feature flags"
+    },
+    "/subscriptions/{userId}": {
+      "schema": "Subscription",
+      "description": "Per-user subscription status, Razorpay subscription ID, trial tracking, and admin overrides"
+    },
+    "/usage/{usageId}": {
+      "schema": "Usage",
+      "description": "Monthly invoice generation counter per user keyed by {userId}_{YYYY-MM}"
+    },
+    "/transactions/{txId}": {
+      "schema": "Transaction",
+      "description": "Verified payment transactions with GST breakdown, coupon attribution, and refund notes"
+    },
+    "/coupons/{couponId}": {
+      "schema": "Coupon",
+      "description": "Admin-managed discount coupon codes and redemption history"
+    },
+    "/launch_offers/{offerId}": {
+      "schema": "LaunchOffer",
+      "description": "Limited-quantity launch promotional discounts with live redemption counters"
+    },
+    "/receipts/{receiptId}": {
+      "schema": "Receipt",
+      "description": "Auto-generated numbered GST payment receipts"
+    },
+    "/audit_logs/{logId}": {
+      "schema": "AuditLog",
+      "description": "Immutable audit trail of all admin plan edits, overrides, usage resets, and billing actions"
+    },
+    "/analytics_events/{eventId}": {
+      "schema": "AnalyticsEvent",
+      "description": "First-party anonymous visitor page views and custom conversion funnel events"
+    },
+    "/admin_subscribers/{subId}": {
+      "schema": "AdminSubscriber",
+      "description": "Managed subscriber records with UTM attribution, payment method, and payment history"
+    },
+    "/admin_users/{userId}": {
+      "schema": "AdminUser",
+      "description": "Managed user accounts with monthly invoice counters, status, role, and login history"
+    },
+    "/admin_invoices/{invoiceId}": {
+      "schema": "AdminInvoice",
+      "description": "Saved generated invoices searchable and downloadable from the Admin Panel"
+    },
+    "/newsletter_subscribers/{subId}": {
+      "schema": "NewsletterSubscriber",
+      "description": "Public newsletter email signups managed by admins"
+    },
+    "/support_messages/{msgId}": {
+      "schema": "SupportMessage",
+      "description": "Customer contact form messages and critical support tickets"
+    },
+    "/invoice_templates/{templateId}": {
+      "schema": "InvoiceTemplateConfig",
+      "description": "Admin-managed invoice templates with Free/Pro tiering and ordering"
+    },
+    "/seo_pages/{pageId}": {
+      "schema": "SeoPageConfig",
+      "description": "Per-page SEO overrides and JSON-LD configurations"
+    },
+    "/site_config/{configId}": {
+      "schema": "SiteConfigDoc",
+      "description": "Global site configs: seo_global, notifications, and feature_flags"
+    },
+    "/admin_team/{memberId}": {
+      "schema": "AdminTeamMember",
+      "description": "Admin team members and RBAC roles (super_admin, admin, editor, support)"
+    },
+    "/admin_login_logs/{logId}": {
+      "schema": "AdminLoginLog",
+      "description": "Immutable admin sign-in activity log"
+    },
+    "/online_sessions/{sessionId}": {
+      "schema": "OnlineSession",
+      "description": "Anonymous visitor 30-second heartbeat presence documents (online if < 60s old)"
+    },
+    "/metrics_daily/{dateKey}": {
+      "schema": "DailyMetricsCounter",
+      "description": "Pre-aggregated daily counters for visitors, page views, invoices, signups, and revenue"
+    },
+    "/metrics_monthly/{monthKey}": {
+      "schema": "MonthlyMetricsCounter",
+      "description": "Pre-aggregated monthly counters for MRR, ARR, churn, trial conversions, and coupon discounts"
+    },
+    "/live_notifications/{notifId}": {
+      "schema": "AdminLiveNotification",
+      "description": "Real-time admin notifications for signups, payments, failures, cancellations, inbox messages, and usage limits"
     }
   }
 }

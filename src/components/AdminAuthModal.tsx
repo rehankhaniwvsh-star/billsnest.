@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Lock, ShieldAlert, ArrowRight, X, CheckCircle2, Clock, AlertTriangle } from 'lucide-react';
 import { ReceiptLogoIcon } from './BrandLogo';
 import { validateStrict, VerifyPinSchema } from '../schemas/strictSchemas';
+import { setStoredAdminPinToken } from '../services/billingApi';
 
 interface AdminAuthModalProps {
   isOpen: boolean;
@@ -56,8 +57,7 @@ export const AdminAuthModal: React.FC<AdminAuthModalProps> = ({
     // Strict schema validation (rejecting non-matching type, bounds, length or pattern)
     const validation = validateStrict(VerifyPinSchema, {
       pin: pin.trim(),
-      customTargetPin: correctPin.trim(),
-      account: 'admin@invobill.app',
+      account: 'uzafa.shop@gmail.com',
     });
 
     if (!validation.success) {
@@ -78,6 +78,9 @@ export const AdminAuthModal: React.FC<AdminAuthModalProps> = ({
       const data = contentType.includes('application/json') ? await response.json() : {};
 
       if (response.ok && data.success) {
+        if (typeof data.token === 'string' && data.token.length > 0) {
+          setStoredAdminPinToken(data.token);
+        }
         setAttemptCount(0);
         setBackoffSecondsRemaining(0);
         setError('');
@@ -100,27 +103,9 @@ export const AdminAuthModal: React.FC<AdminAuthModalProps> = ({
         setError(data.error || 'Incorrect security PIN. Access denied.');
         setPin('');
       }
-    } catch (err: any) {
-      // Offline fallback: Check local PIN if network fails
-      if (pin.trim() === correctPin.trim()) {
-        setError('');
-        setIsSuccess(true);
-        setTimeout(() => {
-          setIsSuccess(false);
-          setPin('');
-          onSuccess();
-        }, 500);
-      } else {
-        const nextAttempt = attemptCount + 1;
-        setAttemptCount(nextAttempt);
-        // Exponential backoff local calculation
-        if (nextAttempt >= 3) {
-          const delay = Math.min(Math.pow(2, nextAttempt - 3), 60);
-          setBackoffSecondsRemaining(delay);
-        }
-        setError('Incorrect admin security PIN. Access denied.');
-        setPin('');
-      }
+    } catch {
+      setError('Unable to reach the server to verify PIN. Please try again.');
+      setPin('');
     } finally {
       setIsLoading(false);
     }

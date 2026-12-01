@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { InvoiceData, InvoiceItem, BrandSettings, SubscriptionPlanId } from '../types';
+import { trackEvent } from '../utils/analyticsTracker';
 import {
   Plus,
   Printer,
@@ -36,7 +37,7 @@ import { UpiPaymentModal } from './UpiPaymentModal';
 import { calculateInvoiceMath } from '../utils/invoiceCalculations';
 import { formatAmountInWords } from '../utils/indianAmountWords';
 import { useAuth } from '../context/AuthContext';
-import { getPlanDefinition } from '../data/subscriptionPlans';
+import { useBilling } from '../context/BillingContext';
 import {
   ClientSuggestion,
   buildClientSuggestions,
@@ -132,15 +133,16 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
   onOpenUpgrade,
   onPayInvoiceRazorpay,
 }) => {
-  const { currentUser, currentPlan, planEntitlements, isAuthenticated } = useAuth();
-  const planDef = getPlanDefinition(currentPlan);
-  const currentMonthPrefix = new Date().toISOString().slice(0, 7);
-  const monthlyInvoiceCount = invoices.filter((inv) =>
-    (inv.issueDate || '').startsWith(currentMonthPrefix)
-  ).length;
-  const isAtFreeMonthlyLimit =
-    planEntitlements.maxInvoicesPerMonth !== null &&
-    monthlyInvoiceCount >= planEntitlements.maxInvoicesPerMonth;
+  const { currentUser, isAuthenticated } = useAuth();
+  const { entitlements, legacyEntitlements: planEntitlements, authorizeExport } = useBilling();
+  const currentPlan = entitlements.effectivePlanId;
+  const allowUpiQr = entitlements.features.upiQr;
+  const enforceWatermark = entitlements.features.watermark;
+  const watermarkText = entitlements.features.watermarkText || `Made with ${brand.brandName || 'Invobill'}`;
+  const allowHsnSac = entitlements.features.gstInvoice === 'full';
+  const monthlyInvoiceCount = entitlements.invoicesUsedThisMonth;
+  const isAtFreeMonthlyLimit = entitlements.blocked;
+  const [limitPromptMessage, setLimitPromptMessage] = useState<string | null>(null);
   const [invoice, setInvoice] = useState<InvoiceData>(() => {
     const found = invoices.find(
       (i) => i.id === selectedInvoiceId || i.invoiceNumber === selectedInvoiceId
@@ -313,11 +315,11 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
     grandTotal,
   } = calculateInvoiceMath(invoice);
 
-  // Live Scannable UPI QR Code generation
+  // Live Scannable UPI QR Code generation (Pro & Business only — hidden & excluded for Free)
   useEffect(() => {
     let isMounted = true;
-    const upiId = invoice.bankDetails?.upiId?.trim();
-    if (upiId && invoice.showBankDetails !== false) {
+    const upiId = allowUpiQr ? invoice.bankDetails?.upiId?.trim() : '';
+    if (allowUpiQr && upiId && invoice.showBankDetails !== false) {
       const uri = buildUpiUri({
         upiId,
         payeeName: invoice.businessName || brand.brandName || 'Merchant',
@@ -335,6 +337,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
       isMounted = false;
     };
   }, [
+    allowUpiQr,
     invoice.bankDetails?.upiId,
     invoice.showBankDetails,
     invoice.businessName,
@@ -448,8 +451,39 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
   const handleDownloadPdf = async () => {
     try {
       setDownloadingPdf(true);
-      showToast('Generating high-resolution PDF...');
-      await downloadInvoicePdf(invoice, brand.brandName || 'Invobill', printableCardRef.current);
+      const authRes = await authorizeExport();
+      if (!authRes.allowed) {
+        const msg =
+          authRes.error ||
+          `Monthly invoice limit (${authRes.entitlements.maxInvoicesPerMonth}) reached on ${authRes.entitlements.planName}. Upgrade to continue generating PDFs.`;
+        setLimitPromptMessage(msg);
+        showToast(msg);
+        return;
+      }
+
+      if (authRes.warning) {
+        showToast(authRes.warning);
+      } else {
+        showToast('Generating high-resolution PDF...');
+      }
+
+      await downloadInvoicePdf(
+        invoice,
+        brand.brandName || 'Invobill',
+        printableCardRef.current,
+        {
+          allowUpiQr: authRes.entitlements.features.upiQr,
+          enforceWatermark: authRes.entitlements.features.watermark,
+          watermarkText:
+            authRes.entitlements.features.watermarkText ||
+            `Made with ${brand.brandName || 'Invobill'}`,
+          allowHsnSac: authRes.entitlements.features.gstInvoice === 'full',
+        }
+      );
+      void trackEvent('pdf_downloaded', {
+        invoiceNumber: invoice.invoiceNumber,
+        template: invoice.templateStyle || 'Modern',
+      });
       showToast('PDF downloaded!');
     } catch (err) {
       console.error('PDF error:', err);
@@ -463,8 +497,25 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
   const handleDownloadPng = async () => {
     try {
       setDownloadingPng(true);
-      showToast('Exporting high-DPI PNG...');
-      await downloadInvoicePng(invoice, brand.brandName || 'Invobill');
+      const authRes = await authorizeExport();
+      if (!authRes.allowed) {
+        const msg =
+          authRes.error ||
+          `Monthly invoice limit (${authRes.entitlements.maxInvoicesPerMonth}) reached on ${authRes.entitlements.planName}. Upgrade to continue exporting.`;
+        setLimitPromptMessage(msg);
+        showToast(msg);
+        return;
+      }
+
+      showToast(authRes.warning || 'Exporting high-DPI PNG...');
+      await downloadInvoicePng(invoice, brand.brandName || 'Invobill', {
+        allowUpiQr: authRes.entitlements.features.upiQr,
+        enforceWatermark: authRes.entitlements.features.watermark,
+        watermarkText:
+          authRes.entitlements.features.watermarkText ||
+          `Made with ${brand.brandName || 'Invobill'}`,
+        allowHsnSac: authRes.entitlements.features.gstInvoice === 'full',
+      });
       showToast('PNG image downloaded!');
     } catch (err) {
       console.error('PNG export error:', err);
@@ -719,15 +770,22 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
             <button
               type="button"
               onClick={() => onOpenUpgrade?.(currentPlan === 'free' ? 'pro' : 'business')}
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[var(--muted)] hover:bg-[var(--accent)] border border-[var(--border)] text-[var(--foreground)] transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums"
+              className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors whitespace-nowrap shrink-0 cursor-pointer font-mono tabular-nums ${
+                entitlements.blocked
+                  ? 'bg-red-500/10 border-red-500/30 text-red-700'
+                  : entitlements.warning80
+                  ? 'bg-amber-500/10 border-amber-500/30 text-amber-800'
+                  : 'bg-[var(--muted)] hover:bg-[var(--accent)] border-[var(--border)] text-[var(--foreground)]'
+              }`}
               title="View or upgrade subscription plan"
             >
               <Sparkles className="w-3 h-3 text-[var(--primary)]" />
               <span>
-                {planDef.name}
-                {planEntitlements.maxInvoicesPerMonth !== null
-                  ? ` · ${monthlyInvoiceCount}/${planEntitlements.maxInvoicesPerMonth}/mo`
-                  : ''}
+                {entitlements.planName}
+                {entitlements.subscriptionStatus === 'trialing' ? ' Trial' : ''}
+                {entitlements.maxInvoicesPerMonth >= 0
+                  ? ` · ${monthlyInvoiceCount}/${entitlements.maxInvoicesPerMonth}/mo`
+                  : ' · Unlimited'}
               </span>
             </button>
 
@@ -736,11 +794,11 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
               onClick={() => {
                 if (isAtFreeMonthlyLimit && onOpenUpgrade) {
                   const nextPlan = currentPlan === 'pro' ? 'business' : 'pro';
-                  showToast(
-                    `${planDef.name} monthly limit (${planEntitlements.maxInvoicesPerMonth} invoices) reached — upgrade to ${
-                      nextPlan === 'business' ? 'Business (Unlimited)' : 'Pro (50/mo)'
-                    }.`
-                  );
+                  const msg = `${entitlements.planName} monthly limit (${entitlements.maxInvoicesPerMonth} invoices) reached — upgrade to ${
+                    nextPlan === 'business' ? 'Business (Unlimited)' : 'Pro (50/mo)'
+                  }.`;
+                  setLimitPromptMessage(msg);
+                  showToast(msg);
                   onOpenUpgrade(nextPlan);
                   return;
                 }
@@ -757,6 +815,52 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
 
       {/* Main Split Workspace */}
       <main className="max-w-[1440px] mx-auto px-4 sm:px-6 pt-5 space-y-4">
+        {/* Server-Verified Monthly Quota Banner (80% Warning or 100% Blocked Upgrade Prompt) */}
+        {(entitlements.blocked || limitPromptMessage) && (
+          <div className="bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-3 text-xs text-red-700 dark:text-red-300 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Lock className="w-4 h-4 text-red-600 shrink-0" />
+              <div>
+                <span className="font-bold">Monthly Invoice Limit Reached: </span>
+                <span>
+                  {limitPromptMessage ||
+                    `You have used ${entitlements.invoicesUsedThisMonth} of ${entitlements.maxInvoicesPerMonth} invoices on ${entitlements.planName} this month.`}
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenUpgrade?.(currentPlan === 'pro' ? 'business' : 'pro')}
+              className="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white font-bold text-xs whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Upgrade Plan
+            </button>
+          </div>
+        )}
+
+        {!entitlements.blocked && entitlements.warning80 && (
+          <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl px-4 py-3 text-xs text-amber-800 dark:text-amber-300 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+              <span className="tabular-nums">
+                <strong>Approaching Monthly Limit ({entitlements.usagePercent}%):</strong> You have
+                generated{' '}
+                <span className="font-mono font-bold">
+                  {entitlements.invoicesUsedThisMonth}/{entitlements.maxInvoicesPerMonth}
+                </span>{' '}
+                invoices this month on {entitlements.planName}.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenUpgrade?.(currentPlan === 'pro' ? 'business' : 'pro')}
+              className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Upgrade Now
+            </button>
+          </div>
+        )}
+
         {/* Strict Schema Validation Rejection Alert Banner */}
         {validationErrors.length > 0 && (
           <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 text-xs text-red-600 dark:text-red-400 space-y-2">
@@ -1327,16 +1431,20 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2 text-xs font-bold text-[var(--foreground)]">
                             <Landmark className="w-4 h-4 text-[var(--primary)]" />
-                            <span>Bank & UPI Payment Details</span>
+                            <span>
+                              {allowUpiQr ? 'Bank & UPI Payment Details' : 'Bank Wire Details'}
+                            </span>
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => setUpiModalOpen(true)}
-                            className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--primary)] hover:underline cursor-pointer"
-                          >
-                            <QrCode className="w-3.5 h-3.5" />
-                            <span>Test UPI QR</span>
-                          </button>
+                          {allowUpiQr && (
+                            <button
+                              type="button"
+                              onClick={() => setUpiModalOpen(true)}
+                              className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--primary)] hover:underline cursor-pointer"
+                            >
+                              <QrCode className="w-3.5 h-3.5" />
+                              <span>Test UPI QR</span>
+                            </button>
+                          )}
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1426,24 +1534,45 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                             />
                           </div>
 
-                          <div>
-                            <label className={labelClass}>UPI ID (VPA)</label>
-                            <input
-                              type="text"
-                              value={invoice.bankDetails?.upiId || ''}
-                              placeholder="invobill@hdfcbank"
-                              onChange={(e) =>
-                                setInvoice((prev) => ({
-                                  ...prev,
-                                  bankDetails: { ...prev.bankDetails, upiId: e.target.value },
-                                }))
-                              }
-                              className={`${inputClass} font-mono`}
-                            />
-                          </div>
+                          {allowUpiQr ? (
+                            <div>
+                              <label className={labelClass}>UPI ID (VPA)</label>
+                              <input
+                                type="text"
+                                value={invoice.bankDetails?.upiId || ''}
+                                placeholder="invobill@hdfcbank"
+                                onChange={(e) =>
+                                  setInvoice((prev) => ({
+                                    ...prev,
+                                    bankDetails: { ...prev.bankDetails, upiId: e.target.value },
+                                  }))
+                                }
+                                className={`${inputClass} font-mono`}
+                              />
+                            </div>
+                          ) : (
+                            <div className="rounded-lg border border-dashed border-[var(--border)] bg-[var(--muted)]/40 p-2.5 flex items-center justify-between gap-2">
+                              <div className="text-[11px] text-[var(--muted-foreground)]">
+                                <span className="font-bold text-[var(--foreground)] flex items-center gap-1">
+                                  <Lock className="w-3 h-3 text-[var(--primary)]" />
+                                  UPI QR &amp; Payment Links
+                                </span>
+                                <span>Available on Pro &amp; Business plans</span>
+                              </div>
+                              {onOpenUpgrade && (
+                                <button
+                                  type="button"
+                                  onClick={() => onOpenUpgrade('pro')}
+                                  className="px-2.5 py-1 rounded-md text-[10.5px] font-bold bg-[var(--primary)] text-white whitespace-nowrap shrink-0 cursor-pointer"
+                                >
+                                  Upgrade
+                                </button>
+                              )}
+                            </div>
+                          )}
                         </div>
 
-                        {upiQrDataUrl && (
+                        {allowUpiQr && upiQrDataUrl && (
                           <div className="p-2.5 bg-[var(--accent)] border border-[var(--primary)]/20 rounded-xl flex items-center justify-between gap-3">
                             <div className="flex items-center gap-2.5">
                               <img
@@ -1947,6 +2076,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                               return;
                             }
                             setInvoice((prev) => ({ ...prev, templateStyle: tpl }));
+                            void trackEvent('template_changed', { template: tpl });
                           }}
                           className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                             active
@@ -1999,34 +2129,31 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                   </button>
                 </div>
 
-                {/* Toggle Optional Invobill Footer (Hidden / Clean by default; small "Made with Invobill" if enabled) */}
+                {/* Plan-Enforced PDF Watermark Status */}
                 <div className="pt-2 border-t border-[var(--border)] flex items-center justify-between gap-3">
                   <div>
                     <div className="text-xs font-bold text-[var(--foreground)] flex items-center gap-1.5">
-                      <span>Clean PDF &amp; PNG (No Footer)</span>
+                      <span>PDF Watermark Policy</span>
                     </div>
                     <div className="text-[11px] text-[var(--muted-foreground)]">
-                      Small &ldquo;Made with Invobill&rdquo; footer is hidden by default — toggle if you want to show it
+                      {enforceWatermark
+                        ? `Small "${watermarkText}" footer appears on Free PDFs — upgrade to Pro/Business to remove.`
+                        : 'Clean, watermark-free PDFs enabled on your current plan.'}
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setInvoice((prev) => ({
-                        ...prev,
-                        hideWatermark: prev.hideWatermark === false ? true : false,
-                      }));
-                    }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer shrink-0 inline-flex items-center gap-1.5 ${
-                      invoice.hideWatermark !== false
-                        ? 'bg-emerald-600 text-white border-emerald-600'
-                        : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)]'
-                    }`}
-                  >
-                    <span>
-                      {invoice.hideWatermark !== false ? 'Clean (No Footer)' : 'Footer Shown'}
+                  {enforceWatermark ? (
+                    <button
+                      type="button"
+                      onClick={() => onOpenUpgrade?.('pro')}
+                      className="px-3 py-1.5 rounded-lg text-xs font-bold border border-[var(--primary)]/30 bg-[var(--accent)] text-[var(--primary)] cursor-pointer shrink-0 whitespace-nowrap"
+                    >
+                      Remove on Pro
+                    </button>
+                  ) : (
+                    <span className="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shrink-0">
+                      Watermark-Free
                     </span>
-                  </button>
+                  )}
                 </div>
 
                 {/* Quick Invoice Actions */}
@@ -2041,14 +2168,16 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                       <span>Email Client</span>
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => setUpiModalOpen(true)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--background)] hover:bg-[var(--muted)] border border-[var(--border)] cursor-pointer"
-                    >
-                      <QrCode className="w-3.5 h-3.5 text-[var(--primary)]" />
-                      <span>UPI QR Modal</span>
-                    </button>
+                    {allowUpiQr && (
+                      <button
+                        type="button"
+                        onClick={() => setUpiModalOpen(true)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--background)] hover:bg-[var(--muted)] border border-[var(--border)] cursor-pointer"
+                      >
+                        <QrCode className="w-3.5 h-3.5 text-[var(--primary)]" />
+                        <span>UPI QR Modal</span>
+                      </button>
+                    )}
                   </div>
 
                   <button
@@ -2158,7 +2287,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                   </button>
                 )}
 
-                {invoice.bankDetails?.upiId && (
+                {allowUpiQr && invoice.bankDetails?.upiId && (
                   <button
                     type="button"
                     onClick={() => setUpiModalOpen(true)}
@@ -2404,7 +2533,8 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
 
                 {/* Line Items Table (# | DESCRIPTION | [HSN/SAC] | QTY | RATE | AMOUNT) */}
                 {(() => {
-                  const hasHsnColumn = invoice.items.some((i) => Boolean(i.hsnCode?.trim()));
+                  const hasHsnColumn =
+                    allowHsnSac && invoice.items.some((i) => Boolean(i.hsnCode?.trim()));
                   return (
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs border-collapse">
@@ -2587,7 +2717,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                       </div>
 
                       <div className="flex items-center gap-1.5">
-                        {invoice.bankDetails.upiId && (
+                        {allowUpiQr && invoice.bankDetails.upiId && (
                           <button
                             type="button"
                             onClick={() => setUpiModalOpen(true)}
@@ -2667,7 +2797,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                             </span>
                           </div>
                         )}
-                        {invoice.bankDetails.upiId && (
+                        {allowUpiQr && invoice.bankDetails.upiId && (
                           <div className="bg-white p-2 rounded-lg border border-orange-200">
                             <span className="text-[9px] text-orange-600 uppercase font-bold block">
                               UPI ID (VPA)
@@ -2679,7 +2809,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                         )}
                       </div>
 
-                      {upiQrDataUrl && (
+                      {allowUpiQr && upiQrDataUrl && (
                         <button
                           type="button"
                           onClick={() => setUpiModalOpen(true)}
@@ -2723,10 +2853,10 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                   </div>
                 )}
 
-                {/* Optional Footer (Hidden by default; user-controlled opt-in) */}
-                {invoice.hideWatermark === false && (
+                {/* Free Plan Bottom Watermark (Free PDFs only; hidden on Pro & Business) */}
+                {enforceWatermark && (
                   <div className="text-center pt-3 border-t border-slate-100 text-[10px] text-slate-400">
-                    Made with {brand.brandName || 'Invobill'}
+                    {watermarkText}
                   </div>
                 )}
               </div>

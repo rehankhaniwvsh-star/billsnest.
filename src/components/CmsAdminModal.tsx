@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { CmsContent, FeatureItem, FaqItem, StepItem } from '../types';
+import { buildAdminAuthHeaders } from '../services/billingApi';
 import {
   X,
   Save,
@@ -151,8 +152,9 @@ export const CmsAdminModal: React.FC<CmsAdminModalProps> = ({
 
   const fetchRateLimits = async () => {
     try {
+      const headers = await buildAdminAuthHeaders();
       const res = await fetch('/api/admin/rate-limit/status', {
-        headers: { Accept: 'application/json' },
+        headers,
       });
       const contentType = res.headers.get('content-type') || '';
       if (res.ok && contentType.includes('application/json')) {
@@ -214,9 +216,10 @@ export const CmsAdminModal: React.FC<CmsAdminModalProps> = ({
     }
 
     try {
+      const headers = await buildAdminAuthHeaders();
       const res = await fetch('/api/admin/rate-limit/config', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers,
         body: JSON.stringify(validation.data),
       });
       const contentType = res.headers.get('content-type') || '';
@@ -242,9 +245,10 @@ export const CmsAdminModal: React.FC<CmsAdminModalProps> = ({
   const handleResetRateLimitStores = async () => {
     if (!confirm('Are you sure you want to reset all rate limit stores and backoff penalties?')) return;
     try {
+      const headers = await buildAdminAuthHeaders();
       const res = await fetch('/api/admin/rate-limit/reset', {
         method: 'POST',
-        headers: { Accept: 'application/json' },
+        headers,
       });
       const contentType = res.headers.get('content-type') || '';
       if (res.ok && contentType.includes('application/json')) {
@@ -265,8 +269,8 @@ export const CmsAdminModal: React.FC<CmsAdminModalProps> = ({
     setSimLoading(true);
     const timeStr = new Date().toLocaleTimeString();
     try {
-      const targetPass = isCorrectPassword ? 'admin1234' : simPassword;
-      const targetEmail = isCorrectPassword ? 'admin@invobill.app' : simEmail;
+      const targetPass = simPassword;
+      const targetEmail = simEmail;
 
       const res = await fetch('/api/auth/login', {
         method: 'POST',
@@ -400,7 +404,7 @@ export const CmsAdminModal: React.FC<CmsAdminModalProps> = ({
     if (type === 'valid_login') {
       setSchemaTestEndpoint('/api/auth/login');
       setSchemaTestPayload(
-        JSON.stringify({ email: 'admin@invobill.app', password: 'admin1234' }, null, 2)
+        JSON.stringify({ email: 'test@example.com', password: 'SamplePassword123!' }, null, 2)
       );
     } else if (type === 'invalid_email') {
       setSchemaTestEndpoint('/api/auth/login');

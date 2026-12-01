@@ -218,7 +218,6 @@ function runPrerender() {
     '/plans',
     '/create',
     '/dashboard',
-    '/admin',
     '/account',
     '/settings',
     '/login',
@@ -235,6 +234,14 @@ function runPrerender() {
       ensureDir(routeDir);
       fs.writeFileSync(path.join(routeDir, 'index.html'), html, 'utf-8');
     }
+  }
+
+  // Emit standalone Admin Panel at dist/admin/index.html (from separate Vite admin.html entry)
+  const distAdminHtmlPath = path.join(DIST_DIR, 'admin.html');
+  if (fs.existsSync(distAdminHtmlPath)) {
+    const adminDir = path.join(DIST_DIR, 'admin');
+    ensureDir(adminDir);
+    fs.copyFileSync(distAdminHtmlPath, path.join(adminDir, 'index.html'));
   }
 
   // 2. Emit true static 404.html for Vercel edge 404 status on unknown paths

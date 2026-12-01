@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import {
+  AlertCircle,
   ArrowLeft,
-  ArrowRight,
-  Check,
+  CheckCircle2,
   FileText,
   Layers,
   LayoutGrid,
@@ -16,13 +16,14 @@ import {
   SubscriptionPlanId,
 } from '../types';
 import {
-  SUBSCRIPTION_PLANS,
-  PLAN_COMPARISON_ROWS,
+  buildComparisonRowsFromPlans,
   formatPlanCurrency,
-  getPlanDefinition,
+  getPlanPrice,
 } from '../data/subscriptionPlans';
 import { useAuth } from '../context/AuthContext';
+import { useBilling } from '../context/BillingContext';
 import { BrandLogo } from './BrandLogo';
+import { PlanCard } from './PlanCard';
 
 interface PlansPageViewProps {
   brand: BrandSettings;
@@ -43,11 +44,39 @@ export const PlansPageView: React.FC<PlansPageViewProps> = ({
   onOpenGenerator,
   onOpenDashboard,
 }) => {
-  const { currentPlan, currentUser, isAuthenticated } = useAuth();
-  const activePlanDef = getPlanDefinition(currentPlan);
+  const { isAuthenticated, openAuthModal } = useAuth();
+  const { plans, activeLaunchOffer, entitlements, startFreeTrial } = useBilling();
 
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
   const [currency, setCurrency] = useState<PlanCurrency>('INR');
+  const [startingTrial, setStartingTrial] = useState(false);
+  const [trialFeedback, setTrialFeedback] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
+
+  const freePlan = plans.find((p) => p.id === 'free') || plans[0];
+  const proPlan = plans.find((p) => p.id === 'pro') || plans[1];
+  const bizPlan = plans.find((p) => p.id === 'business') || plans[2];
+  const comparisonRows = buildComparisonRowsFromPlans(plans);
+  const launchRemaining = activeLaunchOffer
+    ? Math.max(0, activeLaunchOffer.totalQuantity - activeLaunchOffer.redeemedCount)
+    : 0;
+
+  const handleStartTrial = async () => {
+    setTrialFeedback(null);
+    if (!isAuthenticated) {
+      openAuthModal('signup');
+      return;
+    }
+    setStartingTrial(true);
+    const res = await startFreeTrial();
+    setStartingTrial(false);
+    setTrialFeedback({
+      type: res.success ? 'success' : 'error',
+      message: res.message,
+    });
+  };
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] pb-20">
@@ -79,9 +108,15 @@ export const PlansPageView: React.FC<PlansPageViewProps> = ({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[var(--accent)] text-[var(--primary)] border border-[var(--primary)]/20 whitespace-nowrap">
+            <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[var(--accent)] text-[var(--primary)] border border-[var(--primary)]/20 whitespace-nowrap font-mono tabular-nums">
               <Sparkles className="w-3 h-3" />
-              <span>Current: {activePlanDef.name}</span>
+              <span>
+                {entitlements.planName}
+                {entitlements.subscriptionStatus === 'trialing' ? ' (Trial)' : ''} ·{' '}
+                {entitlements.maxInvoicesPerMonth < 0
+                  ? `${entitlements.invoicesUsedThisMonth} / ∞`
+                  : `${entitlements.invoicesUsedThisMonth}/${entitlements.maxInvoicesPerMonth}/mo`}
+              </span>
             </span>
 
             {isAuthenticated && (
@@ -108,7 +143,7 @@ export const PlansPageView: React.FC<PlansPageViewProps> = ({
       </header>
 
       {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-6 pt-12 space-y-12">
+      <main className="max-w-6xl mx-auto px-6 pt-12 space-y-10">
         {/* Heading + Switches */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl space-y-2.5">
@@ -119,12 +154,20 @@ export const PlansPageView: React.FC<PlansPageViewProps> = ({
               Pick the plan that scales with your billing
             </h1>
             <p className="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
-              Start on Free (₹0, up to 10 invoices/month), upgrade to Pro (₹149/month or ₹1,499/year, 50 invoices/month, watermark-free PDFs &amp; UPI QR), or choose Business (₹499/month or ₹4,999/year) for unlimited invoices.
+              Start on {freePlan?.name || 'Free'} (₹0, up to{' '}
+              {freePlan?.limits.maxInvoicesPerMonth ?? 15} invoices/month), try{' '}
+              {proPlan?.name || 'Pro'} free for {proPlan?.trialDays ?? 7} days with no card (
+              {formatPlanCurrency(proPlan?.monthlyPriceInr ?? 149, 'INR')}/month or{' '}
+              {formatPlanCurrency(proPlan?.yearlyPriceInr ?? 1499, 'INR')}/year,{' '}
+              {proPlan?.limits.maxInvoicesPerMonth ?? 50} invoices/month, watermark-free PDFs &amp;
+              UPI QR), or choose {bizPlan?.name || 'Business'} (
+              {formatPlanCurrency(bizPlan?.monthlyPriceInr ?? 499, 'INR')}/month or{' '}
+              {formatPlanCurrency(bizPlan?.yearlyPriceInr ?? 4999, 'INR')}/year) for unlimited
+              invoices.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
-            {/* Currency Switch */}
             <div
               className="inline-flex items-center p-1 rounded-xl bg-[var(--muted)] border border-[var(--border)]"
               role="group"
@@ -149,7 +192,6 @@ export const PlansPageView: React.FC<PlansPageViewProps> = ({
               })}
             </div>
 
-            {/* Billing Cycle Switch */}
             <div
               className="inline-flex items-center p-1 rounded-xl bg-[var(--muted)] border border-[var(--border)]"
               role="group"
@@ -184,139 +226,79 @@ export const PlansPageView: React.FC<PlansPageViewProps> = ({
           </div>
         </div>
 
-        {/* 3 Plan Cards */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-          {SUBSCRIPTION_PLANS.map((plan) => {
-            const isPopular = plan.id === 'pro';
-            const isCurrent = currentPlan === plan.id;
-            const amount = plan.pricing[currency][billingCycle];
-            const monthlyEquivalent =
-              billingCycle === 'annual' && amount > 0
-                ? Math.round((amount / 12) * 100) / 100
-                : amount;
-            const formattedMainPrice = formatPlanCurrency(amount, currency);
-            const formattedMonthlyEq = formatPlanCurrency(monthlyEquivalent, currency);
-
-            return (
-              <div
-                key={plan.id}
-                className={`relative rounded-2xl p-7 flex flex-col justify-between transition-all ${
-                  isPopular
-                    ? 'bg-[var(--card)] border-2 border-[var(--primary)] shadow-xl'
-                    : 'bg-[var(--card)] border border-[var(--border)] shadow-sm'
-                }`}
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2 mb-4">
-                    <div>
-                      <h2 className="text-lg font-extrabold text-[var(--foreground)]">
-                        {plan.name}
-                      </h2>
-                      <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
-                        {plan.audience}
-                      </p>
-                    </div>
-
-                    {isCurrent ? (
-                      <span className="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 whitespace-nowrap shrink-0">
-                        Current Plan
-                      </span>
-                    ) : plan.badge ? (
-                      <span className="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[var(--accent)] text-[var(--primary)] border border-[var(--primary)]/20 whitespace-nowrap shrink-0">
-                        {plan.badge}
-                      </span>
-                    ) : null}
-                  </div>
-
-                  <div className="pb-5 mb-5 border-b border-[var(--border)]">
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-4xl font-extrabold tracking-tight text-[var(--foreground)] font-mono tabular-nums">
-                        {formattedMainPrice}
-                      </span>
-                      <span className="text-xs font-semibold text-[var(--muted-foreground)]">
-                        {amount === 0
-                          ? 'forever'
-                          : billingCycle === 'annual'
-                          ? '/ year'
-                          : '/ month'}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-[var(--muted-foreground)] mt-1.5 tabular-nums">
-                      {amount === 0
-                        ? 'No credit card required · Instant local setup'
-                        : billingCycle === 'annual'
-                        ? `${formattedMonthlyEq}/mo equivalent · Billed annually`
-                        : 'Cancel or switch tiers anytime · GST invoice included'}
-                    </p>
-                  </div>
-
-                  <ul className="space-y-3 mb-7">
-                    {plan.highlights.map((feature, idx) => (
-                      <li
-                        key={idx}
-                        className="flex items-start gap-2.5 text-xs sm:text-[13px] text-[var(--foreground)] leading-snug"
-                      >
-                        <span
-                          className={`mt-0.5 w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
-                            isPopular
-                              ? 'bg-[var(--primary)] text-white'
-                              : 'bg-[var(--accent)] text-[var(--primary)]'
-                          }`}
-                        >
-                          <Check className="w-2.5 h-2.5 stroke-[3]" />
-                        </span>
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {plan.id === 'free' ? (
-                  <button
-                    type="button"
-                    onClick={onOpenGenerator}
-                    className="w-full py-3 px-4 rounded-xl text-xs font-bold border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--muted)] text-[var(--foreground)] transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <span>{isCurrent ? 'Open Invoice Studio' : plan.ctaLabel}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => onSelectPlan(plan.id, billingCycle, currency)}
-                    className={`w-full py-3 px-4 rounded-xl text-xs font-bold transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer ${
-                      isPopular
-                        ? 'bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white shadow-md'
-                        : 'bg-[#111116] hover:bg-[#23232e] text-white dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200'
-                    }`}
-                  >
-                    <span>
-                      {isCurrent && currentUser?.billingCycle === billingCycle
-                        ? `Extend ${plan.name}`
-                        : isCurrent
-                        ? `Switch to ${billingCycle === 'annual' ? 'Annual' : 'Monthly'}`
-                        : plan.ctaLabel}
-                    </span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                )}
+        {/* Active Launch Offer */}
+        {activeLaunchOffer && launchRemaining > 0 && (
+          <div className="rounded-xl border border-[var(--primary)]/30 bg-[var(--accent)]/50 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-extrabold text-[var(--foreground)]">
+                  {activeLaunchOffer.title}
+                </span>
+                <span className="text-[11px] font-bold text-[var(--primary)]">
+                  {activeLaunchOffer.badgeText}
+                </span>
               </div>
-            );
-          })}
+              <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
+                {activeLaunchOffer.subtitle}
+              </p>
+            </div>
+            <div className="font-mono text-xs font-extrabold text-[var(--foreground)] tabular-nums">
+              {launchRemaining} / {activeLaunchOffer.totalQuantity} remaining
+            </div>
+          </div>
+        )}
+
+        {trialFeedback && (
+          <div
+            className={`rounded-xl px-4 py-3 text-xs font-medium flex items-center gap-2 border ${
+              trialFeedback.type === 'success'
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-300'
+                : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
+            }`}
+          >
+            {trialFeedback.type === 'success' ? (
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            ) : (
+              <AlertCircle className="w-4 h-4 shrink-0" />
+            )}
+            <span>{trialFeedback.message}</span>
+          </div>
+        )}
+
+        {/* 3 Live Plan Cards */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+          {plans.map((plan) => (
+            <PlanCard
+              key={plan.id}
+              plan={plan}
+              billingCycle={billingCycle}
+              currency={currency}
+              isCurrent={entitlements.effectivePlanId === plan.id}
+              currentBillingCycle={entitlements.billingCycle}
+              trialEligible={!entitlements.trialUsed && entitlements.effectivePlanId === 'free'}
+              startingTrial={startingTrial}
+              onStartTrial={handleStartTrial}
+              onPrimaryAction={
+                plan.id === 'free'
+                  ? onOpenGenerator
+                  : () => onSelectPlan(plan.id, billingCycle, currency)
+              }
+            />
+          ))}
         </div>
 
-        {/* Detailed Plan Comparison Matrix (In the dedicated Plans Section) */}
+        {/* Live Detailed Plan Comparison Matrix */}
         <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden shadow-xs">
           <div className="px-6 py-4 border-b border-[var(--border)] bg-[var(--muted)]/40 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Layers className="w-4 h-4 text-[var(--primary)]" />
-              <h3 className="text-sm font-bold text-[var(--foreground)]">
+              <h2 className="text-sm font-bold text-[var(--foreground)]">
                 Detailed Plan Comparison
-              </h3>
+              </h2>
             </div>
             <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--muted-foreground)]">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Secured by Razorpay Standard Checkout</span>
+              <span>Razorpay Subscriptions &amp; One-Time UPI/Cards · Auto GST Receipts</span>
             </div>
           </div>
 
@@ -325,17 +307,29 @@ export const PlansPageView: React.FC<PlansPageViewProps> = ({
               <thead>
                 <tr className="border-b border-[var(--border)] text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
                   <th className="py-3.5 px-6">Capability</th>
-                  <th className="py-3.5 px-5">Free ({formatPlanCurrency(0, currency)})</th>
-                  <th className="py-3.5 px-5 text-[var(--primary)]">
-                    Pro ({formatPlanCurrency(SUBSCRIPTION_PLANS[1].pricing[currency][billingCycle], currency)})
+                  <th className="py-3.5 px-5 font-mono tabular-nums">
+                    {freePlan?.name || 'Free'} ({formatPlanCurrency(0, currency)})
                   </th>
-                  <th className="py-3.5 px-5">
-                    Business ({formatPlanCurrency(SUBSCRIPTION_PLANS[2].pricing[currency][billingCycle], currency)})
+                  <th className="py-3.5 px-5 text-[var(--primary)] font-mono tabular-nums">
+                    {proPlan?.name || 'Pro'} (
+                    {formatPlanCurrency(
+                      proPlan ? getPlanPrice(proPlan, currency, billingCycle) : 149,
+                      currency
+                    )}
+                    )
+                  </th>
+                  <th className="py-3.5 px-5 font-mono tabular-nums">
+                    {bizPlan?.name || 'Business'} (
+                    {formatPlanCurrency(
+                      bizPlan ? getPlanPrice(bizPlan, currency, billingCycle) : 499,
+                      currency
+                    )}
+                    )
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]">
-                {PLAN_COMPARISON_ROWS.map((row) => (
+                {comparisonRows.map((row) => (
                   <tr key={row.label} className="hover:bg-[var(--muted)]/30 transition-colors">
                     <td className="py-3 px-6 font-semibold text-[var(--foreground)]">
                       {row.label}

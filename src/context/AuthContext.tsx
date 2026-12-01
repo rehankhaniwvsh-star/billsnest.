@@ -203,6 +203,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode; onAuthSuccess?:
     }
   };
 
+  const syncUserToAdminDirectory = async (fbUser: FirebaseUser, account: UserAccount) => {
+    try {
+      const idToken = await fbUser.getIdToken();
+      await fetch('/api/public/user-sync', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          'x-firebase-auth': idToken,
+        },
+        body: JSON.stringify({
+          name: account.name,
+          method: account.provider === 'google' ? 'Google Sign-In' : 'Email & Password',
+        }),
+      });
+    } catch {
+      // non-blocking admin directory sync
+    }
+  };
+
   // Authoritative Firebase Auth listener — tracks Google and Email/Password sessions
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (fbUser: FirebaseUser | null) => {
@@ -225,6 +245,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode; onAuthSuccess?:
 
       const account = buildAccountFromFirebaseUser(fbUser, existingRemote);
       saveCurrentUser(account);
+      void syncUserToAdminDirectory(fbUser, account);
 
       if (existingRemote && account.onboardingCompleted) {
         try {

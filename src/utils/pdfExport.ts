@@ -41,6 +41,13 @@ const getCleanFilenameBase = (invoice: InvoiceData): string => {
   return `${cleanNumber || 'Invoice'}_${cleanClient || 'Client'}`;
 };
 
+export interface PdfExportEntitlementOptions {
+  allowUpiQr?: boolean;
+  enforceWatermark?: boolean;
+  watermarkText?: string;
+  allowHsnSac?: boolean;
+}
+
 interface BuiltCanvasResult {
   canvas: HTMLCanvasElement;
   upiQrDataUrl: string;
@@ -49,8 +56,13 @@ interface BuiltCanvasResult {
 
 const buildOffscreenInvoiceCanvas = async (
   invoice: InvoiceData,
-  brandName: string
+  brandName: string,
+  options: PdfExportEntitlementOptions = {}
 ): Promise<BuiltCanvasResult> => {
+  const allowUpiQr = options.allowUpiQr === true;
+  const enforceWatermark = options.enforceWatermark === true;
+  const watermarkText = options.watermarkText || `Made with ${brandName || 'Invobill'}`;
+  const allowHsnSac = options.allowHsnSac !== false;
   const currencySymbol = invoice.currency || '₹';
   const primaryHex = invoice.themeColor || '#FF5238';
   const templateStyle = invoice.templateStyle || 'Modern';
@@ -90,10 +102,10 @@ const buildOffscreenInvoiceCanvas = async (
   }
 
   const bank = invoice.bankDetails;
-  const upiId = bank?.upiId?.trim() || '';
+  const upiId = allowUpiQr ? bank?.upiId?.trim() || '' : '';
   let upiQrDataUrl = '';
 
-  if (upiId && invoice.showBankDetails !== false) {
+  if (allowUpiQr && upiId && invoice.showBankDetails !== false) {
     try {
       const upiUri = buildUpiUri({
         upiId,
@@ -234,7 +246,8 @@ const buildOffscreenInvoiceCanvas = async (
       </div>
     `;
 
-  const hasHsnColumn = (invoice.items || []).some((i) => Boolean(i.hsnCode?.trim()));
+  const hasHsnColumn =
+    allowHsnSac && (invoice.items || []).some((i) => Boolean(i.hsnCode?.trim()));
   const taxBreakdownHtml =
     taxRate > 0
       ? isTaxDeduct
@@ -301,7 +314,7 @@ const buildOffscreenInvoiceCanvas = async (
       bank.accountName ||
       bank.routingCode ||
       bank.iban ||
-      bank.upiId);
+      (allowUpiQr && bank.upiId));
 
   container.innerHTML = `
     <div style="flex: 1; display: flex; flex-direction: column;">
@@ -539,7 +552,7 @@ const buildOffscreenInvoiceCanvas = async (
                     : ''
                 }
                 ${
-                  bank.upiId
+                  allowUpiQr && bank.upiId
                     ? `
                   <div style="background: #FFFFFF; border: 1px solid rgba(249, 115, 22, 0.28); border-radius: 8px; padding: 8px 11px;">
                     <span style="font-size: 9px; font-weight: 700; color: #EA580C; text-transform: uppercase; display: block; margin-bottom: 2px;">UPI ID (VPA)</span>
@@ -597,10 +610,10 @@ const buildOffscreenInvoiceCanvas = async (
     </div>
 
     ${
-      invoice.hideWatermark !== false
+      !enforceWatermark
         ? '<div style="height: 20px;"></div>'
         : `<div style="text-align: center; font-size: 9.5px; color: #94A3B8; padding: 10px 40px 20px 40px;">
-            Made with ${escapeHtml(brandName || 'Invobill')}
+            ${escapeHtml(watermarkText)}
           </div>`
     }
   `;
@@ -634,10 +647,11 @@ const buildOffscreenInvoiceCanvas = async (
 export const downloadInvoicePdf = async (
   invoice: InvoiceData,
   brandName: string = 'Invobill',
-  _sourceElement?: HTMLElement | null
+  _sourceElement?: HTMLElement | null,
+  options: PdfExportEntitlementOptions = {}
 ) => {
   try {
-    const { canvas, cleanup } = await buildOffscreenInvoiceCanvas(invoice, brandName);
+    const { canvas, cleanup } = await buildOffscreenInvoiceCanvas(invoice, brandName, options);
     try {
       const imgData = canvas.toDataURL('image/png');
       const { default: jsPDF } = await import('jspdf');
@@ -659,8 +673,8 @@ export const downloadInvoicePdf = async (
   } catch (canvasErr) {
     console.error('html2canvas rendering failed, running resilient fallback:', canvasErr);
     let upiQrDataUrl = '';
-    const upiId = invoice.bankDetails?.upiId?.trim();
-    if (upiId && invoice.showBankDetails !== false) {
+    const upiId = options.allowUpiQr ? invoice.bankDetails?.upiId?.trim() : '';
+    if (options.allowUpiQr && upiId && invoice.showBankDetails !== false) {
       try {
         const { grandTotal } = calculateInvoiceMath(invoice);
         const uri = buildUpiUri({
@@ -673,7 +687,7 @@ export const downloadInvoicePdf = async (
         upiQrDataUrl = await generateUpiQrDataUrl(uri, 320);
       } catch {}
     }
-    await runDirectJsPdfFallback(invoice, brandName, upiQrDataUrl);
+    await runDirectJsPdfFallback(invoice, brandName, upiQrDataUrl, options);
   }
 };
 
@@ -682,9 +696,10 @@ export const downloadInvoicePdf = async (
  */
 export const downloadInvoicePng = async (
   invoice: InvoiceData,
-  brandName: string = 'Invobill'
+  brandName: string = 'Invobill',
+  options: PdfExportEntitlementOptions = {}
 ) => {
-  const { canvas, cleanup } = await buildOffscreenInvoiceCanvas(invoice, brandName);
+  const { canvas, cleanup } = await buildOffscreenInvoiceCanvas(invoice, brandName, options);
   try {
     const dataUrl = canvas.toDataURL('image/png');
     const link = document.createElement('a');
@@ -705,7 +720,8 @@ export const downloadInvoicePng = async (
 const runDirectJsPdfFallback = async (
   invoice: InvoiceData,
   brandName: string,
-  upiQrDataUrl: string
+  upiQrDataUrl: string,
+  options: PdfExportEntitlementOptions = {}
 ) => {
   const { default: jsPDF } = await import('jspdf');
   const doc = new jsPDF({
@@ -801,7 +817,9 @@ const runDirectJsPdfFallback = async (
     doc.text(`Place of Supply: ${invoice.placeOfSupply}`, 15, y);
   }
 
-  const fallbackHasHsn = (invoice.items || []).some((i) => Boolean(i.hsnCode?.trim()));
+  const fallbackHasHsn =
+    options.allowHsnSac !== false &&
+    (invoice.items || []).some((i) => Boolean(i.hsnCode?.trim()));
 
   y += 10;
   doc.setFillColor(248, 250, 252);
@@ -930,7 +948,7 @@ const runDirectJsPdfFallback = async (
 
     const l2: string[] = [];
     if (bankDetails.routingCode) l2.push(`IFSC: ${bankDetails.routingCode}`);
-    if (bankDetails.upiId) l2.push(`UPI ID: ${bankDetails.upiId}`);
+    if (options.allowUpiQr && bankDetails.upiId) l2.push(`UPI ID: ${bankDetails.upiId}`);
 
     doc.text(l1.join('  •  '), 19, y + 12);
     if (l2.length > 0) doc.text(l2.join('  •  '), 19, y + 17);
@@ -940,7 +958,7 @@ const runDirectJsPdfFallback = async (
       doc.text(`Note: ${bankDetails.paymentInstructions}`, 19, y + 23);
     }
 
-    if (upiQrDataUrl) {
+    if (options.allowUpiQr && upiQrDataUrl) {
       try {
         doc.addImage(upiQrDataUrl, 'PNG', 168, y + 3, 24, 24);
         doc.setFontSize(5.5);
@@ -951,10 +969,10 @@ const runDirectJsPdfFallback = async (
     }
   }
 
-  if (invoice.hideWatermark === false) {
+  if (options.enforceWatermark === true) {
     doc.setFontSize(7.5);
     doc.setTextColor(148, 163, 184);
-    doc.text(`Made with ${brandName || 'Invobill'}`, 105, 282, {
+    doc.text(options.watermarkText || `Made with ${brandName || 'Invobill'}`, 105, 282, {
       align: 'center',
     });
   }

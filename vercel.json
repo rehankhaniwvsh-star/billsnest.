@@ -14,9 +14,19 @@
       "statusCode": 301
     }
   ],
+  "rewrites": [
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/admin.html"
+    }
+  ],
   "headers": [
     {
-      "source": "/(dashboard|admin|account|settings|login|signup)(.*)",
+      "source": "/(dashboard|admin|admin\\.html|account|settings|login|signup)(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

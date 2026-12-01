@@ -20,6 +20,8 @@ import { CtaSection } from './components/CtaSection';
 import { Footer } from './components/Footer';
 import type { InvoiceCheckoutPayload } from './components/SubscriptionCheckoutModal';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { BillingProvider, useBilling } from './context/BillingContext';
+import { setStoredAdminPinToken } from './services/billingApi';
 import {
   saveInvoiceToFirestore,
   deleteInvoiceFromFirestore,
@@ -39,6 +41,9 @@ import { StaticInfoPage } from './components/pages/StaticInfoPage';
 import { ComparePage } from './components/pages/ComparePage';
 import { ToolsHubPage } from './components/pages/ToolsHubPage';
 import { FreeToolPage } from './components/pages/FreeToolPage';
+import { PublicRuntimeShell } from './components/PublicRuntimeShell';
+import { AnalyticsConsentBanner } from './components/AnalyticsConsentBanner';
+import { trackEvent } from './utils/analyticsTracker';
 import {
   getBlogPostBySlug,
   getTemplateBySlug,
@@ -62,12 +67,6 @@ const DashboardModal = lazy(() =>
 const EmailModal = lazy(() =>
   import('./components/EmailModal').then((m) => ({ default: m.EmailModal }))
 );
-const CmsAdminModal = lazy(() =>
-  import('./components/CmsAdminModal').then((m) => ({ default: m.CmsAdminModal }))
-);
-const AdminAuthModal = lazy(() =>
-  import('./components/AdminAuthModal').then((m) => ({ default: m.AdminAuthModal }))
-);
 const TermsPrivacyModal = lazy(() =>
   import('./components/TermsPrivacyModal').then((m) => ({ default: m.TermsPrivacyModal }))
 );
@@ -81,6 +80,9 @@ const SubscriptionCheckoutModal = lazy(() =>
 );
 const AddTestimonialModal = lazy(() =>
   import('./components/AddTestimonialModal').then((m) => ({ default: m.AddTestimonialModal }))
+);
+const StandaloneAdminContent = lazy(() =>
+  import('./AdminApp').then((m) => ({ default: m.AdminAppContent }))
 );
 
 const LOCAL_STORAGE_CMS_KEY = 'invobill_cms_data_v1';
@@ -99,6 +101,7 @@ function AppContent() {
     openAuthModal,
     closeAuthModal,
   } = useAuth();
+  const { entitlements: billingEntitlements, authorizeExport } = useBilling();
 
   const [cms, setCms] = useState<CmsContent>(() => {
     try {
@@ -188,6 +191,12 @@ function AppContent() {
 
   const navigate = (targetPath: string) => {
     const cleanTarget = normalizePathname(targetPath);
+    if (cleanTarget === '/admin' || cleanTarget.startsWith('/admin/')) {
+      if (typeof window !== 'undefined') {
+        window.location.href = cleanTarget;
+      }
+      return;
+    }
     if (typeof window !== 'undefined') {
       if (normalizePathname(window.location.pathname) !== cleanTarget) {
         window.history.pushState({}, '', cleanTarget === '/' ? '/' : cleanTarget);
@@ -234,10 +243,16 @@ function AppContent() {
 
   // Optional sign-in modal only opens when explicitly visiting /login or /signup
   useEffect(() => {
+    if (pathname === '/plans' || pathname === '/pricing') {
+      void trackEvent('pricing_viewed', { path: pathname });
+    } else if (pathname === '/invoice-generator' || pathname === '/create') {
+      void trackEvent('invoice_started', { path: pathname });
+    }
     if (isAuthReady && !isAuthenticated && !needsSignUpCompletion) {
       if (pathname === '/login' || window.location.hash === '#login') {
         openAuthModal('signin');
       } else if (pathname === '/signup' || window.location.hash === '#signup') {
+        void trackEvent('signup_clicked', { source: pathname });
         openAuthModal('signup');
       }
     }
@@ -288,45 +303,25 @@ function AppContent() {
     setDashboardOpen(true);
   };
 
-  // Handle CMS open request with security PIN protection
+  // Redirect directly to the separate standalone Admin Panel
   const handleRequestOpenCms = () => {
-    if (isAdminAuthenticated) {
-      setCmsAdminOpen(true);
-    } else {
-      setAdminAuthModalOpen(true);
+    if (typeof window !== 'undefined') {
+      window.location.href = '/admin';
     }
-  };
-
-  const handleAdminAuthSuccess = () => {
-    setIsAdminAuthenticated(true);
-    try {
-      localStorage.setItem(LOCAL_STORAGE_ADMIN_AUTH_KEY, 'true');
-    } catch {}
-    setAdminAuthModalOpen(false);
-    setCmsAdminOpen(true);
   };
 
   const handleLockAdmin = () => {
     setIsAdminAuthenticated(false);
+    setStoredAdminPinToken(null);
     try {
       localStorage.removeItem(LOCAL_STORAGE_ADMIN_AUTH_KEY);
     } catch {}
-    setCmsAdminOpen(false);
   };
 
-  // Keyboard shortcut (Ctrl+Shift+A or Cmd+Shift+A) & URL Hash #admin listener for hidden owner access
+  // URL Hash listener for #login / #signup / #dashboard
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
-        e.preventDefault();
-        handleRequestOpenCms();
-      }
-    };
-
     const handleHashChange = () => {
-      if (window.location.hash === '#admin') {
-        handleRequestOpenCms();
-      } else if (window.location.hash === '#login') {
+      if (window.location.hash === '#login') {
         openAuthModal('signin');
       } else if (window.location.hash === '#signup') {
         openAuthModal('signup');
@@ -335,23 +330,19 @@ function AppContent() {
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('hashchange', handleHashChange);
-    if (window.location.hash === '#admin') {
-      handleRequestOpenCms();
-    } else if (window.location.hash === '#login') {
+    if (window.location.hash === '#login') {
       openAuthModal('signin');
     } else if (window.location.hash === '#signup') {
       openAuthModal('signup');
     }
 
     return () => {
-      window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('hashchange', handleHashChange);
     };
-  }, [isAdminAuthenticated]);
+  }, []);
 
-  // Support deep-link actions (/dashboard, /admin, /terms, /features, /pricing)
+  // Support deep-link actions (/dashboard, /terms, /features, /pricing)
   useEffect(() => {
     if (pathname === '/dashboard') {
       if (isAuthenticated) {
@@ -359,8 +350,6 @@ function AppContent() {
       } else if (isAuthReady) {
         openAuthModal('signin');
       }
-    } else if (pathname === '/admin') {
-      handleRequestOpenCms();
     } else if (pathname === '/terms') {
       setTermsPrivacyTab('terms');
       setTermsPrivacyModalOpen(true);
@@ -473,6 +462,7 @@ function AppContent() {
     cycle: BillingCycle = 'monthly',
     currency: PlanCurrency = 'INR'
   ) => {
+    void trackEvent('checkout_started', { plan, cycle, currency });
     setInvoiceCheckoutPayload(null);
     setCheckoutPlan(plan === 'free' ? 'pro' : plan);
     setCheckoutCycle(cycle);
@@ -497,17 +487,9 @@ function AppContent() {
   };
 
   const handleCreateNewInvoice = () => {
-    const currentMonthPrefix = new Date().toISOString().slice(0, 7);
-    const monthlyCount = invoices.filter((inv) =>
-      (inv.issueDate || '').startsWith(currentMonthPrefix)
-    ).length;
-
-    if (
-      planEntitlements.maxInvoicesPerMonth !== null &&
-      monthlyCount >= planEntitlements.maxInvoicesPerMonth
-    ) {
+    if (billingEntitlements.blocked) {
       setDashboardOpen(false);
-      handleOpenUpgrade(currentPlan === 'pro' ? 'business' : 'pro');
+      handleOpenUpgrade(billingEntitlements.effectivePlanId === 'pro' ? 'business' : 'pro');
       return;
     }
 
@@ -552,6 +534,8 @@ function AppContent() {
     };
 
     saveInvoicesToStorage([newInv, ...invoices], newInv);
+    void trackEvent('cta_clicked', { action: 'create_invoice', invoiceNumber: newInv.invoiceNumber });
+    void trackEvent('invoice_generated', { invoiceNumber: newInv.invoiceNumber, template: newInv.templateStyle || 'Modern' });
     setSelectedInvoiceId(newInv.id);
     setDashboardOpen(false);
     navigate('/invoice-generator');
@@ -576,6 +560,8 @@ function AppContent() {
     };
 
     saveInvoicesToStorage([newInv, ...invoices], newInv);
+    void trackEvent('template_changed', { template: template.slug });
+    void trackEvent('invoice_generated', { template: template.slug });
     setSelectedInvoiceId(newInv.id);
     setDashboardOpen(false);
     navigate('/invoice-generator');
@@ -619,8 +605,20 @@ function AppContent() {
   };
 
   const handleDownloadPdf = async (invoice: InvoiceData) => {
+    const authz = await authorizeExport();
+    if (!authz.allowed) {
+      setDashboardOpen(false);
+      handleOpenUpgrade(authz.entitlements.effectivePlanId === 'pro' ? 'business' : 'pro');
+      return;
+    }
     const { downloadInvoicePdf } = await import('./utils/pdfExport');
-    await downloadInvoicePdf(invoice, cms.brand.brandName);
+    await downloadInvoicePdf(invoice, cms.brand.brandName, null, {
+      allowUpiQr: authz.entitlements.features.upiQr,
+      enforceWatermark: authz.entitlements.features.watermark,
+      watermarkText: authz.entitlements.features.watermarkText || 'Made with Invobill',
+      allowHsnSac: authz.entitlements.features.gstInvoice === 'full',
+    });
+    void trackEvent('pdf_downloaded', { invoiceNumber: invoice.invoiceNumber });
   };
 
   const handleSaveCms = (updated: CmsContent) => {
@@ -645,6 +643,7 @@ function AppContent() {
     invoices.find((i) => i.id === selectedInvoiceId || i.invoiceNumber === selectedInvoiceId) ||
     invoices[0];
 
+  const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
   const isGeneratorRoute = pathname === '/invoice-generator' || pathname === '/create';
   const isPlansRoute = pathname === '/plans';
   const isTemplatesHubRoute = pathname === '/templates';
@@ -701,7 +700,22 @@ function AppContent() {
     pathname === '/' || pathname === '/pricing' || isPrivateNoindexPath(pathname);
   const isNotFoundRoute = !isKnownPagePath(pathname);
 
+  if (isAdminRoute) {
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-screen flex items-center justify-center bg-[#F7F8FA] text-sm font-medium text-neutral-600">
+            Loading Invobill Admin Panel…
+          </div>
+        }
+      >
+        <StandaloneAdminContent />
+      </Suspense>
+    );
+  }
+
   return (
+    <PublicRuntimeShell pathname={pathname} onNavigate={navigate}>
     <div
       className="min-h-screen text-[var(--foreground)] bg-[var(--background)] selection:bg-[var(--accent)] selection:text-[var(--primary)]"
     >
@@ -716,8 +730,8 @@ function AppContent() {
           onOpenDashboard={() => setDashboardOpen(true)}
           onOpenUpgrade={(plan) => handleOpenUpgrade(plan)}
           onOpenPlans={() => navigate('/plans')}
-          isAdminOpen={cmsAdminOpen}
-          isAdminAuthenticated={isAdminAuthenticated}
+          isAdminOpen={false}
+          isAdminAuthenticated={false}
           onLockAdmin={handleLockAdmin}
         />
       )}
@@ -987,42 +1001,25 @@ function AppContent() {
           />
         )}
 
-        {adminAuthModalOpen && (
-          <AdminAuthModal
-            isOpen={adminAuthModalOpen}
-            onClose={() => setAdminAuthModalOpen(false)}
-            onSuccess={handleAdminAuthSuccess}
-            correctPin={cms.brand.adminPin || '1234'}
-            brandName={cms.brand.brandName || 'Invobill'}
-          />
-        )}
-
         {addTestimonialModalOpen && (
           <AddTestimonialModal
             isOpen={addTestimonialModalOpen}
             onClose={() => setAddTestimonialModalOpen(false)}
           />
         )}
-
-        {cmsAdminOpen && (
-          <CmsAdminModal
-            cms={cms}
-            isOpen={cmsAdminOpen}
-            onClose={() => setCmsAdminOpen(false)}
-            onSave={handleSaveCms}
-            onReset={handleResetCms}
-            onLockAdmin={handleLockAdmin}
-          />
-        )}
       </Suspense>
+      <AnalyticsConsentBanner currentPath={pathname} />
     </div>
+    </PublicRuntimeShell>
   );
 }
 
 export default function App() {
   return (
     <AuthProvider>
-      <AppContent />
+      <BillingProvider>
+        <AppContent />
+      </BillingProvider>
     </AuthProvider>
   );
 }

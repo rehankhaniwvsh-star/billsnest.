@@ -1,15 +1,10 @@
 import React, { useState } from 'react';
-import { Check, ArrowRight, Layers } from 'lucide-react';
-import {
-  BillingCycle,
-  PlanCurrency,
-  SubscriptionPlanId,
-} from '../types';
-import {
-  SUBSCRIPTION_PLANS,
-  formatPlanCurrency,
-} from '../data/subscriptionPlans';
+import { ArrowRight, Layers, Sparkles, CheckCircle2, AlertCircle } from 'lucide-react';
+import { BillingCycle, PlanCurrency, SubscriptionPlanId } from '../types';
+import { formatPlanCurrency } from '../data/subscriptionPlans';
 import { useAuth } from '../context/AuthContext';
+import { useBilling } from '../context/BillingContext';
+import { PlanCard } from './PlanCard';
 
 interface PricingSectionProps {
   onSelectPlan: (
@@ -26,16 +21,44 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
   onOpenGenerator,
   onOpenPlansPage,
 }) => {
-  const { currentPlan, currentUser } = useAuth();
+  const { isAuthenticated, openAuthModal } = useAuth();
+  const { plans, activeLaunchOffer, entitlements, startFreeTrial } = useBilling();
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
   const [currency, setCurrency] = useState<PlanCurrency>('INR');
+  const [startingTrial, setStartingTrial] = useState(false);
+  const [trialFeedback, setTrialFeedback] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
+
+  const freePlan = plans.find((p) => p.id === 'free');
+  const proPlan = plans.find((p) => p.id === 'pro');
+
+  const handleStartTrial = async () => {
+    setTrialFeedback(null);
+    if (!isAuthenticated) {
+      openAuthModal('signup');
+      return;
+    }
+    setStartingTrial(true);
+    const res = await startFreeTrial();
+    setStartingTrial(false);
+    setTrialFeedback({
+      type: res.success ? 'success' : 'error',
+      message: res.message,
+    });
+  };
+
+  const launchRemaining = activeLaunchOffer
+    ? Math.max(0, activeLaunchOffer.totalQuantity - activeLaunchOffer.redeemedCount)
+    : 0;
 
   return (
     <section
       id="pricing"
       className="py-24 border-t border-[var(--border)] bg-[var(--background)]"
     >
-      <div className="max-w-6xl mx-auto px-6 space-y-12">
+      <div className="max-w-6xl mx-auto px-6 space-y-10">
         {/* Section Header + Currency / Cycle Controls */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-xl space-y-3">
@@ -46,13 +69,17 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
               Start free. Upgrade only when your invoicing outgrows limits.
             </h2>
             <p className="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
-              Start on the Free plan (up to 10 invoices/month), upgrade to Pro (50 invoices/month, ₹149/mo or ₹1,499/yr), or choose Business for unlimited monthly invoices.
+              Start on {freePlan?.name || 'Free'} (up to{' '}
+              {freePlan?.limits.maxInvoicesPerMonth ?? 15} invoices/month), try{' '}
+              {proPlan?.name || 'Pro'} free for {proPlan?.trialDays ?? 7} days with no card
+              required ({formatPlanCurrency(proPlan?.monthlyPriceInr ?? 149, 'INR')}/mo or{' '}
+              {formatPlanCurrency(proPlan?.yearlyPriceInr ?? 1499, 'INR')}/yr), or choose Business
+              for unlimited monthly invoices.
             </p>
           </div>
 
           {/* Right Controls: Currency Switch + Billing Cycle Switch */}
           <div className="flex flex-wrap items-center gap-3 shrink-0">
-            {/* Currency Switch */}
             <div
               className="inline-flex items-center p-1 rounded-xl bg-[var(--muted)] border border-[var(--border)]"
               role="group"
@@ -77,7 +104,6 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
               })}
             </div>
 
-            {/* Billing Cycle Switch */}
             <div
               className="inline-flex items-center p-1 rounded-xl bg-[var(--muted)] border border-[var(--border)]"
               role="group"
@@ -112,129 +138,84 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
           </div>
         </div>
 
-        {/* 3 Plan Cards Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-          {SUBSCRIPTION_PLANS.map((plan) => {
-            const isPopular = plan.id === 'pro';
-            const isCurrent = currentPlan === plan.id;
-            const amount = plan.pricing[currency][billingCycle];
-            const monthlyEquivalent =
-              billingCycle === 'annual' && amount > 0
-                ? Math.round((amount / 12) * 100) / 100
-                : amount;
-            const formattedMainPrice = formatPlanCurrency(amount, currency);
-            const formattedMonthlyEq = formatPlanCurrency(monthlyEquivalent, currency);
-
-            return (
-              <div
-                key={plan.id}
-                className={`relative rounded-2xl p-7 flex flex-col justify-between transition-all ${
-                  isPopular
-                    ? 'bg-[var(--card)] border-2 border-[var(--primary)] shadow-xl'
-                    : 'bg-[var(--card)] border border-[var(--border)] shadow-sm'
-                }`}
-              >
-                <div>
-                  {/* Top Header Row */}
-                  <div className="flex items-start justify-between gap-2 mb-4">
-                    <div>
-                      <h3 className="text-lg font-extrabold text-[var(--foreground)]">
-                        {plan.name}
-                      </h3>
-                      <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
-                        {plan.audience}
-                      </p>
-                    </div>
-
-                    {isCurrent ? (
-                      <span className="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 whitespace-nowrap shrink-0">
-                        Current Plan
-                      </span>
-                    ) : plan.badge ? (
-                      <span className="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[var(--accent)] text-[var(--primary)] border border-[var(--primary)]/20 whitespace-nowrap shrink-0">
-                        {plan.badge}
-                      </span>
-                    ) : null}
-                  </div>
-
-                  {/* Price Figure */}
-                  <div className="pb-5 mb-5 border-b border-[var(--border)]">
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-4xl font-extrabold tracking-tight text-[var(--foreground)] font-mono tabular-nums">
-                        {formattedMainPrice}
-                      </span>
-                      <span className="text-xs font-semibold text-[var(--muted-foreground)]">
-                        {amount === 0
-                          ? 'forever'
-                          : billingCycle === 'annual'
-                          ? '/ year'
-                          : '/ month'}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-[var(--muted-foreground)] mt-1.5 tabular-nums">
-                      {amount === 0
-                        ? 'No credit card required · Instant local setup'
-                        : billingCycle === 'annual'
-                        ? `${formattedMonthlyEq}/mo equivalent · Billed annually`
-                        : 'Cancel or switch tiers anytime · GST invoice included'}
-                    </p>
-                  </div>
-
-                  {/* Feature List */}
-                  <ul className="space-y-3 mb-7">
-                    {plan.highlights.map((feature, idx) => (
-                      <li
-                        key={idx}
-                        className="flex items-start gap-2.5 text-xs sm:text-[13px] text-[var(--foreground)] leading-snug"
-                      >
-                        <span
-                          className={`mt-0.5 w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
-                            isPopular
-                              ? 'bg-[var(--primary)] text-white'
-                              : 'bg-[var(--accent)] text-[var(--primary)]'
-                          }`}
-                        >
-                          <Check className="w-2.5 h-2.5 stroke-[3]" />
-                        </span>
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Action Button */}
-                {plan.id === 'free' ? (
-                  <button
-                    type="button"
-                    onClick={onOpenGenerator}
-                    className="w-full py-3 px-4 rounded-xl text-xs font-bold border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--muted)] text-[var(--foreground)] transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <span>{isCurrent ? 'Open Invoice Studio' : plan.ctaLabel}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => onSelectPlan(plan.id, billingCycle, currency)}
-                    className={`w-full py-3 px-4 rounded-xl text-xs font-bold transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer ${
-                      isPopular
-                        ? 'bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white shadow-md'
-                        : 'bg-[#111116] hover:bg-[#23232e] text-white dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200'
-                    }`}
-                  >
-                    <span>
-                      {isCurrent && currentUser?.billingCycle === billingCycle
-                        ? `Extend ${plan.name}`
-                        : isCurrent
-                        ? `Switch to ${billingCycle === 'annual' ? 'Annual' : 'Monthly'}`
-                        : plan.ctaLabel}
-                    </span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                )}
+        {/* Active Launch Offer Banner (Live Counter) */}
+        {activeLaunchOffer && launchRemaining > 0 && (
+          <div className="rounded-xl border border-[var(--primary)]/30 bg-[var(--accent)]/50 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-[var(--primary)] text-white flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4" />
               </div>
-            );
-          })}
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-extrabold text-[var(--foreground)]">
+                    {activeLaunchOffer.title}
+                  </span>
+                  <span className="text-[11px] font-bold text-[var(--primary)]">
+                    {activeLaunchOffer.badgeText}
+                  </span>
+                </div>
+                <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
+                  {activeLaunchOffer.subtitle}
+                </p>
+              </div>
+            </div>
+            <div className="text-right shrink-0">
+              <div className="font-mono text-xs font-extrabold text-[var(--foreground)] tabular-nums">
+                {launchRemaining} / {activeLaunchOffer.totalQuantity} spots left
+              </div>
+              <div className="w-36 h-1.5 rounded-full bg-[var(--border)] overflow-hidden mt-1">
+                <div
+                  className="h-full bg-[var(--primary)] transition-all"
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      Math.round((activeLaunchOffer.redeemedCount / activeLaunchOffer.totalQuantity) * 100)
+                    )}%`,
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Trial Feedback Banner */}
+        {trialFeedback && (
+          <div
+            className={`rounded-xl px-4 py-3 text-xs font-medium flex items-center gap-2 border ${
+              trialFeedback.type === 'success'
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-300'
+                : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
+            }`}
+          >
+            {trialFeedback.type === 'success' ? (
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            ) : (
+              <AlertCircle className="w-4 h-4 shrink-0" />
+            )}
+            <span>{trialFeedback.message}</span>
+          </div>
+        )}
+
+        {/* 3 Live Plan Cards Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+          {plans.map((plan) => (
+            <PlanCard
+              key={plan.id}
+              plan={plan}
+              billingCycle={billingCycle}
+              currency={currency}
+              isCurrent={entitlements.effectivePlanId === plan.id}
+              currentBillingCycle={entitlements.billingCycle}
+              trialEligible={!entitlements.trialUsed && entitlements.effectivePlanId === 'free'}
+              startingTrial={startingTrial}
+              onStartTrial={handleStartTrial}
+              onPrimaryAction={
+                plan.id === 'free'
+                  ? onOpenGenerator
+                  : () => onSelectPlan(plan.id, billingCycle, currency)
+              }
+            />
+          ))}
         </div>
 
         {/* Link to Dedicated Plans Section */}

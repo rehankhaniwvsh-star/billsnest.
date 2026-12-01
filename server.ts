@@ -9,6 +9,10 @@ import { GoogleGenAI } from "@google/genai";
 import { rateLimiterService } from "./server/rateLimiter";
 import { validateBody } from "./server/validationMiddleware";
 import { globalErrorMiddleware, handleServerError } from "./server/errorHandler";
+import { createBillingRouter, type RawBodyRequest } from "./server/billingRoutes";
+import { createAdminOpsRouter } from "./server/adminOpsRoutes";
+import { adminOpsStore } from "./server/adminOpsStore";
+import { extractAdminActor, registerAdminPinSession } from "./server/firebaseTokenAuth";
 import {
   buildLlmsTxt,
   buildOgSvgForSlug,
@@ -70,10 +74,26 @@ async function startServer() {
       return res.redirect(301, `${cleanPath}${querySuffix}`);
     }
 
+    // Apply active SEO 301/302 redirect rules managed via Admin SEO Manager
+    if (req.method === "GET" && !req.path.startsWith("/api/") && !req.path.startsWith("/admin")) {
+      const configuredRedirects = adminOpsStore.getPublicRuntimeConfig().redirects;
+      const matched = configuredRedirects.find((r) => r.fromPath === req.path);
+      if (matched && matched.toPath && matched.toPath !== req.path) {
+        return res.redirect(matched.statusCode || 301, matched.toPath);
+      }
+    }
+
     next();
   });
 
-  app.use(express.json({ limit: "2mb" }));
+  app.use(
+    express.json({
+      limit: "2mb",
+      verify: (req, _res, buf) => {
+        (req as RawBodyRequest).rawBody = buf;
+      },
+    })
+  );
 
   // Strict JSON payload error handler: reject invalid/malformed JSON immediately with 400
   app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
@@ -87,21 +107,10 @@ async function startServer() {
     next(err);
   });
 
-  // In-memory demo account store for auth verification
-  const demoUsers: Record<string, { email: string; passwordHash: string; name: string; createdAt: string }> = {
-    "admin@invobill.app": {
-      email: "admin@invobill.app",
-      passwordHash: "admin1234",
-      name: "Invobill Admin",
-      createdAt: new Date().toISOString(),
-    },
-    "user@example.com": {
-      email: "user@example.com",
-      passwordHash: "password123",
-      name: "Freelance Designer",
-      createdAt: new Date().toISOString(),
-    },
-  };
+  // Real runtime auth store (starts empty — no hardcoded demo accounts)
+  const registeredUsers: Record<string, { email: string; passwordHash: string; name: string; createdAt: string }> = {};
+  const hashUserPassword = (pwd: string, email: string) =>
+    crypto.createHmac("sha256", process.env.ADMIN_PIN || "invobill-auth-salt").update(`${email}:${pwd}`).digest("hex");
 
   // Default Master Admin PIN (matches client default, configurable in CMS)
   let masterAdminPin = process.env.ADMIN_PIN || "1234";
@@ -320,14 +329,15 @@ async function startServer() {
     res.sendFile(xslPath);
   });
 
-  // Auto-generated Robots.txt allowing Googlebot, Bingbot, GPTBot, ClaudeBot, PerplexityBot, Google-Extended
+  // Auto-generated Robots.txt (respects Admin SEO Manager override when configured)
   app.get("/robots.txt", (req, res) => {
     const baseUrl = resolveSiteOrigin(
       (req.headers["x-forwarded-host"] as string) || req.get("host")
     );
+    const customRobots = adminOpsStore.getRobotsTxt()?.trim();
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
-    res.setHeader("Cache-Control", "public, max-age=3600");
-    res.status(200).send(buildRobotsTxt(baseUrl));
+    res.setHeader("Cache-Control", "public, max-age=300");
+    res.status(200).send(customRobots || buildRobotsTxt(baseUrl));
   });
 
   // Auto-generated /llms.txt index for AI answer engines & LLMs
@@ -604,16 +614,19 @@ Provide clear, factual, actionable data with specific numbers, effective dates, 
     authLimiter,
     validateBody(VerifyPinSchema),
     (req, res) => {
-      const { pin, customTargetPin } = req.body;
-      const targetPin = (customTargetPin || masterAdminPin).trim();
+      const { pin } = req.body;
+      const providedHash = crypto.createHash("sha256").update(String(pin || "").trim()).digest();
+      const expectedHash = crypto.createHash("sha256").update(masterAdminPin.trim()).digest();
 
-      if (pin.trim() === targetPin) {
+      if (crypto.timingSafeEqual(providedHash, expectedHash)) {
         // Clear failure record on success
         rateLimiterService.recordAuthSuccess(req);
+        const adminToken = `admin-token-${Date.now()}-${crypto.randomBytes(16).toString("hex")}`;
+        registerAdminPinSession(adminToken);
         return res.json({
           success: true,
           message: "PIN verified successfully",
-          token: `admin-token-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          token: adminToken,
         });
       } else {
         const failure = rateLimiterService.recordAuthFailure(req);
@@ -641,9 +654,10 @@ Provide clear, factual, actionable data with specific numbers, effective dates, 
     (req, res) => {
       const { email, password } = req.body;
       const normalizedEmail = email.toLowerCase().trim();
-      const user = demoUsers[normalizedEmail];
+      const user = registeredUsers[normalizedEmail];
+      const expectedHash = hashUserPassword(password, normalizedEmail);
 
-      if (user && user.passwordHash === password) {
+      if (user && user.passwordHash === expectedHash) {
         rateLimiterService.recordAuthSuccess(req);
         return res.json({
           success: true,
@@ -652,7 +666,7 @@ Provide clear, factual, actionable data with specific numbers, effective dates, 
             email: user.email,
             name: user.name,
           },
-          token: `user-token-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          token: `user-token-${Date.now()}-${crypto.randomBytes(6).toString("hex")}`,
         });
       } else {
         const failure = rateLimiterService.recordAuthFailure(req);
@@ -681,7 +695,7 @@ Provide clear, factual, actionable data with specific numbers, effective dates, 
       const { email, password, name } = req.body;
       const normalizedEmail = email.toLowerCase().trim();
 
-      if (demoUsers[normalizedEmail]) {
+      if (registeredUsers[normalizedEmail]) {
         const failure = rateLimiterService.recordAuthFailure(req);
         return res.status(409).json({
           success: false,
@@ -691,9 +705,9 @@ Provide clear, factual, actionable data with specific numbers, effective dates, 
         });
       }
 
-      demoUsers[normalizedEmail] = {
+      registeredUsers[normalizedEmail] = {
         email: normalizedEmail,
-        passwordHash: password,
+        passwordHash: hashUserPassword(password, normalizedEmail),
         name: name || "New User",
         createdAt: new Date().toISOString(),
       };
@@ -706,7 +720,7 @@ Provide clear, factual, actionable data with specific numbers, effective dates, 
           email: normalizedEmail,
           name: name || "New User",
         },
-        token: `user-token-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        token: `user-token-${Date.now()}-${crypto.randomBytes(6).toString("hex")}`,
       });
     }
   );
@@ -945,9 +959,27 @@ Provide clear, factual, actionable data with specific numbers, effective dates, 
   );
 
   // -------------------------------------------------------------
+  // 3C. PLANS, ENFORCEMENT, TRIALS, COUPONS, WEBHOOK & ADMIN BILLING
+  // -------------------------------------------------------------
+  app.use("/api", createBillingRouter());
+  app.use("/api", createAdminOpsRouter());
+
+  // -------------------------------------------------------------
   // 4. RATE LIMITING MONITORING & DYNAMIC CONFIGURATION APIs
   // -------------------------------------------------------------
-  app.get("/api/admin/rate-limit/status", (req, res) => {
+  const requireServerAdmin: express.RequestHandler = async (req, res, next) => {
+    const check = await extractAdminActor(req);
+    if (!check.authorized) {
+      return res.status(403).json({
+        success: false,
+        code: "ADMIN_FORBIDDEN",
+        error: "Owner admin authentication required.",
+      });
+    }
+    next();
+  };
+
+  app.get("/api/admin/rate-limit/status", requireServerAdmin, (req, res) => {
     res.json({
       success: true,
       metrics: rateLimiterService.getMetrics(),
@@ -957,6 +989,7 @@ Provide clear, factual, actionable data with specific numbers, effective dates, 
   // Dynamic configuration update endpoint (Strictly Validated)
   app.post(
     "/api/admin/rate-limit/config",
+    requireServerAdmin,
     validateBody(RateLimitConfigSchema),
     (req, res) => {
       const { config } = req.body;
@@ -970,7 +1003,7 @@ Provide clear, factual, actionable data with specific numbers, effective dates, 
   );
 
   // Reset rate limits memory stores
-  app.post("/api/admin/rate-limit/reset", (req, res) => {
+  app.post("/api/admin/rate-limit/reset", requireServerAdmin, (req, res) => {
     rateLimiterService.resetStores();
     res.json({
       success: true,
@@ -1005,14 +1038,89 @@ Provide clear, factual, actionable data with specific numbers, effective dates, 
       urlPath
     );
 
+  const isAdminPanelPath = (urlPath: string) => {
+    const clean = urlPath.replace(/\/+$/, '') || '/';
+    return clean === '/admin' || clean.startsWith('/admin/') || clean === '/admin.html';
+  };
+
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: false,
+        ws: false,
+      },
       appType: "custom",
     });
+
+    // Prevent Vite 6 /@vite/client from opening an unreachable port-24678 WebSocket when HMR is disabled
+    app.get("/@vite/client", (_req, res) => {
+      res
+        .status(200)
+        .set({ "Content-Type": "application/javascript; charset=utf-8" })
+        .send(`
+const sheetsMap = new Map();
+export function updateStyle(id, content) {
+  let style = sheetsMap.get(id);
+  if (!style) {
+    style = document.createElement('style');
+    style.setAttribute('type', 'text/css');
+    style.setAttribute('data-vite-dev-id', id);
+    style.textContent = content;
+    document.head.appendChild(style);
+    sheetsMap.set(id, style);
+  } else {
+    style.textContent = content;
+  }
+}
+export function removeStyle(id) {
+  const style = sheetsMap.get(id);
+  if (style) {
+    document.head.removeChild(style);
+    sheetsMap.delete(id);
+  }
+}
+export function injectQuery(url, queryToInject) {
+  if (!url.startsWith('.') && !url.startsWith('/')) return url;
+  const pathname = url.replace(/[?#].*$/, '');
+  const parsed = new URL(url, 'http://vite.local');
+  return pathname + '?' + queryToInject + (parsed.search ? '&' + parsed.search.slice(1) : '') + (parsed.hash || '');
+}
+export function createHotContext() {
+  return {
+    data: {},
+    accept() {},
+    acceptExports() {},
+    dispose() {},
+    prune() {},
+    invalidate() {},
+    on() {},
+    off() {},
+    send() {},
+  };
+}
+export class ErrorOverlay extends HTMLElement {}
+`);
+    });
+
     app.use(vite.middlewares);
 
     app.get("*", async (req, res, next) => {
+      if (isAdminPanelPath(req.path)) {
+        try {
+          const adminTemplatePath = path.resolve(process.cwd(), "admin.html");
+          const rawAdminHtml = fs.readFileSync(adminTemplatePath, "utf-8");
+          const finalAdminHtml = await vite.transformIndexHtml("/admin.html", rawAdminHtml);
+          res.setHeader("X-Robots-Tag", "noindex, nofollow");
+          return res
+            .status(200)
+            .set({ "Content-Type": "text/html; charset=utf-8" })
+            .send(finalAdminHtml);
+        } catch (err) {
+          vite.ssrFixStacktrace(err as Error);
+          return next(err);
+        }
+      }
       if (isStaticAssetPath(req.path)) {
         return res.status(404).end();
       }
@@ -1044,6 +1152,17 @@ Provide clear, factual, actionable data with specific numbers, effective dates, 
     const distPath = path.join(process.cwd(), "dist");
     app.use(express.static(distPath, { index: false }));
     app.get("*", (req, res) => {
+      if (isAdminPanelPath(req.path)) {
+        const distAdminPath = path.join(distPath, "admin.html");
+        const fallbackPath = path.join(distPath, "index.html");
+        const targetHtmlPath = fs.existsSync(distAdminPath) ? distAdminPath : fallbackPath;
+        const rawAdminHtml = fs.readFileSync(targetHtmlPath, "utf-8");
+        res.setHeader("X-Robots-Tag", "noindex, nofollow");
+        return res
+          .status(200)
+          .set({ "Content-Type": "text/html; charset=utf-8" })
+          .send(rawAdminHtml);
+      }
       if (isStaticAssetPath(req.path)) {
         return res.status(404).end();
       }

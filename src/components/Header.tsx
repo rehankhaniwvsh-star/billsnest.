@@ -300,42 +300,6 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          {/* Admin Authenticated Badge & CMS Button */}
-          {isAdminAuthenticated ? (
-            <div className="flex items-center gap-1.5 bg-orange-500/10 border border-orange-500/30 rounded-full p-1 pl-3 shadow-xs">
-              <button
-                onClick={onOpenCms}
-                className="flex items-center gap-1.5 text-xs font-bold text-orange-600 hover:text-orange-700 cursor-pointer"
-                title="Open CMS Editor"
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5" />
-                <span>Admin CMS</span>
-              </button>
-              <button
-                onClick={onLockAdmin}
-                className="p-1 text-orange-600 hover:text-rose-600 hover:bg-orange-500/20 rounded-full transition-colors cursor-pointer"
-                title="Lock / Log Out of Admin Mode"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          ) : (
-            showAdminPublicly && (
-              <button
-                onClick={onOpenCms}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-full border transition-all cursor-pointer ${
-                  isAdminOpen
-                    ? 'bg-[var(--foreground)] text-[var(--card)] border-[var(--foreground)]'
-                    : 'bg-[var(--card)] border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--muted)]'
-                }`}
-                title="Owner Admin Access (Requires PIN)"
-              >
-                <Lock className="w-3.5 h-3.5 text-orange-500" />
-                <span>CMS Admin</span>
-              </button>
-            )
-          )}
-
           {/* Interactive Micro Mascot in Header */}
           <div className="hidden lg:flex items-center" title="Invobill Animated Mascot">
             <MorphingMascot mode="cycle" size="custom" customSizeClass="w-7 h-7" interactive={true} />
@@ -355,15 +319,6 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Mobile Hamburger Button */}
         <div className="flex sm:hidden items-center gap-2">
-          {(isAdminAuthenticated || showAdminPublicly) && (
-            <button
-              onClick={onOpenCms}
-              className="px-2.5 py-1 text-xs font-semibold bg-orange-500/10 border border-orange-500/30 text-orange-600 rounded-full flex items-center gap-1"
-            >
-              {isAdminAuthenticated ? <Unlock className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
-              <span>CMS</span>
-            </button>
-          )}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="p-2 text-[var(--foreground)] hover:bg-[var(--muted)] rounded-lg"
@@ -524,18 +479,6 @@ export const Header: React.FC<HeaderProps> = ({
               <span>Create Invoice Now</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
-            {isAdminAuthenticated && (
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenCms();
-                }}
-                className="w-full py-2.5 text-center text-xs font-semibold text-orange-600 bg-orange-500/10 border border-orange-500/30 rounded-full flex items-center justify-center gap-1.5"
-              >
-                <Unlock className="w-3.5 h-3.5" />
-                <span>Open CMS Admin</span>
-              </button>
-            )}
           </div>
         </div>
       )}
