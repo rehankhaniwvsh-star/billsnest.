@@ -20,13 +20,14 @@ export interface RawBodyRequest extends express.Request {
 }
 
 function getRazorpayClient(): { client: Razorpay | null; keyId: string; keySecret: string; isMock: boolean } {
-  const keyId = process.env.RAZORPAY_KEY_ID || process.env.VITE_RAZORPAY_KEY_ID || '';
-  const keySecret = process.env.RAZORPAY_KEY_SECRET || '';
-  if (!keyId || !keySecret) {
+  const settings = billingStore.getSettings();
+  const keyId = process.env.RAZORPAY_KEY_ID || process.env.VITE_RAZORPAY_KEY_ID || settings.razorpayKeyId || '';
+  const keySecret = process.env.RAZORPAY_KEY_SECRET || settings.razorpayKeySecret || '';
+  if (!keyId || !keySecret || keyId.startsWith('rzp_test_mock')) {
     return {
       client: null,
-      keyId: 'rzp_test_mockinvobill123',
-      keySecret: 'mock_secret',
+      keyId: keyId || 'rzp_test_mockinvobill123',
+      keySecret: keySecret || 'mock_secret',
       isMock: true,
     };
   }
@@ -354,7 +355,8 @@ export function createBillingRouter(): express.Router {
   });
 
   router.post('/billing/verify-checkout', async (req, res) => {
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    const settings = billingStore.getSettings();
+    const keySecret = process.env.RAZORPAY_KEY_SECRET || settings.razorpayKeySecret;
 
     try {
       const fbUser = await extractRequestUser(req);

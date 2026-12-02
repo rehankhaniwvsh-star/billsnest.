@@ -256,6 +256,9 @@ export function createDefaultSettings(): BillingSettings {
     sellerLocation: 'Hyderabad, Telangana, India',
     sellerGstin: '',
     usdToInrRate: 84,
+    razorpayKeyId: '',
+    razorpayKeySecret: '',
+    razorpayWebhookSecret: '',
   };
 }
 
