@@ -11,6 +11,7 @@ import {
   writeBatch,
   type Unsubscribe,
 } from 'firebase/firestore';
+import { formatServerErrorMessage } from '../utils/formatError';
 import {
   auth,
   db,
@@ -70,7 +71,9 @@ async function apiJson<T>(url: string, options: { method?: string; body?: unknow
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok || data.success === false) {
-    throw new Error(data.error || `Request failed (HTTP ${res.status})`);
+    throw new Error(
+      formatServerErrorMessage(data.error, `Request failed (HTTP ${res.status})`)
+    );
   }
   return data as T;
 }

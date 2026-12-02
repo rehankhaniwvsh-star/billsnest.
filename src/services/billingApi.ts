@@ -1,4 +1,5 @@
 import { auth } from '../lib/firebase';
+import { formatServerErrorMessage } from '../utils/formatError';
 import type { BillingCycle, PlanCurrency, SubscriptionPlanId } from '../types';
 import type {
   AdminAlertsPayload,
@@ -112,7 +113,9 @@ async function requestJson<T>(
   }
 
   if (!res.ok || data.success === false) {
-    const err = new Error(data.error || `Request failed (HTTP ${res.status})`) as Error & {
+    const err = new Error(
+      formatServerErrorMessage(data.error, `Request failed (HTTP ${res.status})`)
+    ) as Error & {
       status?: number;
       code?: string;
       payload?: any;
