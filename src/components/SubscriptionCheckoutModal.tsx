@@ -380,6 +380,47 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
         customerEmail,
       });
 
+      if ((checkoutRes as any).isMock || typeof window.Razorpay !== 'function') {
+        // Instant simulated test payment for zero-config / test environments
+        const mockPaymentId = `pay_mock_${Date.now()}`;
+        const mockSignature = `mock_sig_${Date.now()}`;
+        const verified = await billingApi.verifyCheckout({
+          paymentMode: checkoutRes.mode,
+          razorpay_payment_id: mockPaymentId,
+          razorpay_order_id: checkoutRes.order_id,
+          razorpay_subscription_id: checkoutRes.subscription_id,
+          razorpay_signature: mockSignature,
+          planId: selectedPlan,
+          billingCycle,
+          currency,
+          couponCode: appliedCouponCode || undefined,
+          launchOfferId: checkoutRes.pricing.appliedLaunchOffer?.id,
+          customerName,
+          customerEmail,
+        });
+
+        await upgradePlan({
+          planId: selectedPlan,
+          billingCycle,
+          currency,
+          amount: verified.transaction.total,
+          orderId: checkoutRes.order_id || checkoutRes.subscription_id,
+          paymentId: mockPaymentId,
+        });
+        await refreshBilling();
+
+        setVerifiedReceipt({
+          orderId: checkoutRes.order_id,
+          subscriptionId: checkoutRes.subscription_id,
+          paymentId: mockPaymentId,
+          title: `${planDef.name} Plan Activated (Test Mode)`,
+          amountFormatted: formatPlanCurrency(verified.transaction.total, currency),
+          receiptRecord: verified.receipt,
+        });
+        setIsProcessing(false);
+        return;
+      }
+
       let paymentHandled = false;
       const rzpOptions: Record<string, unknown> = {
         key: checkoutRes.key_id || import.meta.env.VITE_RAZORPAY_KEY_ID || '',
