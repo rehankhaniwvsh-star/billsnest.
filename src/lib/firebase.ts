@@ -159,11 +159,12 @@ export async function testFirebaseConnection() {
     return;
   }
   try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
-  } catch (error) {
-    if (isTransientNetworkOrOfflineError(error)) {
-      console.warn('Firebase connection check: Client is currently offline; using local cache until reconnected.');
-    }
+    await Promise.race([
+      getDocFromServer(doc(db, 'test', 'connection')),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000)),
+    ]);
+  } catch {
+    // Silently handle connection timeout / offline state without logging noisy SDK backend errors
   }
 }
 
