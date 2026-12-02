@@ -2,98 +2,188 @@
 <?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://invobill.vercel.app/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://invobills.vercel.app/</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://invobill.vercel.app/invoice-generator</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://invobills.vercel.app/invoice-generator</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://invobill.vercel.app/templates</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://invobills.vercel.app/templates</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://invobill.vercel.app/templates/freelancer-invoice</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://invobills.vercel.app/templates/freelancer-invoice</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://invobill.vercel.app/templates/gst-invoice</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://invobills.vercel.app/templates/gst-invoice</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://invobill.vercel.app/templates/tailor-bill</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://invobills.vercel.app/templates/tailor-bill</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://invobill.vercel.app/templates/photographer-invoice</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://invobills.vercel.app/templates/photographer-invoice</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://invobill.vercel.app/templates/tutor-fee-invoice</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://invobills.vercel.app/templates/tutor-fee-invoice</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://invobill.vercel.app/templates/home-baker-bill</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://invobills.vercel.app/templates/home-baker-bill</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://invobill.vercel.app/blog</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://invobills.vercel.app/templates/proforma-invoice</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://invobills.vercel.app/templates/tax-invoice</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://invobills.vercel.app/templates/quotation</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://invobills.vercel.app/templates/payment-receipt</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://invobills.vercel.app/templates/rent-receipt</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://invobills.vercel.app/templates/clinic-bill</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://invobills.vercel.app/templates/restaurant-bill</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://invobills.vercel.app/templates/contractor-invoice</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://invobills.vercel.app/templates/transport-receipt</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://invobills.vercel.app/tools</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://invobills.vercel.app/tools/gst-calculator</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://invobills.vercel.app/tools/amount-to-words</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://invobills.vercel.app/tools/upi-qr-generator</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://invobills.vercel.app/tools/invoice-number-generator</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://invobills.vercel.app/blog</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://invobill.vercel.app/blog/how-to-write-invoice-freelancer-india</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://invobills.vercel.app/blog/how-to-write-invoice-freelancer-india</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://invobill.vercel.app/blog/what-to-include-gst-invoice</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://invobills.vercel.app/blog/what-to-include-gst-invoice</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://invobill.vercel.app/blog/how-to-ask-client-for-payment-politely</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://invobills.vercel.app/blog/how-to-ask-client-for-payment-politely</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://invobill.vercel.app/about</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://invobills.vercel.app/compare</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://invobills.vercel.app/about</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://invobill.vercel.app/contact</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://invobills.vercel.app/contact</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://invobill.vercel.app/privacy</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://invobills.vercel.app/privacy</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
