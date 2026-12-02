@@ -104,9 +104,11 @@ async function requestJson<T>(
   try {
     data = text ? JSON.parse(text) : {};
   } catch {
-    const parseErr = new Error(
-      `Unexpected response from server (HTTP ${res.status})`
-    ) as Error & { status?: number; code?: string };
+    const isHtml = text.trim().startsWith('<') || text.toLowerCase().includes('<!doctype');
+    const msg = isHtml || res.status === 404
+      ? 'API endpoint not found or server is offline. Please restart the dev server or try again.'
+      : `Unexpected response from server (HTTP ${res.status})`;
+    const parseErr = new Error(msg) as Error & { status?: number; code?: string };
     parseErr.status = res.status;
     parseErr.code = `HTTP_${res.status}`;
     throw parseErr;

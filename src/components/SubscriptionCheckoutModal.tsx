@@ -471,7 +471,11 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
       });
       rzp.open();
     } catch (err: any) {
-      setErrorMsg(err?.message || 'Unable to initiate Razorpay checkout.');
+      const rawMsg = err?.message || 'Unable to initiate Razorpay checkout.';
+      const friendlyMsg = rawMsg.includes('Razorpay credentials')
+        ? 'Payment Gateway Setup Required: Razorpay API keys are not configured on the server yet. Please add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to your environment variables.'
+        : rawMsg;
+      setErrorMsg(friendlyMsg);
       setIsProcessing(false);
     }
   };
