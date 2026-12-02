@@ -1,13 +1,17 @@
 import {
+  auth,
   db,
   handleFirestoreError,
+  isTransientNetworkOrOfflineError,
   OperationType,
 } from '../lib/firebase';
 import {
   doc,
   setDoc,
   getDoc,
+  getDocFromCache,
   getDocs,
+  getDocsFromCache,
   deleteDoc,
   collection,
   onSnapshot,
@@ -17,9 +21,6 @@ import {
   serverTimestamp,
   Timestamp,
 } from 'firebase/firestore';
-import {
-  auth,
-} from '../lib/firebase';
 import {
   InvoiceData,
   SubscriptionPaymentRecord,
@@ -65,8 +66,36 @@ export async function syncUserProfileToFirestore(user: UserAccount): Promise<voi
 
     await setDoc(userDocRef, cleanPayload, { merge: true });
   } catch (error) {
+    if (isTransientNetworkOrOfflineError(error)) {
+      console.warn(`Firestore offline while syncing ${path}; local profile remains active.`);
+      return;
+    }
     handleFirestoreError(error, OperationType.WRITE, path);
   }
+}
+
+function mapUserProfileDoc(data: Record<string, any>, fallbackUserId: string): UserAccount {
+  const email = typeof data.email === 'string' ? data.email : '';
+  return {
+    id: data.uid || fallbackUserId,
+    email,
+    name: data.displayName || (email ? email.split('@')[0] : 'Invobill User'),
+    avatarUrl: data.photoURL,
+    provider: 'google',
+    createdAt: data.createdAt || new Date().toISOString(),
+    lastLoginAt: data.lastLoginAt || new Date().toISOString(),
+    companyName: data.companyName,
+    role: data.role || '',
+    onboardingCompleted: data.onboardingCompleted ?? true,
+    plan: data.plan || 'free',
+    billingCycle: data.billingCycle || 'monthly',
+    subscriptionStatus: data.subscriptionStatus || 'active',
+    subscriptionCurrency: data.subscriptionCurrency || 'INR',
+    subscriptionStartedAt: data.subscriptionStartedAt,
+    subscriptionExpiresAt: data.subscriptionExpiresAt,
+    lastPaymentId: data.lastPaymentId,
+    lastOrderId: data.lastOrderId,
+  };
 }
 
 /**
@@ -74,32 +103,23 @@ export async function syncUserProfileToFirestore(user: UserAccount): Promise<voi
  */
 export async function fetchUserProfileFromFirestore(userId: string): Promise<UserAccount | null> {
   const path = `users/${userId}`;
+  const userDocRef = doc(db, 'users', userId);
   try {
-    const userDocRef = doc(db, 'users', userId);
     const snap = await getDoc(userDocRef);
     if (!snap.exists()) return null;
-    const data = snap.data();
-    return {
-      id: data.uid,
-      email: data.email,
-      name: data.displayName || data.email.split('@')[0],
-      avatarUrl: data.photoURL,
-      provider: 'google',
-      createdAt: data.createdAt || new Date().toISOString(),
-      lastLoginAt: data.lastLoginAt || new Date().toISOString(),
-      companyName: data.companyName,
-      role: data.role || '',
-      onboardingCompleted: data.onboardingCompleted ?? true,
-      plan: data.plan || 'free',
-      billingCycle: data.billingCycle || 'monthly',
-      subscriptionStatus: data.subscriptionStatus || 'active',
-      subscriptionCurrency: data.subscriptionCurrency || 'INR',
-      subscriptionStartedAt: data.subscriptionStartedAt,
-      subscriptionExpiresAt: data.subscriptionExpiresAt,
-      lastPaymentId: data.lastPaymentId,
-      lastOrderId: data.lastOrderId,
-    };
+    return mapUserProfileDoc(snap.data(), userId);
   } catch (error) {
+    if (isTransientNetworkOrOfflineError(error)) {
+      try {
+        const cached = await getDocFromCache(userDocRef);
+        if (cached.exists()) {
+          return mapUserProfileDoc(cached.data(), userId);
+        }
+      } catch {
+        // Cache miss while offline — fall back cleanly to local session profile
+      }
+      return null;
+    }
     handleFirestoreError(error, OperationType.GET, path);
     return null;
   }
@@ -262,11 +282,18 @@ export function subscribeToUserInvoices(
         onInvoices(list);
       },
       (error) => {
+        if (isTransientNetworkOrOfflineError(error)) {
+          console.warn(`Firestore offline on ${path}; awaiting reconnection.`);
+          return;
+        }
         handleFirestoreError(error, OperationType.LIST, path);
       }
     );
     return unsubscribe;
   } catch (error) {
+    if (isTransientNetworkOrOfflineError(error)) {
+      return () => {};
+    }
     handleFirestoreError(error, OperationType.LIST, path);
     return () => {};
   }
@@ -355,12 +382,11 @@ export async function fetchPreviousClientsFromFirestore(
     return [];
   }
   const path = `users/${userId}/invoices`;
-  try {
-    const colRef = collection(db, 'users', userId, 'invoices');
-    const snapshot = await getDocs(colRef);
+  const colRef = collection(db, 'users', userId, 'invoices');
+  const extractClients = (snapshot: Awaited<ReturnType<typeof getDocs>>) => {
     const items: ClientSuggestion[] = [];
     snapshot.forEach((docSnap) => {
-      const d = docSnap.data();
+      const d = docSnap.data() as Record<string, any>;
       items.push({
         clientName: d.clientName || '',
         clientEmail: d.clientEmail || '',
@@ -373,7 +399,20 @@ export async function fetchPreviousClientsFromFirestore(
       });
     });
     return buildClientSuggestions([], items);
+  };
+
+  try {
+    const snapshot = await getDocs(colRef);
+    return extractClients(snapshot);
   } catch (error) {
+    if (isTransientNetworkOrOfflineError(error)) {
+      try {
+        const cachedSnap = await getDocsFromCache(colRef);
+        return extractClients(cachedSnap);
+      } catch {
+        return [];
+      }
+    }
     handleFirestoreError(error, OperationType.LIST, path);
     return [];
   }
@@ -481,10 +520,17 @@ export function subscribeToTestimonials(
         onTestimonials(list);
       },
       (error) => {
+        if (isTransientNetworkOrOfflineError(error)) {
+          console.warn(`Firestore offline on ${path}; awaiting reconnection.`);
+          return;
+        }
         handleFirestoreError(error, OperationType.LIST, path);
       }
     );
   } catch (error) {
+    if (isTransientNetworkOrOfflineError(error)) {
+      return () => {};
+    }
     handleFirestoreError(error, OperationType.LIST, path);
     return () => {};
   }

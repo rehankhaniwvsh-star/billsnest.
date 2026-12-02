@@ -11,7 +11,13 @@ import {
   writeBatch,
   type Unsubscribe,
 } from 'firebase/firestore';
-import { auth, db, handleFirestoreError, OperationType } from '../lib/firebase';
+import {
+  auth,
+  db,
+  handleFirestoreError,
+  isTransientNetworkOrOfflineError,
+  OperationType,
+} from '../lib/firebase';
 import { buildAdminAuthHeaders } from './billingApi';
 import {
   buildDefaultFeatureFlags,
@@ -74,6 +80,10 @@ async function safeGetCollection<T>(colName: string, maxDocs = 500): Promise<T[]
     const snap = await getDocs(query(collection(db, colName), limit(maxDocs)));
     return snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })) as T[];
   } catch (err) {
+    if (isTransientNetworkOrOfflineError(err)) {
+      console.warn(`Firestore offline while listing ${colName}; using fallback.`);
+      return [];
+    }
     handleFirestoreError(err, OperationType.LIST, colName);
     return [];
   }
@@ -85,6 +95,10 @@ async function safeGetDoc<T>(colName: string, docId: string, fallback: T): Promi
     if (!snap.exists()) return fallback;
     return { ...fallback, ...(snap.data() as any) } as T;
   } catch (err) {
+    if (isTransientNetworkOrOfflineError(err)) {
+      console.warn(`Firestore offline while reading ${colName}/${docId}; using fallback.`);
+      return fallback;
+    }
     handleFirestoreError(err, OperationType.GET, `${colName}/${docId}`);
     return fallback;
   }

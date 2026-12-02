@@ -22,23 +22,47 @@ export {
 };
 import {
   getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
   doc,
   getDocFromServer,
-  collection,
-  setDoc,
-  getDoc,
-  getDocs,
-  deleteDoc,
-  onSnapshot,
-  query,
+  type Firestore,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 // Initialize Firebase App
 export const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 
-// CRITICAL: Must use firestoreDatabaseId
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+// CRITICAL: Must use firestoreDatabaseId. Enable auto-detect long polling (prevents
+// proxy/mobile WebChannel stalls) and persistent local cache (serves offline reads smoothly).
+function initDb(): Firestore {
+  const databaseId = firebaseConfig.firestoreDatabaseId;
+  try {
+    return initializeFirestore(
+      app,
+      {
+        experimentalAutoDetectLongPolling: true,
+        localCache: persistentLocalCache({
+          tabManager: persistentMultipleTabManager(),
+        }),
+      },
+      databaseId
+    );
+  } catch {
+    try {
+      return initializeFirestore(
+        app,
+        { experimentalAutoDetectLongPolling: true },
+        databaseId
+      );
+    } catch {
+      return getFirestore(app, databaseId);
+    }
+  }
+}
+
+export const db = initDb();
 export const auth = getAuth(app);
 
 // Configure Google Auth Provider
@@ -74,6 +98,35 @@ export interface FirestoreErrorInfo {
   };
 }
 
+/**
+ * Returns true when an error is caused by a transient offline state or dropped
+ * network connection rather than a Firestore security rule denial or bug.
+ */
+export function isTransientNetworkOrOfflineError(error: unknown): boolean {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: unknown }).code || '').toLowerCase()
+      : '';
+  const msg = error instanceof Error ? error.message : String(error || '');
+  const lower = msg.toLowerCase();
+
+  if (
+    code === 'unavailable' ||
+    code === 'deadline-exceeded' ||
+    code === 'auth/network-request-failed'
+  ) {
+    return true;
+  }
+
+  return (
+    lower.includes('client is offline') ||
+    lower.includes('network-request-failed') ||
+    lower.includes('could not reach cloud firestore') ||
+    lower.includes('failed to fetch') ||
+    lower.includes('network error')
+  );
+}
+
 export function handleFirestoreError(
   error: unknown,
   operationType: OperationType,
@@ -102,14 +155,17 @@ export function handleFirestoreError(
 
 // Test connection on boot
 export async function testFirebaseConnection() {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return;
+  }
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.warn('Firebase connection check: Client appears offline or database initializing.');
+    if (isTransientNetworkOrOfflineError(error)) {
+      console.warn('Firebase connection check: Client is currently offline; using local cache until reconnected.');
     }
   }
 }
 
 // Execute connection test
-testFirebaseConnection();
+void testFirebaseConnection();
