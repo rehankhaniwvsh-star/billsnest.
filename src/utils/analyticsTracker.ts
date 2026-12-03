@@ -2,10 +2,10 @@ import { doc, setDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import type { AnalyticsEventName } from '../types/adminOps';
 
-const CONSENT_KEY = 'invobill_analytics_consent_v1';
-const VISITOR_KEY = 'invobill_anon_visitor_v1';
-const SESSION_KEY = 'invobill_anon_session_v1';
-const SESSION_STARTED_KEY = 'invobill_session_started_v1';
+const CONSENT_KEY = 'navobill_analytics_consent_v1';
+const VISITOR_KEY = 'navobill_anon_visitor_v1';
+const SESSION_KEY = 'navobill_anon_session_v1';
+const SESSION_STARTED_KEY = 'navobill_session_started_v1';
 
 export type ConsentState = 'granted' | 'denied' | 'unset';
 

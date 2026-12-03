@@ -34,8 +34,8 @@ import {
 } from './billingTypes';
 
 const DATA_DIR = process.env.VERCEL
-  ? path.join('/tmp', '.invobill-data')
-  : path.join(process.cwd(), '.invobill-data');
+  ? path.join('/tmp', '.navobill-data')
+  : path.join(process.cwd(), '.navobill-data');
 const DB_FILE = path.join(DATA_DIR, 'billing-db.json');
 
 export function getCurrentMonthKey(date = new Date()): string {
@@ -254,7 +254,7 @@ export function createDefaultSettings(): BillingSettings {
     pricesInclusiveOfGst: true,
     receiptPrefix: 'INVB-RCPT',
     sellerName: 'Navobill',
-    sellerEmail: 'invobills@gmail.com',
+    sellerEmail: 'navobills@gmail.com',
     sellerLocation: 'Hyderabad, Telangana, India',
     sellerGstin: '',
     usdToInrRate: 84,
@@ -2453,7 +2453,7 @@ class BillingStore {
   public async createTestRazorpayPayment(actorEmail: string) {
     const suffix = crypto.randomBytes(3).toString('hex');
     const userId = `usr_test_pay_${Date.now()}_${suffix}`;
-    const userEmail = `razorpay.test.${suffix}@invobill.test`;
+    const userEmail = `razorpay.test.${suffix}@navobill.test`;
     const userName = `Razorpay Test Customer (${suffix.toUpperCase()})`;
     const paymentId = `pay_test_${suffix}${Date.now().toString(36)}`;
     const orderId = `order_test_${suffix}`;

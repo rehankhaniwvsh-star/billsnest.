@@ -152,7 +152,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
       invoices[0] || {
         id: `inv-${Date.now()}`,
         businessName: brand.brandName || 'Navobill Studio',
-        businessEmail: brand.contactEmail || 'invobills@gmail.com',
+        businessEmail: brand.contactEmail || 'navobills@gmail.com',
         businessLogoLetter: brand.logoLetter || 'I',
         clientName: 'Customer Name',
         clientEmail: 'client@example.com',

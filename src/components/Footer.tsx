@@ -25,7 +25,7 @@ interface FooterProps {
   isAdminAuthenticated?: boolean;
 }
 
-const LOCAL_RATINGS_KEY = 'invobill_footer_ratings_v1';
+const LOCAL_RATINGS_KEY = 'navobill_footer_ratings_v1';
 
 const RATING_LABELS: Record<number, string> = {
   1: 'Needs work',

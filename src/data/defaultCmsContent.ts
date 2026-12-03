@@ -7,7 +7,7 @@ export const defaultCmsContent: CmsContent = {
     primaryColor: '#FF5238',
     accentColor: '#FFF0EB',
     backgroundColor: '#FBFBFA',
-    contactEmail: 'invobills@gmail.com',
+    contactEmail: 'navobills@gmail.com',
     instagramHandle: 'navobill.official',
     logoLetter: 'N',
     googleSiteVerification: 'googleacb1159f81828443',

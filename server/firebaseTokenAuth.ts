@@ -184,7 +184,7 @@ export function buildGuestFingerprint(req: express.Request): string {
   const forwarded = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
   const ip = forwarded || req.ip || 'unknown';
   const ua = String(req.headers['user-agent'] || '').slice(0, 120);
-  const salt = process.env.ADMIN_PIN || 'invobill-guest-quota-v1';
+  const salt = process.env.ADMIN_PIN || 'navobill-guest-quota-v1';
   const hash = crypto
     .createHmac('sha256', salt)
     .update(`${ip}|${clientKey || ua}`)

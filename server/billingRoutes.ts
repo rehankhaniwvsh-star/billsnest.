@@ -264,7 +264,7 @@ export function createBillingRouter(): express.Router {
 
       const amountMinor = Math.max(100, Math.round(pricing.finalTotal * 100));
       const notes = {
-        type: 'invobill_plan',
+        type: 'navobill_plan',
         planId,
         billingCycle: cleanCycle,
         paymentMode: cleanMode,

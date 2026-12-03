@@ -155,7 +155,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({ onNavigate }) => {
                         {row.criterion}
                       </th>
                       <td className="py-4 px-4 font-medium text-[var(--foreground)] bg-orange-500/5 leading-relaxed">
-                        {row.invobill}
+                        {row.navobill}
                       </td>
                       <td className="py-4 px-4 text-[var(--muted-foreground)] leading-relaxed">
                         {row.vyapar}

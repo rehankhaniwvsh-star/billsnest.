@@ -445,7 +445,7 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
             setIsProcessing(false);
           } catch (verifyErr: any) {
             setErrorMsg(
-              verifyErr?.message || 'Payment verification failed. Contact invobills@gmail.com if charged.'
+              verifyErr?.message || 'Payment verification failed. Contact navobills@gmail.com if charged.'
             );
             setIsProcessing(false);
           }

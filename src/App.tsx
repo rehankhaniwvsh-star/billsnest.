@@ -85,11 +85,15 @@ const StandaloneAdminContent = lazy(() =>
   import('./AdminApp').then((m) => ({ default: m.AdminAppContent }))
 );
 
-const LOCAL_STORAGE_CMS_KEY = 'invobill_cms_data_v1';
-const LOCAL_STORAGE_INVOICES_KEY = 'invobill_invoices_data_v1';
-const LOCAL_STORAGE_ADMIN_AUTH_KEY = 'invobill_admin_auth_v1';
+const LOCAL_STORAGE_CMS_KEY = 'navobill_cms_data_v1';
+const LOCAL_STORAGE_INVOICES_KEY = 'navobill_invoices_data_v1';
+const LOCAL_STORAGE_ADMIN_AUTH_KEY = 'navobill_admin_auth_v1';
+
+import { migrateLegacyLocalStorageKeys } from './utils/migrateStorage';
 
 function AppContent() {
+  // Seamlessly migrate legacy localStorage keys to navobill_* keys preserving user data
+  migrateLegacyLocalStorageKeys();
   const {
     currentUser,
     currentPlan,
@@ -120,9 +124,9 @@ function AppContent() {
           .replace(/billnest/g, 'navobill')
           .replace(/Billsnest/g, 'Navobill')
           .replace(/billsnest/g, 'navobill')
-          .replace(/Invobill/g, 'Navobill')
-          .replace(/invobills\.vercel\.app/g, 'navobill.vercel.app')
-          .replace(/invobill(?!s@)/g, 'navobill');
+          .replace(/NavoBill/g, 'Navobill')
+          .replace(/navobills\.vercel\.app/g, 'navobill.vercel.app')
+          .replace(/navobill(?!s@)/g, 'navobill');
         const parsed: CmsContent = JSON.parse(cleansedJson);
         if (parsed.brand && parsed.brand.logoLetter === 'I') {
           parsed.brand.logoLetter = 'N';
@@ -176,9 +180,9 @@ function AppContent() {
           .replace(/billnest/g, 'navobill')
           .replace(/Billsnest/g, 'Navobill')
           .replace(/billsnest/g, 'navobill')
-          .replace(/Invobill/g, 'Navobill')
-          .replace(/invobills\.vercel\.app/g, 'navobill.vercel.app')
-          .replace(/invobill(?!s@)/g, 'navobill');
+          .replace(/NavoBill/g, 'Navobill')
+          .replace(/navobills\.vercel\.app/g, 'navobill.vercel.app')
+          .replace(/navobill(?!s@)/g, 'navobill');
         const parsed: InvoiceData[] = JSON.parse(cleansedJson);
         return parsed;
       }
@@ -503,8 +507,8 @@ function AppContent() {
     }
 
     // Default to configured brand name and professional billing email rather than personal Google account
-    const businessTitle = cms.brand.brandName || 'Invobill Studio';
-    const businessEmail = cms.brand.contactEmail || 'invobills@gmail.com';
+    const businessTitle = cms.brand.brandName || 'NavoBill Studio';
+    const businessEmail = cms.brand.contactEmail || 'navobills@gmail.com';
 
     const newInv: InvoiceData = {
       id: `inv-${Date.now()}`,
@@ -534,7 +538,7 @@ function AppContent() {
         accountNumber: '50200084729103',
         routingCode: 'HDFC0001234',
         iban: 'IN50HDFC00012345020008472',
-        upiId: 'invobill@hdfcbank',
+        upiId: 'navobill@hdfcbank',
         paymentInstructions: 'Please specify invoice number in wire transfer reference.',
       },
       items: [
@@ -624,7 +628,7 @@ function AppContent() {
     await downloadInvoicePdf(invoice, cms.brand.brandName, null, {
       allowUpiQr: authz.entitlements.features.upiQr,
       enforceWatermark: authz.entitlements.features.watermark,
-      watermarkText: authz.entitlements.features.watermarkText || 'Made with Invobill',
+      watermarkText: authz.entitlements.features.watermarkText || 'Made with NavoBill',
       allowHsnSac: authz.entitlements.features.gstInvoice === 'full',
     });
     void trackEvent('pdf_downloaded', { invoiceNumber: invoice.invoiceNumber });
@@ -714,7 +718,7 @@ function AppContent() {
       <Suspense
         fallback={
           <div className="min-h-screen flex items-center justify-center bg-[#F7F8FA] text-sm font-medium text-neutral-600">
-            Loading Invobill Admin Panel…
+            Loading NavoBill Admin Panel…
           </div>
         }
       >
@@ -848,7 +852,7 @@ function AppContent() {
               Page Not Found
             </h1>
             <p className="mt-4 text-base text-[var(--muted-foreground)] max-w-xl mx-auto">
-              We couldn’t find that page on Invobill. You can open our free watermark-free invoice generator or browse Indian invoice templates below.
+              We couldn’t find that page on NavoBill. You can open our free watermark-free invoice generator or browse Indian invoice templates below.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <a
@@ -886,7 +890,7 @@ function AppContent() {
           {renderFooter()}
         </>
       ) : (
-        /* / (Home Page) — Single H1 Hero + What is Invobill + 3-Step Guide + Templates + Real FAQs */
+        /* / (Home Page) — Single H1 Hero + What is NavoBill + 3-Step Guide + Templates + Real FAQs */
         <main>
           <HeroSection
             hero={cms.hero}
@@ -917,7 +921,7 @@ function AppContent() {
 
           <AboutSection
             about={cms.about}
-            brandName={cms.brand?.brandName || 'Invobill'}
+            brandName={cms.brand?.brandName || 'NavoBill'}
             primaryColor={cms.brand.primaryColor}
           />
 
@@ -951,7 +955,7 @@ function AppContent() {
             required={false}
             onClose={closeAuthModal}
             onSuccessRedirectDashboard={handleAuthSuccessRedirectDashboard}
-            brandName={cms.brand?.brandName || 'Invobill'}
+            brandName={cms.brand?.brandName || 'NavoBill'}
             tagline={cms.brand?.tagline || 'Invoices, paid faster'}
             logoLetter={cms.brand?.logoLetter || 'I'}
           />
@@ -962,8 +966,8 @@ function AppContent() {
             isOpen={termsPrivacyModalOpen}
             onClose={() => setTermsPrivacyModalOpen(false)}
             initialTab={termsPrivacyTab}
-            brandName={cms.brand?.brandName || 'Invobill'}
-            contactEmail={cms.brand?.contactEmail || 'invobills@gmail.com'}
+            brandName={cms.brand?.brandName || 'NavoBill'}
+            contactEmail={cms.brand?.contactEmail || 'navobills@gmail.com'}
           />
         )}
 

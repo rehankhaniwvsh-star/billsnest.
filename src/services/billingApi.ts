@@ -18,8 +18,8 @@ import type {
   TransactionStatus,
 } from '../types/billing';
 
-const GUEST_SESSION_KEY = 'invobill_guest_session_v1';
-const LEGACY_ADMIN_TOKEN_KEY = 'invobill_admin_token_v1';
+const GUEST_SESSION_KEY = 'navobill_guest_session_v1';
+const LEGACY_ADMIN_TOKEN_KEY = 'navobill_admin_token_v1';
 
 // Keep custom admin PIN session token in JS memory only (never in localStorage)
 let inMemoryAdminPinToken: string | null = null;

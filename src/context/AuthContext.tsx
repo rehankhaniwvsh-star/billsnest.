@@ -72,7 +72,7 @@ interface AuthContextType {
   upgradePlan: (input: UpgradePaymentInput) => Promise<void>;
 }
 
-const LOCAL_STORAGE_USER_KEY = 'invobill_current_user_v1';
+const LOCAL_STORAGE_USER_KEY = 'navobill_current_user_v1';
 
 function detectProvider(fbUser: FirebaseUser): 'google' | 'email' {
   const hasGoogle = fbUser.providerData?.some((p) => p.providerId === 'google.com');

@@ -1231,7 +1231,7 @@ export function generateDemoAdminOpsDataset(): AdminOpsDataset {
       replies: [
         {
           id: 'rep_01',
-          senderEmail: 'invobills@gmail.com',
+          senderEmail: 'navobills@gmail.com',
           body: 'Hi Arjun, we received your GSTIN and are regenerating receipt INVB-RCPT-1001 right now.',
           sentAt: daysAgoIso(0, 4),
           deliveryStatus: 'logged_local',
@@ -1299,7 +1299,7 @@ export function generateDemoAdminOpsDataset(): AdminOpsDataset {
     },
     {
       id: 'alog_02',
-      email: 'invobills@gmail.com',
+      email: 'navobills@gmail.com',
       role: 'support',
       method: 'google_oauth',
       ipHash: 'iph_supp_hyd_02',

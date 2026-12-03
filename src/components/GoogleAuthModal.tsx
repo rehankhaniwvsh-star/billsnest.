@@ -65,13 +65,13 @@ export const GoogleAuthModal: React.FC<GoogleAuthModalProps> = ({
 
       // Save to local storage database
       try {
-        const raw = localStorage.getItem('invobill_users_db') || localStorage.getItem('billnest_users_db');
+        const raw = localStorage.getItem('navobill_users_db') || localStorage.getItem('billnest_users_db');
         const db = raw ? JSON.parse(raw) : {};
         db[selectedEmail.toLowerCase().trim()] = {
           ...profile,
           password: 'google-oauth-managed',
         };
-        localStorage.setItem('invobill_users_db', JSON.stringify(db));
+        localStorage.setItem('navobill_users_db', JSON.stringify(db));
       } catch {}
 
       setIsLoading(false);

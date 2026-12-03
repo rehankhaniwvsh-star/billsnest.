@@ -9,7 +9,7 @@ import {
 } from '../data/seoPages';
 import { serializeStructuredDataJsonLd } from '../utils/structuredData';
 
-const JSON_LD_SCRIPT_ID = 'invobill-jsonld';
+const JSON_LD_SCRIPT_ID = 'navobill-jsonld';
 
 function upsertMetaTag(attr: 'name' | 'property', key: string, content: string) {
   let el = document.head.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement | null;

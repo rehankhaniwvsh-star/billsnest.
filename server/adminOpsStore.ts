@@ -42,8 +42,8 @@ import {
 import { OWNER_ADMIN_EMAIL } from './firebaseTokenAuth';
 
 const DATA_DIR = process.env.VERCEL
-  ? path.join('/tmp', '.invobill-data')
-  : path.join(process.cwd(), '.invobill-data');
+  ? path.join('/tmp', '.navobill-data')
+  : path.join(process.cwd(), '.navobill-data');
 const OPS_DB_FILE = path.join(DATA_DIR, 'ops-db.json');
 
 interface PersistedOpsDb {
@@ -108,7 +108,7 @@ export function checkTrackRateLimit(ip: string, limit = 120, windowMs = 60_000):
 }
 
 export function hashClientIp(ip: string): string {
-  const salt = process.env.ANALYTICS_IP_SALT || process.env.ADMIN_PIN || 'invobill-privacy-salt-v1';
+  const salt = process.env.ANALYTICS_IP_SALT || process.env.ADMIN_PIN || 'navobill-privacy-salt-v1';
   return `iph_${crypto.createHmac('sha256', salt).update(ip || 'unknown').digest('hex').slice(0, 14)}`;
 }
 
@@ -1233,7 +1233,7 @@ class AdminOpsStore {
     const geo = extractGeoFromHeaders(req);
     const { user } = this.syncRealUserSignup({
       id: `usr_test_${Date.now()}_${suffix}`,
-      email: `test.user.${suffix}@invobill.test`,
+      email: `test.user.${suffix}@navobill.test`,
       name: `Live Test User (${suffix.toUpperCase()})`,
       country: geo.country,
       city: geo.city,

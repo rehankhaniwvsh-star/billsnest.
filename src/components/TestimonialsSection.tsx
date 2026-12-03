@@ -116,8 +116,8 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
                 .replace(/billnest/g, 'navobill')
                 .replace(/Billsnest/g, 'Navobill')
                 .replace(/billsnest/g, 'navobill')
-                .replace(/Invobill/g, 'Navobill')
-                .replace(/invobill(?!s@)/g, 'navobill');
+                .replace(/NavoBill/g, 'Navobill')
+                .replace(/navobill(?!s@)/g, 'navobill');
 
               const attribution = [t.role, t.company].filter(Boolean).join(', ');
               const isAuthorOwner =

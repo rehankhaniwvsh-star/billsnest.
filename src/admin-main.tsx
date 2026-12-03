@@ -52,9 +52,9 @@ class AdminErrorBoundary extends React.Component<
                 type="button"
                 onClick={() => {
                   try {
-                    localStorage.removeItem('invobill_cms_data_v1');
-                    localStorage.removeItem('invobill_admin_token_v1');
-                    localStorage.removeItem('invobill_admin_auth_v1');
+                    localStorage.removeItem('navobill_cms_data_v1');
+                    localStorage.removeItem('navobill_admin_token_v1');
+                    localStorage.removeItem('navobill_admin_auth_v1');
                   } catch {}
                   window.location.reload();
                 }}

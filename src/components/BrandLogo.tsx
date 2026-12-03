@@ -7,13 +7,6 @@ export const NAVOBILL_ICON_ASSET = '/assets/navobill_icon.png';
 export const NAVOBILL_FULL_LOGO_ASSET =
   '/assets/aistudio/file_000000005b788211b45388846657ed69_6f09cc40.png';
 
-// Legacy aliases kept for backwards compatibility
-export const INVOBILL_ORIGINAL_ASSET = NAVOBILL_ORIGINAL_ASSET;
-export const INVOBILL_ICON_WEBP = NAVOBILL_ICON_WEBP;
-export const INVOBILL_ICON_ASSET = NAVOBILL_ICON_ASSET;
-export const INVOBILL_FULL_LOGO_WEBP = NAVOBILL_FULL_LOGO_ASSET;
-export const INVOBILL_FULL_LOGO_ASSET = NAVOBILL_FULL_LOGO_ASSET;
-
 interface BrandLogoProps {
   brandName?: string;
   tagline?: string;
@@ -38,7 +31,7 @@ export const ReceiptLogoIcon: React.FC<{
         <source srcSet={NAVOBILL_ICON_WEBP} type="image/webp" />
         <img
           src={NAVOBILL_ICON_ASSET}
-          alt="Navobill orange receipt logo"
+          alt="NavoBill orange receipt logo"
           width={44}
           height={44}
           decoding="async"
@@ -56,7 +49,7 @@ export const ReceiptLogoIcon: React.FC<{
 };
 
 export const BrandLogo: React.FC<BrandLogoProps> = ({
-  brandName = 'Navobill',
+  brandName = 'NavoBill',
   tagline = 'Invoices, paid faster',
   size = 'md',
   showTagline = true,

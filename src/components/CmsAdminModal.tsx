@@ -503,7 +503,7 @@ export const CmsAdminModal: React.FC<CmsAdminModalProps> = ({
     downloadAnchor.setAttribute('href', dataStr);
     downloadAnchor.setAttribute(
       'download',
-      `invobill_cms_backup_${new Date().toISOString().split('T')[0]}.json`
+      `navobill_cms_backup_${new Date().toISOString().split('T')[0]}.json`
     );
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();

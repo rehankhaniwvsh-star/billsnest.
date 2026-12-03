@@ -121,7 +121,7 @@ const buildOffscreenInvoiceCanvas = async (
   }
 
   const container = document.createElement('div');
-  container.id = 'invobill-export-render-canvas';
+  container.id = 'navobill-export-render-canvas';
   container.style.position = 'fixed';
   container.style.top = '-99999px';
   container.style.left = '-99999px';
@@ -762,7 +762,7 @@ const runDirectJsPdfFallback = async (
   doc.setFontSize(8.5);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(100, 116, 139);
-  doc.text(invoice.businessEmail || 'invobills@gmail.com', 28, 24);
+  doc.text(invoice.businessEmail || 'navobills@gmail.com', 28, 24);
 
   doc.setTextColor(15, 23, 42);
   doc.setFontSize(13);

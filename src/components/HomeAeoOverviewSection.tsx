@@ -366,7 +366,7 @@ export const HomeAeoOverviewSection: React.FC<HomeAeoOverviewSectionProps> = ({
 
   return (
     <section
-      id="what-is-invobill"
+      id="what-is-navobill"
       className="overflow-x-clip border-t border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"
     >
       <div className="max-w-6xl mx-auto px-5 sm:px-6">

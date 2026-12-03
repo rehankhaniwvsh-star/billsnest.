@@ -18,7 +18,7 @@ export const BUSINESS_CITY = 'Hyderabad';
 export const BUSINESS_REGION = 'Telangana';
 export const BUSINESS_COUNTRY = 'IN';
 export const BUSINESS_LOCATION = 'Hyderabad, Telangana, India';
-export const CONTACT_EMAIL = 'invobills@gmail.com';
+export const CONTACT_EMAIL = 'navobills@gmail.com';
 export const INSTAGRAM_HANDLE = 'navobill.official';
 export const INSTAGRAM_URL = 'https://www.instagram.com/navobill.official/';
 export const LAST_UPDATED_ISO = '2026-11-29';
@@ -114,7 +114,7 @@ export interface BlogPostDefinition {
 
 export interface ComparisonRow {
   criterion: string;
-  invobill: string;
+  navobill: string;
   vyapar: string;
   zohoInvoice: string;
   refrens: string;
@@ -123,63 +123,63 @@ export interface ComparisonRow {
 export const COMPARE_ROWS: ComparisonRow[] = [
   {
     criterion: 'Best suited for',
-    invobill: 'Freelancers, tutors, tailors, photographers, home bakers & small shops needing fast browser bills',
+    navobill: 'Freelancers, tutors, tailors, photographers, home bakers & small shops needing fast browser bills',
     vyapar: 'Indian retail shops & traders needing desktop/Android inventory and GST accounting [VERIFY]',
     zohoInvoice: 'Small businesses & freelancers already using or wanting full Zoho client portal billing [VERIFY]',
     refrens: 'Freelancers & agencies wanting invoicing alongside lead/CRM workflows [VERIFY]',
   },
   {
     criterion: 'Mandatory signup to try',
-    invobill: 'No — open the builder and generate a PDF immediately in your browser',
+    navobill: 'No — open the builder and generate a PDF immediately in your browser',
     vyapar: 'Account / mobile number sign-in typically required [VERIFY]',
     zohoInvoice: 'Zoho account signup required [VERIFY]',
     refrens: 'Account signup required to save/manage invoices [VERIFY]',
   },
   {
     criterion: 'Free plan price & invoice limit',
-    invobill: '₹0 Free plan (up to 10 invoices/month); Pro ₹149/mo (50/mo); Business ₹499/mo (Unlimited)',
+    navobill: '₹0 Free plan (up to 10 invoices/month); Pro ₹149/mo (50/mo); Business ₹499/mo (Unlimited)',
     vyapar: 'Free Android tier with paid desktop & business plans [VERIFY current pricing & limits]',
     zohoInvoice: 'Historically offered a ₹0 free tier with annual invoice/customer caps [VERIFY current caps]',
     refrens: 'Free plan with document/feature limits and paid plans [VERIFY current limits & pricing]',
   },
   {
     criterion: 'PDF watermark / branding',
-    invobill: 'Small "Made with Navobill" footer on Free plan (optional); zero watermark on Pro & Business',
+    navobill: 'Small "Made with Navobill" footer on Free plan (optional); zero watermark on Pro & Business',
     vyapar: 'Paid plans remove app branding / unlock custom themes [VERIFY]',
     zohoInvoice: 'Clean customizable templates; check free-tier footer rules [VERIFY]',
     refrens: 'Branding removal tied to paid tiers [VERIFY]',
   },
   {
     criterion: 'GST format (CGST/SGST/IGST, HSN/SAC, Amount in Words)',
-    invobill: 'Yes — GSTIN, Place of Supply, HSN/SAC column, CGST+SGST / IGST split & Indian-format Amount in Words',
+    navobill: 'Yes — GSTIN, Place of Supply, HSN/SAC column, CGST+SGST / IGST split & Indian-format Amount in Words',
     vyapar: 'Yes — full GST billing & return reports [VERIFY]',
     zohoInvoice: 'Yes — Indian GSTIN, HSN/SAC & tax breakup [VERIFY]',
     refrens: 'Yes — GST invoice format with HSN/SAC & CGST/SGST/IGST [VERIFY]',
   },
   {
     criterion: 'Scannable UPI QR on invoice PDF',
-    invobill: 'Yes — built-in UPI QR code (GPay, PhonePe, Paytm, BHIM) on Pro/Business & editable preview',
+    navobill: 'Yes — built-in UPI QR code (GPay, PhonePe, Paytm, BHIM) on Pro/Business & editable preview',
     vyapar: 'Yes — UPI QR supported on bills [VERIFY]',
     zohoInvoice: 'Supports payment links / UPI integrations [VERIFY]',
     refrens: 'Supports payment links & UPI details [VERIFY]',
   },
   {
     criterion: 'Browser-first on mobile (no app install)',
-    invobill: 'Yes — works directly in Chrome/Safari on Android, iOS & desktop without installing an app',
+    navobill: 'Yes — works directly in Chrome/Safari on Android, iOS & desktop without installing an app',
     vyapar: 'Primarily Android & Windows desktop apps [VERIFY web availability]',
     zohoInvoice: 'Web app + Android/iOS mobile apps [VERIFY]',
     refrens: 'Web app + mobile browser access [VERIFY]',
   },
   {
     criterion: 'Inventory management & GSTR filing',
-    invobill: 'Not built (focused purely on fast, clean invoicing — confirm filings with your CA)',
+    navobill: 'Not built (focused purely on fast, clean invoicing — confirm filings with your CA)',
     vyapar: 'Yes — inventory stock tracking & GST reports [VERIFY]',
     zohoInvoice: 'Invoicing-focused; full accounting/inventory lives in Zoho Books [VERIFY]',
     refrens: 'Accounting/inventory modules available on paid plans [VERIFY]',
   },
   {
     criterion: 'Data privacy for quick guest bills',
-    invobill: 'Guest drafts stay locally in your browser; optional Google/Email sign-in for cloud sync',
+    navobill: 'Guest drafts stay locally in your browser; optional Google/Email sign-in for cloud sync',
     vyapar: 'Device/cloud sync tied to user account [VERIFY]',
     zohoInvoice: 'Cloud-hosted on Zoho servers under your Zoho account [VERIFY]',
     refrens: 'Cloud-hosted under your Refrens account [VERIFY]',
@@ -1303,7 +1303,7 @@ export const CORE_PAGES: Record<string, PageMetaConfig> = {
     changefreq: 'monthly',
     priority: '0.6',
     llmsSummary:
-      'About Navobill: founded by Sam (Founder & Digital Creator) in Hyderabad, Telangana, India. Origin story, contact invobills@gmail.com, and official Instagram @navobill.official.',
+      'About Navobill: founded by Sam (Founder & Digital Creator) in Hyderabad, Telangana, India. Origin story, contact navobills@gmail.com, and official Instagram @navobill.official.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'About', path: '/about' },
@@ -1314,15 +1314,15 @@ export const CORE_PAGES: Record<string, PageMetaConfig> = {
     slug: 'contact',
     title: 'Contact Navobill — Support, Feedback & Help | Navobill',
     description:
-      'Get in touch with Sam at Navobill (invobills@gmail.com) or Instagram @navobill.official for support, template requests, or bug reports.',
+      'Get in touch with Sam at Navobill (navobills@gmail.com) or Instagram @navobill.official for support, template requests, or bug reports.',
     h1: 'Contact Navobill Support & Template Requests',
     ogType: 'website',
     ogLabel: 'CONTACT NAVOBILL',
-    ogSubtitle: 'invobills@gmail.com · @navobill.official · Hyderabad',
+    ogSubtitle: 'navobills@gmail.com · @navobill.official · Hyderabad',
     changefreq: 'monthly',
     priority: '0.5',
     llmsSummary:
-      'Contact details for Navobill support (invobills@gmail.com), template suggestions, and Instagram @navobill.official.',
+      'Contact details for Navobill support (navobills@gmail.com), template suggestions, and Instagram @navobill.official.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Contact', path: '/contact' },

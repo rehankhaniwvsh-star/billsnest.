@@ -117,7 +117,7 @@ export function buildHeadMetaHtml(pathname: string, baseUrl: string): string {
   ];
 
   if (jsonLd) {
-    tags.push(`<script id="invobill-jsonld" type="application/ld+json">${jsonLd}</script>`);
+    tags.push(`<script id="navobill-jsonld" type="application/ld+json">${jsonLd}</script>`);
   }
 
   return tags.join('\n    ');
@@ -208,7 +208,7 @@ function renderSharedFooterHtml(): string {
 export function renderInitialRouteHtml(pathname: string): string {
   const normalized = normalizePathname(pathname);
   if (isPrivateNoindexPath(normalized)) {
-    return `<div class="invobill-ssr-shell" data-ssr-route="${escapeHtml(normalized)}">
+    return `<div class="navobill-ssr-shell" data-ssr-route="${escapeHtml(normalized)}">
     <main>
       <h1>${escapeHtml(BRAND_NAME)} Account</h1>
       <p>Sign in to access your private workspace on ${escapeHtml(BRAND_NAME)}.</p>
@@ -510,7 +510,7 @@ export function renderInitialRouteHtml(pathname: string): string {
   } else if (normalized === '/compare') {
     const compareRowsHtml = COMPARE_ROWS.map(
       (row) =>
-        `<tr><th>${escapeHtml(row.criterion)}</th><td>${escapeHtml(row.invobill)}</td><td>${escapeHtml(
+        `<tr><th>${escapeHtml(row.criterion)}</th><td>${escapeHtml(row.navobill)}</td><td>${escapeHtml(
           row.vyapar
         )}</td><td>${escapeHtml(row.zohoInvoice)}</td><td>${escapeHtml(row.refrens)}</td></tr>`
     ).join('\n');
@@ -604,7 +604,7 @@ export function renderInitialRouteHtml(pathname: string): string {
     `;
   }
 
-  return `<div class="invobill-ssr-shell" data-ssr-route="${escapeHtml(normalized)}">
+  return `<div class="navobill-ssr-shell" data-ssr-route="${escapeHtml(normalized)}">
     ${renderSharedHeaderHtml()}
     <main>${mainContent}</main>
     ${renderSharedFooterHtml()}
@@ -655,7 +655,7 @@ export function buildNotFoundHeadMetaHtml(): string {
 }
 
 export function renderNotFoundHtml(pathname: string): string {
-  return `<div class="invobill-ssr-shell" data-ssr-route="404">
+  return `<div class="navobill-ssr-shell" data-ssr-route="404">
     ${renderSharedHeaderHtml()}
     <main>
       <h1>Page Not Found (404)</h1>

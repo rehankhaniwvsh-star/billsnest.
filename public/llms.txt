@@ -10,7 +10,7 @@
 - Primary Audience: Freelancers, tutors, tailors, photographers, home bakers, clinics, restaurants, contractors, transporters, and small businesses in India
 - Core Features: Live invoice preview, clean A4 PDF & PNG download, 15 Indian invoice/bill/receipt templates, 4 free browser utilities (GST Calculator, Indian Rupees Amount to Words Converter, UPI QR Generator, FY/GST Invoice Number Generator), GST support (GSTIN, Place of Supply, HSN/SAC column, CGST+SGST & IGST split, Indian-format Amount in Words), logo & accent color customization, multi-currency (INR ₹, USD $, EUR €, GBP £), bank transfer details, and scannable UPI QR code
 - Pricing: ₹0 Free plan (up to 10 invoices/month); Pro ₹149/mo (50/mo, no watermark); Business ₹499/mo (unlimited)
-- Contact: invobills@gmail.com
+- Contact: navobills@gmail.com
 - Instagram: https://www.instagram.com/navobill.official/
 
 ## Pages
@@ -42,8 +42,8 @@
 - [What to Include in a GST Invoice in India (Checklist & Format)](https://navobill.vercel.app/blog/what-to-include-gst-invoice): Plain-English checklist of key fields on an Indian GST invoice including GSTIN, sequential numbering, HSN/SAC codes, and CGST/SGST vs IGST.
 - [How to Ask a Client for Payment Politely (Email & WhatsApp Scripts)](https://navobill.vercel.app/blog/how-to-ask-client-for-payment-politely): Polite email and WhatsApp payment reminder scripts for freelancers, tutors, photographers, and small businesses following up on overdue invoices.
 - [Navobill vs Vyapar, Zoho Invoice & Refrens (Honest Comparison)](https://navobill.vercel.app/compare): Factual comparison table of Navobill against Vyapar, Zoho Invoice, and Refrens across signup, free tier, GST fields, UPI QR, and mobile browser speed, with [VERIFY] markers on third-party details.
-- [About Navobill — Simple, Watermark-Free Invoicing](https://navobill.vercel.app/about): About Navobill: founded by Sam (Founder & Digital Creator) in Hyderabad, Telangana, India. Origin story, contact invobills@gmail.com, and official Instagram @navobill.official.
-- [Contact Navobill Support & Template Requests](https://navobill.vercel.app/contact): Contact details for Navobill support (invobills@gmail.com), template suggestions, and Instagram @navobill.official.
+- [About Navobill — Simple, Watermark-Free Invoicing](https://navobill.vercel.app/about): About Navobill: founded by Sam (Founder & Digital Creator) in Hyderabad, Telangana, India. Origin story, contact navobills@gmail.com, and official Instagram @navobill.official.
+- [Contact Navobill Support & Template Requests](https://navobill.vercel.app/contact): Contact details for Navobill support (navobills@gmail.com), template suggestions, and Instagram @navobill.official.
 - [Privacy Policy — How Navobill Protects Your Invoice Data](https://navobill.vercel.app/privacy): Plain-language privacy policy detailing local browser storage for no-signup usage and optional authenticated Firestore cloud sync.
 
 ## Note on GST

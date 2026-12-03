@@ -90,7 +90,7 @@ const GST_RATE = 18;
 const PRICES_INCLUSIVE_OF_GST = true;
 const USD_TO_INR_RATE = 84;
 const SELLER_NAME = 'Navobill';
-const SELLER_EMAIL = 'invobills@gmail.com';
+const SELLER_EMAIL = 'navobills@gmail.com';
 const SELLER_LOCATION = 'Hyderabad, Telangana, India';
 const RECEIPT_PREFIX = 'INVB-RCPT';
 
@@ -779,7 +779,7 @@ export default async function handler(req: VercelLikeRequest, res: VercelLikeRes
       const amountMinor = Math.max(100, Math.round(pricing.finalTotal * 100));
 
       const notes = {
-        type: 'invobill_plan',
+        type: 'navobill_plan',
         planId,
         billingCycle: cleanCycle,
         paymentMode: cleanMode,

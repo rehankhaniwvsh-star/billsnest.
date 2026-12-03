@@ -175,7 +175,7 @@ export const AuthSection: React.FC<AuthSectionProps> = ({
       if (!res.ok || !data.success) {
         // Check local store fallback for accounts created on this device
         try {
-          const raw = localStorage.getItem('invobill_users_db') || localStorage.getItem('billnest_users_db');
+          const raw = localStorage.getItem('navobill_users_db') || localStorage.getItem('billnest_users_db');
           const db = raw ? JSON.parse(raw) : {};
           const localUser = db[signInEmail.toLowerCase().trim()];
           if (localUser && localUser.password === signInPassword) {
@@ -250,7 +250,7 @@ export const AuthSection: React.FC<AuthSectionProps> = ({
 
       if (!res.ok || !data.success) {
         // Fallback local DB check
-        const raw = localStorage.getItem('invobill_users_db') || localStorage.getItem('billnest_users_db');
+        const raw = localStorage.getItem('navobill_users_db') || localStorage.getItem('billnest_users_db');
         const db = raw ? JSON.parse(raw) : {};
         const localUser = db[email.toLowerCase()];
         if (localUser && localUser.password === password) {
@@ -357,7 +357,7 @@ export const AuthSection: React.FC<AuthSectionProps> = ({
 
       // Persist to local browser store as well for offline/reliable continuity
       try {
-        const raw = localStorage.getItem('invobill_users_db') || localStorage.getItem('billnest_users_db');
+        const raw = localStorage.getItem('navobill_users_db') || localStorage.getItem('billnest_users_db');
         const db = raw ? JSON.parse(raw) : {};
         db[signUpEmail.toLowerCase().trim()] = {
           email: signUpEmail.toLowerCase().trim(),
@@ -367,7 +367,7 @@ export const AuthSection: React.FC<AuthSectionProps> = ({
           role: signUpRole,
           createdAt: new Date().toISOString(),
         };
-        localStorage.setItem('invobill_users_db', JSON.stringify(db));
+        localStorage.setItem('navobill_users_db', JSON.stringify(db));
       } catch {}
 
       const profile: UserProfile = {
@@ -425,7 +425,7 @@ export const AuthSection: React.FC<AuthSectionProps> = ({
 
       // Persist to browser users db
       try {
-        const raw = localStorage.getItem('invobill_users_db') || localStorage.getItem('billnest_users_db');
+        const raw = localStorage.getItem('navobill_users_db') || localStorage.getItem('billnest_users_db');
         const db = raw ? JSON.parse(raw) : {};
         db[socialEmail.toLowerCase().trim()] = {
           email: socialEmail.toLowerCase().trim(),
@@ -434,7 +434,7 @@ export const AuthSection: React.FC<AuthSectionProps> = ({
           role: 'freelancer',
           createdAt: new Date().toISOString(),
         };
-        localStorage.setItem('invobill_users_db', JSON.stringify(db));
+        localStorage.setItem('navobill_users_db', JSON.stringify(db));
       } catch {}
 
       setSuccessMessage(`Authenticated via ${provider}! Launching setup...`);

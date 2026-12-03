@@ -18,8 +18,8 @@ const AuthWhiteScreenModal = lazy(() =>
   }))
 );
 
-const LOCAL_STORAGE_CMS_KEY = 'invobill_cms_data_v1';
-const LOCAL_STORAGE_ADMIN_AUTH_KEY = 'invobill_admin_auth_v1';
+const LOCAL_STORAGE_CMS_KEY = 'navobill_cms_data_v1';
+const LOCAL_STORAGE_ADMIN_AUTH_KEY = 'navobill_admin_auth_v1';
 
 const TAB_TO_PATH: Record<AdminTab, string> = {
   dashboard: '/admin',
@@ -71,8 +71,8 @@ function loadSafeCmsContent(): CmsContent {
     const saved = localStorage.getItem(LOCAL_STORAGE_CMS_KEY);
     if (saved) {
       const cleansed = saved
-        .replace(/Invobill/g, 'Navobill')
-        .replace(/invobills\.vercel\.app/g, 'navobill.vercel.app');
+        .replace(/NavoBill/g, 'Navobill')
+        .replace(/navobills\.vercel\.app/g, 'navobill.vercel.app');
       const parsed = JSON.parse(cleansed);
       if (parsed && typeof parsed === 'object') {
         return {
@@ -91,7 +91,10 @@ function loadSafeCmsContent(): CmsContent {
   return defaultCmsContent;
 }
 
+import { migrateLegacyLocalStorageKeys } from './utils/migrateStorage';
+
 export function AdminAppContent() {
+  migrateLegacyLocalStorageKeys();
   const { isAuthModalOpen, closeAuthModal } = useAuth();
 
   const [activeTab, setActiveTab] = useState<AdminTab>(() =>
@@ -153,7 +156,7 @@ export function AdminAppContent() {
     }
   };
 
-  const brandName = cms?.brand?.brandName || 'Invobill';
+  const brandName = cms?.brand?.brandName || 'NavoBill';
   const adminPin = cms?.brand?.adminPin || '1234';
 
   return (
