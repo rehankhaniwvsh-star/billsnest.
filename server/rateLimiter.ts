@@ -63,7 +63,7 @@ class RateLimiterService {
     this.config = this.loadConfig();
 
     // Periodic cleanup of stale records every 5 minutes to prevent memory leaks
-    setInterval(() => this.cleanup(), 5 * 60 * 1000);
+    setInterval(() => this.cleanup(), 5 * 60 * 1000).unref();
   }
 
   /**
