@@ -2,14 +2,14 @@ import { CmsContent } from '../types';
 
 export const defaultCmsContent: CmsContent = {
   brand: {
-    brandName: 'Invobill',
+    brandName: 'Navobill',
     tagline: 'Invoices, paid faster',
     primaryColor: '#FF5238',
     accentColor: '#FFF0EB',
     backgroundColor: '#FBFBFA',
     contactEmail: 'invobills@gmail.com',
-    instagramHandle: 'invobill.official',
-    logoLetter: 'I',
+    instagramHandle: 'navobill.official',
+    logoLetter: 'N',
     googleSiteVerification: 'googleacb1159f81828443',
     adminPin: '1234',
     showAdminButtonInHeader: false,
@@ -44,9 +44,9 @@ export const defaultCmsContent: CmsContent = {
     },
   },
   about: {
-    eyebrow: 'About Invobill',
+    eyebrow: 'About Navobill',
     title: 'Built for people who invoice on their own.',
-    paragraph1: 'Invobill started from a simple frustration: most free invoicing tools look like spreadsheets wearing a logo. Freelancers, creators, and studios deserve invoices that look like they came from an established business — starting free on day one.',
+    paragraph1: 'Navobill started from a simple frustration: most free invoicing tools look like spreadsheets wearing a logo. Freelancers, creators, and studios deserve invoices that look like they came from an established business — starting free on day one.',
     paragraph2: 'Begin on the Free plan at ₹0 (up to 10 invoices/month, logo upload, basic GST), upgrade to Pro (₹149/mo, 50 invoices/month, watermark-free PDFs & UPI QR), or choose Business (₹499/mo) for unlimited invoices.',
     stats: [
       { id: '1', number: '₹0', label: 'Free plan (10/mo)' },
@@ -139,12 +139,12 @@ export const defaultCmsContent: CmsContent = {
   },
   faqs: {
     title: 'Frequently Asked Questions',
-    subtitle: 'Everything you need to know before you get started with Invobill.',
+    subtitle: 'Everything you need to know before you get started with Navobill.',
     items: [
       {
         id: 'faq-1',
-        question: 'Can I start using Invobill for free?',
-        answer: 'Yes. The Free plan is ₹0 forever with up to 10 invoices per month, 2 basic templates, logo upload, basic GST invoices, and up to 5 saved clients/items (with a small "Made with Invobill" PDF footer). Upgrade to Pro (₹149/mo or ₹1,499/yr) for 50 invoices/month, watermark-free PDFs, UPI QR, and full GST with HSN/SAC codes, or Business (₹499/mo or ₹4,999/yr) for unlimited invoices.',
+        question: 'Can I start using Navobill for free?',
+        answer: 'Yes. The Free plan is ₹0 forever with up to 10 invoices per month, 2 basic templates, logo upload, basic GST invoices, and up to 5 saved clients/items (with a small "Made with Navobill" PDF footer). Upgrade to Pro (₹149/mo or ₹1,499/yr) for 50 invoices/month, watermark-free PDFs, UPI QR, and full GST with HSN/SAC codes, or Business (₹499/mo or ₹4,999/yr) for unlimited invoices.',
         category: 'Pricing',
       },
       {

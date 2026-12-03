@@ -21,7 +21,7 @@ import {
   LAST_UPDATED_ISO,
   TOOL_FAQS,
   TOOLS_HUB_FAQS,
-  WHAT_IS_INVOBILL,
+  WHAT_IS_NAVOBILL,
   getAllSitemapPages,
   getBlogPostBySlug,
   getPageMetaForPath,
@@ -172,7 +172,7 @@ function renderSharedFooterHtml(): string {
     (tool) => `<li><a href="${escapeHtml(tool.path)}">${escapeHtml(tool.name)}</a></li>`
   ).join('');
   return `<footer>
-    <p>${escapeHtml(WHAT_IS_INVOBILL)}</p>
+    <p>${escapeHtml(WHAT_IS_NAVOBILL)}</p>
     <nav aria-label="Footer navigation">
       <ul>
         <li><a href="/">Home</a></li>
@@ -180,7 +180,7 @@ function renderSharedFooterHtml(): string {
         <li><a href="/templates">Invoice Templates</a></li>
         <li><a href="/tools">Free Billing &amp; GST Tools</a></li>
         <li><a href="/blog">Blog &amp; Guides</a></li>
-        <li><a href="/compare">Invobill vs Alternatives</a></li>
+        <li><a href="/compare">Navobill vs Alternatives</a></li>
         <li><a href="/about">About</a></li>
         <li><a href="/contact">Contact</a></li>
         <li><a href="/privacy">Privacy Policy</a></li>
@@ -233,12 +233,12 @@ export function renderInitialRouteHtml(pathname: string): string {
       <section>
         <p>${escapeHtml(BRAND_TAGLINE)}</p>
         <h1>${escapeHtml(meta.h1)}</h1>
-        <p>${escapeHtml(WHAT_IS_INVOBILL)}</p>
+        <p>${escapeHtml(WHAT_IS_NAVOBILL)}</p>
         <p><a href="/invoice-generator">Create Free Invoice Now — No Signup</a> · <a href="/templates">Browse Free Templates</a></p>
       </section>
       <section>
-        <h2>What is Invobill?</h2>
-        <p>${escapeHtml(WHAT_IS_INVOBILL)}</p>
+        <h2>What is Navobill?</h2>
+        <p>${escapeHtml(WHAT_IS_NAVOBILL)}</p>
       </section>
       <section>
         <h2>How do I create a free invoice in 3 steps?</h2>
@@ -251,7 +251,7 @@ export function renderInitialRouteHtml(pathname: string): string {
       </section>
       <section>
         <h2>Which free Indian invoice templates are included?</h2>
-        <p>Invobill includes ${INVOICE_TEMPLATES.length} ready-to-use invoice, bill, quotation, and receipt formats built for India—including Freelancer, GST, Tax Invoice, Proforma, Quotation, Payment Receipt, Rent Receipt, Clinic, Restaurant, Contractor, Transport, Tailor, Photographer, Tutor, and Home Baker bills—plus <a href="/tools">4 free billing &amp; GST tools</a>.</p>
+        <p>Navobill includes ${INVOICE_TEMPLATES.length} ready-to-use invoice, bill, quotation, and receipt formats built for India—including Freelancer, GST, Tax Invoice, Proforma, Quotation, Payment Receipt, Rent Receipt, Clinic, Restaurant, Contractor, Transport, Tailor, Photographer, Tutor, and Home Baker bills—plus <a href="/tools">4 free billing &amp; GST tools</a>.</p>
         ${templateCards}
       </section>
       <p><small>${escapeHtml(GST_DISCLAIMER)}</small></p>
@@ -262,12 +262,12 @@ export function renderInitialRouteHtml(pathname: string): string {
       ${renderBreadcrumbsHtml(meta)}
       <section>
         <h1>${escapeHtml(meta.h1)}</h1>
-        <p>${escapeHtml(WHAT_IS_INVOBILL)}</p>
+        <p>${escapeHtml(WHAT_IS_NAVOBILL)}</p>
         <p>Interactive invoice builder loading… You can customize business details, client info, line items, discounts, optional GST tax rate, bank details, and UPI QR codes, then export a clean PDF with zero watermark.</p>
       </section>
       <section>
         <h2>How does the free online invoice maker work?</h2>
-        <p>Type directly into the invoice builder fields and watch your live preview update in real time. Your drafts save locally in your browser so you never need to sign up, and downloaded PDFs contain no Invobill watermark.</p>
+        <p>Type directly into the invoice builder fields and watch your live preview update in real time. Your drafts save locally in your browser so you never need to sign up, and downloaded PDFs contain no Navobill watermark.</p>
         <p><small>${escapeHtml(GST_DISCLAIMER)}</small></p>
       </section>
       ${renderFaqHtml(TOOL_FAQS, 'Invoice Generator FAQs')}
@@ -287,7 +287,7 @@ export function renderInitialRouteHtml(pathname: string): string {
     mainContent = `
       ${renderBreadcrumbsHtml(meta)}
       <h1>${escapeHtml(meta.h1)}</h1>
-      <p>${escapeHtml(WHAT_IS_INVOBILL)}</p>
+      <p>${escapeHtml(WHAT_IS_NAVOBILL)}</p>
       ${cards}
       <p><small>${escapeHtml(GST_DISCLAIMER)}</small></p>
       ${renderFaqHtml(HOME_FAQS, 'Invoice Template FAQs')}
@@ -355,7 +355,7 @@ export function renderInitialRouteHtml(pathname: string): string {
           <p>By <strong>${escapeHtml(FOUNDER_NAME)}</strong> (${escapeHtml(
         FOUNDER_ROLE
       )}) · Last updated: <time datetime="${LAST_UPDATED_ISO}">${LAST_UPDATED_DISPLAY}</time></p>
-          <p>${escapeHtml(WHAT_IS_INVOBILL)}</p>
+          <p>${escapeHtml(WHAT_IS_NAVOBILL)}</p>
           <section>
             <h2>${escapeHtml(tpl.introQuestion)}</h2>
             <p>${escapeHtml(tpl.introAnswer)}</p>
@@ -413,7 +413,7 @@ export function renderInitialRouteHtml(pathname: string): string {
       <p>By <strong>${escapeHtml(FOUNDER_NAME)}</strong> (${escapeHtml(
       FOUNDER_ROLE
     )}) · Last updated: <time datetime="${LAST_UPDATED_ISO}">${LAST_UPDATED_DISPLAY}</time></p>
-      <p>${escapeHtml(WHAT_IS_INVOBILL)}</p>
+      <p>${escapeHtml(WHAT_IS_NAVOBILL)}</p>
       ${toolCards}
       <p><small>${escapeHtml(GST_DISCLAIMER)}</small></p>
       ${renderFaqHtml(TOOLS_HUB_FAQS, 'Free Billing & GST Tools FAQs')}
@@ -470,7 +470,7 @@ export function renderInitialRouteHtml(pathname: string): string {
     mainContent = `
       ${renderBreadcrumbsHtml(meta)}
       <h1>${escapeHtml(meta.h1)}</h1>
-      <p>${escapeHtml(WHAT_IS_INVOBILL)}</p>
+      <p>${escapeHtml(WHAT_IS_NAVOBILL)}</p>
       ${postsHtml}
     `;
   } else if (normalized.startsWith('/blog/')) {
@@ -522,15 +522,15 @@ export function renderInitialRouteHtml(pathname: string): string {
         <p>By <strong>${escapeHtml(FOUNDER_NAME)}</strong> (${escapeHtml(
       FOUNDER_ROLE
     )}) · Last updated: <time datetime="${LAST_UPDATED_ISO}">${LAST_UPDATED_DISPLAY}</time></p>
-        <p>${escapeHtml(WHAT_IS_INVOBILL)}</p>
+        <p>${escapeHtml(WHAT_IS_NAVOBILL)}</p>
         <p><strong>Transparency note:</strong> Competitor pricing, limits, and plan features change frequently. Any third-party cell marked <code>[VERIFY]</code> should be confirmed directly on that provider’s official website.</p>
         <section>
-          <h2>How does Invobill compare with Vyapar, Zoho Invoice, and Refrens?</h2>
+          <h2>How does Navobill compare with Vyapar, Zoho Invoice, and Refrens?</h2>
           <table>
             <thead>
               <tr>
                 <th>Feature / Criterion</th>
-                <th>Invobill</th>
+                <th>Navobill</th>
                 <th>Vyapar</th>
                 <th>Zoho Invoice</th>
                 <th>Refrens</th>
@@ -549,11 +549,11 @@ export function renderInitialRouteHtml(pathname: string): string {
       <h1>${escapeHtml(meta.h1)}</h1>
       <p>Last updated: <time datetime="${LAST_UPDATED_ISO}">${LAST_UPDATED_DISPLAY}</time></p>
       <section>
-        <h2>What is Invobill?</h2>
-        <p>${escapeHtml(WHAT_IS_INVOBILL)}</p>
+        <h2>What is Navobill?</h2>
+        <p>${escapeHtml(WHAT_IS_NAVOBILL)}</p>
       </section>
       <section>
-        <h2>Who created Invobill?</h2>
+        <h2>Who created Navobill?</h2>
         <p><strong>${escapeHtml(FOUNDER_NAME)}</strong> — ${escapeHtml(
       FOUNDER_ROLE
     )} · Based in ${escapeHtml(BUSINESS_LOCATION)}.</p>
@@ -570,8 +570,8 @@ export function renderInitialRouteHtml(pathname: string): string {
         </ul>
       </section>
       <section>
-        <h2>Who is Invobill built for?</h2>
-        <p>Invobill is built for independent professionals and small businesses across India—including freelancers, home tutors, tailors and boutiques, photographers, home bakers, and local studios who need fast, clean bills from their phone or laptop without mandatory signups or watermarks.</p>
+        <h2>Who is Navobill built for?</h2>
+        <p>Navobill is built for independent professionals and small businesses across India—including freelancers, home tutors, tailors and boutiques, photographers, home bakers, and local studios who need fast, clean bills from their phone or laptop without mandatory signups or watermarks.</p>
       </section>
       <p><small>${escapeHtml(GST_DISCLAIMER)}</small></p>
     `;
@@ -594,8 +594,8 @@ export function renderInitialRouteHtml(pathname: string): string {
       <h1>${escapeHtml(meta.h1)}</h1>
       <p>Last updated: <time datetime="${LAST_UPDATED_ISO}">${LAST_UPDATED_DISPLAY}</time></p>
       <section>
-        <h2>Does Invobill store my invoices when I use it without signing up?</h2>
-        <p>No. When you use Invobill without creating an account, your invoice drafts and saved client names remain in your own browser’s local storage on your device. PDFs are generated directly in your browser.</p>
+        <h2>Does Navobill store my invoices when I use it without signing up?</h2>
+        <p>No. When you use Navobill without creating an account, your invoice drafts and saved client names remain in your own browser’s local storage on your device. PDFs are generated directly in your browser.</p>
       </section>
       <section>
         <h2>What happens if I choose to sign in?</h2>
@@ -649,7 +649,7 @@ export function injectSsrIntoIndexHtml(
 export function buildNotFoundHeadMetaHtml(): string {
   return [
     `<title>Page Not Found (404) | ${escapeHtml(BRAND_NAME)}</title>`,
-    `<meta name="description" content="The page you requested could not be found on Invobill. Open our free online invoice generator or browse Indian invoice templates." />`,
+    `<meta name="description" content="The page you requested could not be found on Navobill. Open our free online invoice generator or browse Indian invoice templates." />`,
     `<meta name="robots" content="noindex, follow" />`,
   ].join('\n    ');
 }
@@ -662,7 +662,7 @@ export function renderNotFoundHtml(pathname: string): string {
       <p>We could not find <code>${escapeHtml(pathname)}</code> on ${escapeHtml(BRAND_NAME)}.</p>
       <nav aria-label="Helpful links">
         <ul>
-          <li><a href="/">Go to Invobill Home</a></li>
+          <li><a href="/">Go to Navobill Home</a></li>
           <li><a href="/invoice-generator">Open Free Invoice Generator</a></li>
           <li><a href="/templates">Browse Free Invoice Templates</a></li>
           <li><a href="/blog">Read Invoicing &amp; GST Guides</a></li>
@@ -757,7 +757,7 @@ export function buildLlmsTxt(baseUrl: string): string {
 
   return `# ${BRAND_NAME}
 
-> ${WHAT_IS_INVOBILL}
+> ${WHAT_IS_NAVOBILL}
 
 ## Key Facts
 - Product: Free online invoice generator (no signup required to start)
@@ -780,7 +780,7 @@ ${GST_DISCLAIMER}
 
 /**
  * Generates a unique, lightweight, branded 1200x630 SVG Open Graph card per key page
- * preserving Invobill's orange receipt-icon motif and navy wordmark.
+ * preserving Navobill's orange receipt-icon motif and navy wordmark.
  */
 export function buildOgSvgForSlug(slug: string): string {
   const allPages = getAllSitemapPages();
@@ -807,14 +807,14 @@ export function buildOgSvgForSlug(slug: string): string {
   <rect width="1200" height="630" fill="url(#bg)" />
   <rect x="48" y="48" width="1104" height="534" rx="32" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2" />
 
-  <!-- Invobill Orange Receipt Icon -->
+  <!-- Navobill Orange Receipt Icon -->
   <rect x="96" y="96" width="76" height="76" rx="20" fill="url(#orangeGrad)" />
   <path d="M118 116 h32 v40 l-6-5 l-5 5 l-5-5 l-5 5 l-5-5 l-6 5 z" fill="#FFFFFF" />
   <rect x="125" y="126" width="18" height="4" rx="2" fill="#FF5238" />
   <rect x="125" y="135" width="14" height="4" rx="2" fill="#FF5238" opacity="0.7" />
 
   <!-- Navy Wordmark + Tagline -->
-  <text x="192" y="136" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="38" font-weight="800" fill="#1A202C">Invobill</text>
+  <text x="192" y="136" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="38" font-weight="800" fill="#1A202C">Navobill</text>
   <text x="192" y="164" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="20" font-weight="600" fill="#D46933">Invoices, paid faster</text>
 
   <!-- Page Category Label -->

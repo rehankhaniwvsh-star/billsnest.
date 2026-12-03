@@ -61,7 +61,7 @@ const buildOffscreenInvoiceCanvas = async (
 ): Promise<BuiltCanvasResult> => {
   const allowUpiQr = options.allowUpiQr === true;
   const enforceWatermark = options.enforceWatermark === true;
-  const watermarkText = options.watermarkText || `Made with ${brandName || 'Invobill'}`;
+  const watermarkText = options.watermarkText || `Made with ${brandName || 'Navobill'}`;
   const allowHsnSac = options.allowHsnSac !== false;
   const currencySymbol = invoice.currency || '₹';
   const primaryHex = invoice.themeColor || '#FF5238';
@@ -646,7 +646,7 @@ const buildOffscreenInvoiceCanvas = async (
  */
 export const downloadInvoicePdf = async (
   invoice: InvoiceData,
-  brandName: string = 'Invobill',
+  brandName: string = 'Navobill',
   _sourceElement?: HTMLElement | null,
   options: PdfExportEntitlementOptions = {}
 ) => {
@@ -696,7 +696,7 @@ export const downloadInvoicePdf = async (
  */
 export const downloadInvoicePng = async (
   invoice: InvoiceData,
-  brandName: string = 'Invobill',
+  brandName: string = 'Navobill',
   options: PdfExportEntitlementOptions = {}
 ) => {
   const { canvas, cleanup } = await buildOffscreenInvoiceCanvas(invoice, brandName, options);
@@ -972,7 +972,7 @@ const runDirectJsPdfFallback = async (
   if (options.enforceWatermark === true) {
     doc.setFontSize(7.5);
     doc.setTextColor(148, 163, 184);
-    doc.text(options.watermarkText || `Made with ${brandName || 'Invobill'}`, 105, 282, {
+    doc.text(options.watermarkText || `Made with ${brandName || 'Navobill'}`, 105, 282, {
       align: 'center',
     });
   }

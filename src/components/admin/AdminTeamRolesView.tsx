@@ -117,7 +117,7 @@ export const AdminTeamRolesView: React.FC<AdminTeamRolesViewProps> = ({
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@invobill.app"
+              placeholder="admin@navobill.app"
               className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-neutral-200 bg-white"
             />
             <select

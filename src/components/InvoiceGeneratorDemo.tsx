@@ -62,8 +62,8 @@ export const InvoiceGeneratorDemo: React.FC<InvoiceGeneratorDemoProps> = ({
     if (initialInvoice) return initialInvoice;
     return {
       id: `inv-${Date.now()}`,
-      businessName: brand.brandName || 'Invobill Studio',
-      businessEmail: brand.contactEmail || 'billing@invobill.app',
+      businessName: brand.brandName || 'Navobill Studio',
+      businessEmail: brand.contactEmail || 'billing@navobill.app',
       businessLogoLetter: brand.logoLetter || 'I',
       clientName: 'Acme Corporation',
       clientEmail: 'billing@acme.corp',
@@ -172,7 +172,7 @@ export const InvoiceGeneratorDemo: React.FC<InvoiceGeneratorDemoProps> = ({
   const handleDownloadPdf = async () => {
     setDownloadingPdf(true);
     try {
-      await downloadInvoicePdf(invoice, brand.brandName || 'Invobill', printableRef.current);
+      await downloadInvoicePdf(invoice, brand.brandName || 'Navobill', printableRef.current);
     } catch (err) {
       console.error('Failed to generate PDF, falling back to print dialog:', err);
       window.print();

@@ -301,7 +301,7 @@ export const billingApi = {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `invobill-transactions-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `navobill-transactions-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

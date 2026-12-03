@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight, Calendar, ChevronRight, Clock, User } from 'lucide-react';
-import { BLOG_POSTS, CORE_PAGES, WHAT_IS_INVOBILL } from '../../data/seoPages';
+import { BLOG_POSTS, CORE_PAGES, WHAT_IS_NAVOBILL } from '../../data/seoPages';
 
 interface BlogHubPageProps {
   onNavigate: (path: string) => void;
@@ -46,7 +46,7 @@ export const BlogHubPage: React.FC<BlogHubPageProps> = ({ onNavigate }) => {
               {meta.h1}
             </h1>
             <p className="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
-              {WHAT_IS_INVOBILL}
+              {WHAT_IS_NAVOBILL}
             </p>
           </div>
         </div>

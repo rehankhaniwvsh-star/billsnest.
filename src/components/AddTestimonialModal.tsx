@@ -189,7 +189,7 @@ export const AddTestimonialModal: React.FC<AddTestimonialModalProps> = ({
                 Add Testimonial
               </h3>
               <p className="text-xs text-[var(--muted-foreground)]">
-                Share your rating and experience with Invobill
+                Share your rating and experience with Navobill
               </p>
             </div>
           </div>
@@ -218,7 +218,7 @@ export const AddTestimonialModal: React.FC<AddTestimonialModalProps> = ({
                   Submitted for Review
                 </h4>
                 <p className="text-xs sm:text-sm text-[var(--muted-foreground)] max-w-sm mx-auto">
-                  Thank you, {submittedItem.author}. Your {submittedItem.rating}-star feedback has been saved and will appear in Client Stories once approved by the Invobill team.
+                  Thank you, {submittedItem.author}. Your {submittedItem.rating}-star feedback has been saved and will appear in Client Stories once approved by the Navobill team.
                 </p>
               </div>
 
@@ -414,7 +414,7 @@ export const AddTestimonialModal: React.FC<AddTestimonialModalProps> = ({
                       setQuote(e.target.value);
                       if (errorMsg) setErrorMsg(null);
                     }}
-                    placeholder="What changed in your invoicing workflow after switching to Invobill?"
+                    placeholder="What changed in your invoicing workflow after switching to Navobill?"
                     maxLength={500}
                     required
                     className="w-full px-3.5 py-2.5 text-sm bg-[var(--background)] border border-[var(--border)] rounded-xl text-[var(--foreground)] placeholder:text-[var(--muted-foreground)]/60 focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/25 focus:border-[var(--primary)] transition-colors resize-none"

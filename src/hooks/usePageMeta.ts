@@ -78,7 +78,7 @@ export function usePageMeta(pathname: string) {
       upsertMetaTag(
         'name',
         'description',
-        'The page you requested could not be found on Invobill. Open our free online invoice generator or browse Indian invoice templates.'
+        'The page you requested could not be found on Navobill. Open our free online invoice generator or browse Indian invoice templates.'
       );
       upsertMetaTag('name', 'robots', 'noindex, follow');
       const existingCanon = document.head.querySelector('link[rel="canonical"]');

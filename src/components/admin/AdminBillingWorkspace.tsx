@@ -1829,7 +1829,7 @@ export const AdminBillingWorkspace: React.FC<AdminBillingWorkspaceProps> = ({
                     onClick={() =>
                       setEditingOffer({
                         title: 'Early Bird Launch Offer',
-                        subtitle: 'Limited slots for early Invobill adopters',
+                        subtitle: 'Limited slots for early Navobill adopters',
                         badgeText: 'Launch Offer',
                         discountType: 'percent',
                         discountValue: 20,
@@ -2112,10 +2112,10 @@ export const AdminBillingWorkspace: React.FC<AdminBillingWorkspaceProps> = ({
                       <tbody className="divide-y divide-neutral-100 text-xs">
                         {filteredUsage.map((row: UsageReportRow) => {
                           const mailSubject = encodeURIComponent(
-                            `You've used ${row.used}/${row.limit} Invobill invoices this month`
+                            `You've used ${row.used}/${row.limit} Navobill invoices this month`
                           );
                           const mailBody = encodeURIComponent(
-                            `Hi ${row.userName || 'there'},\n\nYou've generated ${row.used} of your ${row.limit} monthly invoices on Invobill (${row.planName}). Upgrade to Pro to unlock 50 invoices/month, watermark-free PDFs, UPI QR codes, and full GST HSN/SAC support:\n\nhttps://invobills.vercel.app/plans\n\n— Team Invobill`
+                            `Hi ${row.userName || 'there'},\n\nYou've generated ${row.used} of your ${row.limit} monthly invoices on Navobill (${row.planName}). Upgrade to Pro to unlock 50 invoices/month, watermark-free PDFs, UPI QR codes, and full GST HSN/SAC support:\n\nhttps://navobill.vercel.app/plans\n\n— Team Navobill`
                           );
                           return (
                             <tr

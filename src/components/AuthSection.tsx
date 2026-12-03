@@ -119,8 +119,8 @@ export const AuthSection: React.FC<AuthSectionProps> = ({
     if (isStandaloneView) {
       const prevTitle = document.title;
       document.title = activeTab === 'signup' 
-        ? `Create Your Account — ${brand.brandName || 'Invobill'}`
-        : `Sign In — ${brand.brandName || 'Invobill'}`;
+        ? `Create Your Account — ${brand.brandName || 'Navobill'}`
+        : `Sign In — ${brand.brandName || 'Navobill'}`;
       return () => {
         document.title = prevTitle;
       };
@@ -202,7 +202,7 @@ export const AuthSection: React.FC<AuthSectionProps> = ({
 
       const profile: UserProfile = {
         id: `usr-${Date.now()}`,
-        name: data.user?.name || 'Invobill Member',
+        name: data.user?.name || 'Navobill Member',
         email: data.user?.email || signInEmail.trim(),
         businessName:
           data.user?.businessName || (brand.brandName ? `${brand.brandName} Studio` : 'Creative Studio'),
@@ -258,7 +258,7 @@ export const AuthSection: React.FC<AuthSectionProps> = ({
             id: `usr-${Date.now()}`,
             name: localUser.name || 'Member',
             email: localUser.email,
-            businessName: localUser.businessName || `${brand.brandName || 'Invobill'} Studio`,
+            businessName: localUser.businessName || `${brand.brandName || 'Navobill'} Studio`,
             role: localUser.role || 'freelancer',
             createdAt: localUser.createdAt || new Date().toISOString(),
           };
@@ -277,7 +277,7 @@ export const AuthSection: React.FC<AuthSectionProps> = ({
             id: `usr-${Date.now()}`,
             name: email.split('@')[0],
             email,
-            businessName: `${brand.brandName || 'Invobill'} Studio`,
+            businessName: `${brand.brandName || 'Navobill'} Studio`,
             role: 'business',
             createdAt: new Date().toISOString(),
           };
@@ -293,7 +293,7 @@ export const AuthSection: React.FC<AuthSectionProps> = ({
 
       const profile: UserProfile = {
         id: `usr-${Date.now()}`,
-        name: data.user?.name || 'Invobill Member',
+        name: data.user?.name || 'Navobill Member',
         email: data.user?.email || email,
         businessName:
           data.user?.businessName || (brand.brandName ? `${brand.brandName} Studio` : 'Creative Studio'),
@@ -543,7 +543,7 @@ export const AuthSection: React.FC<AuthSectionProps> = ({
         <SignInPage
           title={
             <span className="tracking-tight text-foreground font-semibold">
-              Sign In to <span className="text-primary">{brand.brandName || 'Invobill'}</span>
+              Sign In to <span className="text-primary">{brand.brandName || 'Navobill'}</span>
             </span>
           }
           description="Access your workspace and manage professional invoices across devices"
@@ -624,7 +624,7 @@ export const AuthSection: React.FC<AuthSectionProps> = ({
           <div className="flex flex-wrap items-center justify-center gap-2">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-orange-500/10 text-orange-600 border border-orange-500/20">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Invobill Member Access</span>
+              <span>Navobill Member Access</span>
             </div>
             {!isStandaloneView && (
               <a
@@ -641,10 +641,10 @@ export const AuthSection: React.FC<AuthSectionProps> = ({
           </div>
           <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-[var(--foreground)]">
             {currentUser
-              ? 'Your Invobill Account'
+              ? 'Your Navobill Account'
               : activeTab === 'signup'
               ? 'Create your free account'
-              : 'Sign in to Invobill'}
+              : 'Sign in to Navobill'}
           </h2>
           <p className="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
             {currentUser
@@ -961,7 +961,7 @@ export const AuthSection: React.FC<AuthSectionProps> = ({
                     <span>Signing in...</span>
                   ) : (
                     <>
-                      <span>Sign In to Invobill</span>
+                      <span>Sign In to Navobill</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}
@@ -1009,7 +1009,7 @@ export const AuthSection: React.FC<AuthSectionProps> = ({
                 {/* Account Type Selector */}
                 <div>
                   <label className="block text-xs font-bold text-[var(--foreground)] uppercase tracking-wider mb-1.5">
-                    How will you use Invobill?
+                    How will you use Navobill?
                   </label>
                   <div className="grid grid-cols-3 gap-2">
                     {[

@@ -202,7 +202,7 @@ export function createAdminOpsRouter(): express.Router {
       const result = adminOpsStore.syncRealUserSignup({
         id: fbUser.uid,
         email: fbUser.email,
-        name: String(req.body?.name || fbUser.name || fbUser.email.split('@')[0] || 'Invobill User').slice(0, 120),
+        name: String(req.body?.name || fbUser.name || fbUser.email.split('@')[0] || 'Navobill User').slice(0, 120),
         country: geo.country,
         city: geo.city,
         device: ua,

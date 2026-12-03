@@ -37,7 +37,7 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
     meta: {
       path: '/templates/proforma-invoice',
       slug: 'proforma-invoice',
-      title: 'Free Proforma Invoice Template (India PDF) | Invobill',
+      title: 'Free Proforma Invoice Template (India PDF) | Navobill',
       description:
         'Create a clean proforma invoice format in India for advance approvals, export orders, and B2B estimates. Edit online with optional GST and free PDF download.',
       h1: 'Free Proforma Invoice Template for India (Editable PDF)',
@@ -92,7 +92,7 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
       {
         question: 'Can I include CGST + SGST or IGST estimates on a proforma invoice?',
         answer:
-          'Yes. Invobill lets you toggle between intra-state CGST + SGST and inter-state IGST so buyers see the exact total payable including estimated taxes.',
+          'Yes. Navobill lets you toggle between intra-state CGST + SGST and inter-state IGST so buyers see the exact total payable including estimated taxes.',
       },
       {
         question: 'Is this proforma invoice template free without signup?',
@@ -164,7 +164,7 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
     meta: {
       path: '/templates/tax-invoice',
       slug: 'tax-invoice',
-      title: 'Free Tax Invoice Format for India (GST PDF) | Invobill',
+      title: 'Free Tax Invoice Format for India (GST PDF) | Navobill',
       description:
         'Generate an Indian tax invoice online with Supplier & Buyer GSTIN, HSN/SAC column, CGST+SGST or IGST split, and Amount in Words. Free PDF with no signup.',
       h1: 'Free Tax Invoice Format for India (CGST, SGST, IGST & HSN)',
@@ -224,7 +224,7 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
       {
         question: 'Does the tax invoice format print Amount in Words in Indian Lakhs and Crores?',
         answer:
-          'Yes. Invobill automatically converts your final invoice total into Indian Numbering System words (for example, "Rupees Fifty-Seven Thousand Eight Hundred Twenty Only").',
+          'Yes. Navobill automatically converts your final invoice total into Indian Numbering System words (for example, "Rupees Fifty-Seven Thousand Eight Hundred Twenty Only").',
       },
       {
         question: 'How long can a GST tax invoice number be in India?',
@@ -232,9 +232,9 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
           'Under standard GST invoicing guidelines, a tax invoice number is up to 16 characters using letters, numbers, hyphens (-), or slashes (/)—for example, TAX/26-27/0108. Confirm rules with your CA.',
       },
       {
-        question: 'Is Invobill an e-invoicing IRP portal?',
+        question: 'Is Navobill an e-invoicing IRP portal?',
         answer:
-          'No. Invobill creates editable PDF tax invoices quickly in your browser. If your business crosses statutory e-invoicing turnover limits (IRN/QR), confirm portal filing with your chartered accountant.',
+          'No. Navobill creates editable PDF tax invoices quickly in your browser. If your business crosses statutory e-invoicing turnover limits (IRN/QR), confirm portal filing with your chartered accountant.',
       },
     ],
     sampleInvoice: {
@@ -291,7 +291,7 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
     meta: {
       path: '/templates/quotation',
       slug: 'quotation',
-      title: 'Free Quotation & Estimate Format (India PDF) | Invobill',
+      title: 'Free Quotation & Estimate Format (India PDF) | Navobill',
       description:
         'Make a professional business quotation or price estimate online with itemized rates, validity date, and optional GST breakup. Free PDF download, no signup.',
       h1: 'Free Quotation & Estimate Format for India (Online PDF)',
@@ -310,7 +310,7 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
     },
     introQuestion: 'How do I write a clear business quotation for a client in India?',
     introAnswer:
-      'To write a clear quotation, include your business name and contact details, the prospect’s name, a unique quotation number (such as QT-2026-042), a quote validity expiry date, itemized deliverables or materials with rates, optional GST percentage, payment milestones, and terms—then export a locked PDF via Invobill so pricing stays neat.',
+      'To write a clear quotation, include your business name and contact details, the prospect’s name, a unique quotation number (such as QT-2026-042), a quote validity expiry date, itemized deliverables or materials with rates, optional GST percentage, payment milestones, and terms—then export a locked PDF via Navobill so pricing stays neat.',
     includedFields: [
       'Vendor / business name, phone, email & address',
       'Prospect / client name, company & project reference',
@@ -354,7 +354,7 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
           'Most Indian freelancers, contractors, and vendors keep quotations valid for 15 to 30 days, noted clearly in the Valid Until date and terms box.',
       },
       {
-        question: 'Can I turn an approved quotation into an invoice on Invobill?',
+        question: 'Can I turn an approved quotation into an invoice on Navobill?',
         answer:
           'Yes. Duplicate your saved draft in the builder, update the reference number from QT- to INV-, and export the final invoice PDF in seconds.',
       },
@@ -404,7 +404,7 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
     meta: {
       path: '/templates/payment-receipt',
       slug: 'payment-receipt',
-      title: 'Free Payment Receipt Template (India PDF) | Invobill',
+      title: 'Free Payment Receipt Template (India PDF) | Navobill',
       description:
         'Generate an instant payment receipt PDF for rent, fees, client advances, or shop purchases. Add payment mode (UPI, NEFT, cash) and download free online.',
       h1: 'Free Payment Receipt Template & Maker for India (PDF)',
@@ -514,7 +514,7 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
     meta: {
       path: '/templates/rent-receipt',
       slug: 'rent-receipt',
-      title: 'Free Rent Receipt Format for HRA (India PDF) | Invobill',
+      title: 'Free Rent Receipt Format for HRA (India PDF) | Navobill',
       description:
         'Create a clean monthly or quarterly house rent receipt format in India with tenant name, landlord PAN note, rental period, and amount in words. Free PDF.',
       h1: 'Free Rent Receipt Format for India & HRA Claims (PDF)',
@@ -574,7 +574,7 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
       {
         question: 'Does this rent receipt show the amount in Indian Rupees in words?',
         answer:
-          'Yes. Invobill prints the exact rent in Indian Numbering System words (for example, "Rupees Twenty-Two Thousand Only").',
+          'Yes. Navobill prints the exact rent in Indian Numbering System words (for example, "Rupees Twenty-Two Thousand Only").',
       },
       {
         question: 'Do I need a revenue stamp on a rent receipt?',
@@ -624,7 +624,7 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
     meta: {
       path: '/templates/clinic-bill',
       slug: 'clinic-bill',
-      title: 'Free Clinic & Doctor Medical Bill Format | Invobill',
+      title: 'Free Clinic & Doctor Medical Bill Format | Navobill',
       description:
         'Create a clean clinic, doctor consultation, and medical receipt format online in India. Add consultation, lab, or procedure items and export PDF free.',
       h1: 'Free Clinic & Doctor Medical Bill Format for India (PDF)',
@@ -643,7 +643,7 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
     },
     introQuestion: 'How do I create a clean medical or clinic bill for patients?',
     introAnswer:
-      'To create a clinic or doctor bill, open Invobill’s clinic bill format, enter your clinic name, doctor qualification and registration number in the header, add the patient’s name and visit date, itemize consultation, diagnostic tests, or procedure fees, mark Paid if settled at reception, and export a clean PDF for WhatsApp or printing.',
+      'To create a clinic or doctor bill, open Navobill’s clinic bill format, enter your clinic name, doctor qualification and registration number in the header, add the patient’s name and visit date, itemize consultation, diagnostic tests, or procedure fees, mark Paid if settled at reception, and export a clean PDF for WhatsApp or printing.',
     includedFields: [
       'Clinic name, doctor name, registration number & address',
       'Patient full name, visit date & receipt/bill number',
@@ -687,7 +687,7 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
           'Yes. Download the PDF or PNG right from your reception computer or phone and share it immediately on WhatsApp.',
       },
       {
-        question: 'Is patient billing data uploaded when I use Invobill without signing in?',
+        question: 'Is patient billing data uploaded when I use Navobill without signing in?',
         answer:
           'When used without signing in, drafts stay strictly in your own browser local storage on your device rather than an external cloud server.',
       },
@@ -736,7 +736,7 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
     meta: {
       path: '/templates/restaurant-bill',
       slug: 'restaurant-bill',
-      title: 'Free Restaurant & Cafe Bill Format (India) | Invobill',
+      title: 'Free Restaurant & Cafe Bill Format (India) | Navobill',
       description:
         'Make a neat restaurant, cafe, cloud kitchen, or catering bill format online with itemized dishes, optional 5% GST split, and UPI QR. Free PDF download.',
       h1: 'Free Restaurant, Cafe & Catering Bill Format for India',
@@ -755,7 +755,7 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
     },
     introQuestion: 'How do I make a restaurant or catering bill format in India?',
     introAnswer:
-      'To create a restaurant or catering bill in India, open Invobill’s restaurant bill template, enter your outlet name, FSSAI number, and optional GSTIN, list ordered dishes or per-plate catering packages with quantities, apply optional 5% GST (2.5% CGST + 2.5% SGST) if registered, include a scannable UPI QR, and download a crisp PDF.',
+      'To create a restaurant or catering bill in India, open Navobill’s restaurant bill template, enter your outlet name, FSSAI number, and optional GSTIN, list ordered dishes or per-plate catering packages with quantities, apply optional 5% GST (2.5% CGST + 2.5% SGST) if registered, include a scannable UPI QR, and download a crisp PDF.',
     includedFields: [
       'Restaurant / cafe / caterer name, address, FSSAI & optional GSTIN',
       'Customer name, table/order reference & bill number',
@@ -786,7 +786,7 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
       {
         question: 'Can I split 5% restaurant GST into 2.5% CGST and 2.5% SGST?',
         answer:
-          'Yes. Set the tax rate to 5% and keep GST mode on CGST + SGST—Invobill automatically calculates 2.5% CGST and 2.5% SGST on your bill.',
+          'Yes. Set the tax rate to 5% and keep GST mode on CGST + SGST—Navobill automatically calculates 2.5% CGST and 2.5% SGST on your bill.',
       },
       {
         question: 'Can cloud kitchens, tiffin services, and party caterers use this format?',
@@ -851,7 +851,7 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
     meta: {
       path: '/templates/contractor-invoice',
       slug: 'contractor-invoice',
-      title: 'Free Contractor, Plumber & Electrician Bill | Invobill',
+      title: 'Free Contractor, Plumber & Electrician Bill | Navobill',
       description:
         'Create a clear contractor, plumber, electrician, or repair invoice in India with labour charges, material costs, and UPI QR. Download clean PDF free.',
       h1: 'Free Contractor, Plumber & Electrician Invoice Format',
@@ -870,7 +870,7 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
     },
     introQuestion: 'How do plumbers, electricians, and contractors make a clear bill?',
     introAnswer:
-      'A clear contractor or trade bill separates labour/service charges from spare parts and materials, lists the customer’s site address and job completion date, deducts any material advance already received, and includes a scannable UPI QR code. Invobill lets technicians generate and WhatsApp a clean PDF from their phone in under two minutes.',
+      'A clear contractor or trade bill separates labour/service charges from spare parts and materials, lists the customer’s site address and job completion date, deducts any material advance already received, and includes a scannable UPI QR code. Navobill lets technicians generate and WhatsApp a clean PDF from their phone in under two minutes.',
     includedFields: [
       'Contractor / technician name, phone number & service area',
       'Customer name, flat/site address & job bill number',
@@ -911,7 +911,7 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
       {
         question: 'Can I make this bill on my Android phone right at the job site?',
         answer:
-          'Yes. Invobill is mobile-first—open it in Chrome on your phone, fill in the job details, and share the PDF directly on WhatsApp without installing an app.',
+          'Yes. Navobill is mobile-first—open it in Chrome on your phone, fill in the job details, and share the PDF directly on WhatsApp without installing an app.',
       },
       {
         question: 'Can housing societies and corporate offices accept this invoice format?',
@@ -963,7 +963,7 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
     meta: {
       path: '/templates/transport-receipt',
       slug: 'transport-receipt',
-      title: 'Free Transport & Lorry Receipt (LR) Format | Invobill',
+      title: 'Free Transport & Lorry Receipt (LR) Format | Navobill',
       description:
         'Generate a transport, courier, or goods delivery receipt (LR) format online with consignor, consignee, vehicle/route notes, and freight charges. Free PDF.',
       h1: 'Free Transport & Lorry Receipt (LR) Format for India (PDF)',
@@ -1081,7 +1081,7 @@ export const FREE_TOOLS: FreeToolDefinition[] = [
     meta: {
       path: '/tools/gst-calculator',
       slug: 'gst-calculator',
-      title: 'Free Indian GST Calculator (CGST, SGST, IGST) | Invobill',
+      title: 'Free Indian GST Calculator (CGST, SGST, IGST) | Navobill',
       description:
         'Calculate exclusive or inclusive Indian GST instantly for 5%, 12%, 18%, and 28% slabs with automatic CGST+SGST or IGST split and Rupees in words. Free online.',
       h1: 'Free Indian GST Calculator (Exclusive & Inclusive CGST/SGST/IGST)',
@@ -1115,7 +1115,7 @@ export const FREE_TOOLS: FreeToolDefinition[] = [
       {
         title: 'Copy the summary or open directly in a GST Invoice',
         detail:
-          'Copy the itemized tax breakup and Indian-format Rupees in words, or launch Invobill’s free GST invoice generator to create a clean PDF.',
+          'Copy the itemized tax breakup and Indian-format Rupees in words, or launch Navobill’s free GST invoice generator to create a clean PDF.',
       },
     ],
     showGstNote: true,
@@ -1159,7 +1159,7 @@ export const FREE_TOOLS: FreeToolDefinition[] = [
     meta: {
       path: '/tools/amount-to-words',
       slug: 'amount-to-words',
-      title: 'Rupees Amount to Words Converter (Indian) | Invobill',
+      title: 'Rupees Amount to Words Converter (Indian) | Navobill',
       description:
         'Convert numbers to Indian Rupees in words (Thousands, Lakhs, Crores & Paise) for GST invoices, cheques, and rent receipts. Instant one-click copy, ₹0 free.',
       h1: 'Free Indian Rupees Amount to Words Converter (Lakhs & Crores)',
@@ -1215,9 +1215,9 @@ export const FREE_TOOLS: FreeToolDefinition[] = [
           'Ending the written amount with "Only" is standard Indian banking and invoicing practice so additional words or figures cannot be appended afterward.',
       },
       {
-        question: 'Does Invobill’s GST invoice template add Amount in Words automatically?',
+        question: 'Does Navobill’s GST invoice template add Amount in Words automatically?',
         answer:
-          'Yes. Invobill’s GST Invoice, Tax Invoice, Rent Receipt, and Payment Receipt templates automatically calculate and print Indian-format Amount in Words on exported PDFs.',
+          'Yes. Navobill’s GST Invoice, Tax Invoice, Rent Receipt, and Payment Receipt templates automatically calculate and print Indian-format Amount in Words on exported PDFs.',
       },
       {
         question: 'Is this converter free to use on mobile phones?',
@@ -1237,7 +1237,7 @@ export const FREE_TOOLS: FreeToolDefinition[] = [
     meta: {
       path: '/tools/upi-qr-generator',
       slug: 'upi-qr-generator',
-      title: 'Free UPI QR Code Generator (GPay, PhonePe) | Invobill',
+      title: 'Free UPI QR Code Generator (GPay, PhonePe) | Navobill',
       description:
         'Generate a scannable UPI payment QR code for Google Pay, PhonePe, Paytm, and BHIM with optional fixed ₹ amount and bill note. Free PNG download, no signup.',
       h1: 'Free UPI QR Code Generator for India (Instant PNG Download)',
@@ -1256,7 +1256,7 @@ export const FREE_TOOLS: FreeToolDefinition[] = [
     },
     introQuestion: 'How do I create a free UPI QR code with a fixed amount?',
     introAnswer:
-      'Enter your valid UPI ID (such as yourshop@okhdfcbank or phone@ybl), your business or personal payee name, an optional fixed amount in ₹, and an invoice or bill note. Invobill builds a standard NPCI upi://pay QR code right in your browser so customers can scan with Google Pay, PhonePe, Paytm, or BHIM—downloadable free as PNG.',
+      'Enter your valid UPI ID (such as yourshop@okhdfcbank or phone@ybl), your business or personal payee name, an optional fixed amount in ₹, and an invoice or bill note. Navobill builds a standard NPCI upi://pay QR code right in your browser so customers can scan with Google Pay, PhonePe, Paytm, or BHIM—downloadable free as PNG.',
     howItWorksSteps: [
       {
         title: 'Enter your UPI ID (VPA) and payee name',
@@ -1271,7 +1271,7 @@ export const FREE_TOOLS: FreeToolDefinition[] = [
       {
         title: 'Test-scan and download the crisp PNG QR code',
         detail:
-          'Scan the live preview with your own UPI app to verify your VPA spelling, then download the PNG to share on WhatsApp, print at your shop counter, or embed in an Invobill invoice.',
+          'Scan the live preview with your own UPI app to verify your VPA spelling, then download the PNG to share on WhatsApp, print at your shop counter, or embed in an Navobill invoice.',
       },
     ],
     showGstNote: false,
@@ -1283,9 +1283,9 @@ export const FREE_TOOLS: FreeToolDefinition[] = [
           'Yes. It generates a standard NPCI UPI 2.0 deep-link (upi://pay?pa=...&pn=...) recognized by major Indian UPI apps including GPay, PhonePe, Paytm, BHIM, and bank apps.',
       },
       {
-        question: 'Does Invobill charge any commission or transaction fee on UPI payments?',
+        question: 'Does Navobill charge any commission or transaction fee on UPI payments?',
         answer:
-          'No. Invobill does not process, hold, or touch your money—payments go directly from the payer’s UPI app to your own bank account linked to your UPI ID.',
+          'No. Navobill does not process, hold, or touch your money—payments go directly from the payer’s UPI app to your own bank account linked to your UPI ID.',
       },
       {
         question: 'Can I generate a QR code without a fixed amount for my shop counter?',
@@ -1315,7 +1315,7 @@ export const FREE_TOOLS: FreeToolDefinition[] = [
     meta: {
       path: '/tools/invoice-number-generator',
       slug: 'invoice-number-generator',
-      title: 'Free Invoice Number Generator (GST & FY) | Invobill',
+      title: 'Free Invoice Number Generator (GST & FY) | Navobill',
       description:
         'Generate clean, sequential Indian financial-year invoice numbers (up to 16 characters for GST format) with custom prefixes and one-click batch copy. Free.',
       h1: 'Free Invoice Number Generator for India (FY & GST-Ready Format)',
@@ -1349,7 +1349,7 @@ export const FREE_TOOLS: FreeToolDefinition[] = [
       {
         title: 'Copy a single invoice number or an entire sequential batch',
         detail:
-          'Copy the next number right into your Invobill invoice or copy up to 20 sequential numbers for your billing register or spreadsheet.',
+          'Copy the next number right into your Navobill invoice or copy up to 20 sequential numbers for your billing register or spreadsheet.',
       },
     ],
     showGstNote: true,
@@ -1386,7 +1386,7 @@ export const FREE_TOOLS: FreeToolDefinition[] = [
 
 export const TOOLS_HUB_FAQS: FaqEntry[] = [
   {
-    question: 'Are all Invobill billing and GST tools completely free?',
+    question: 'Are all Navobill billing and GST tools completely free?',
     answer:
       'Yes. You can use the GST Calculator, Indian Rupees Amount to Words Converter, UPI QR Code Generator, and Invoice Number Generator for ₹0 with no signup required.',
   },
@@ -1403,10 +1403,10 @@ export const TOOLS_HUB_FAQS: FaqEntry[] = [
   {
     question: 'Can I go straight from a calculator to making a clean PDF invoice?',
     answer:
-      'Yes. Every tool links directly into Invobill’s free online invoice generator and matching Indian templates (GST Invoice, Tax Invoice, Freelancer Invoice, and more).',
+      'Yes. Every tool links directly into Navobill’s free online invoice generator and matching Indian templates (GST Invoice, Tax Invoice, Freelancer Invoice, and more).',
   },
   {
-    question: 'Are Invobill’s calculators a substitute for a chartered accountant (CA)?',
+    question: 'Are Navobill’s calculators a substitute for a chartered accountant (CA)?',
     answer:
       'No. These tools automate everyday billing math and formatting for convenience. Always verify statutory GST slabs, HSN/SAC codes, and tax filings with a qualified CA.',
   },

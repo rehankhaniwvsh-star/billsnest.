@@ -336,7 +336,7 @@ export const SubmitRatingSchema = z
       .trim()
       .max(80, "Name cannot exceed 80 characters")
       .optional()
-      .default("Invobill User"),
+      .default("Navobill User"),
   })
   .strict();
 

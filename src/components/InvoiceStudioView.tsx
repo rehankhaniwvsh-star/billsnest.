@@ -63,7 +63,7 @@ type StudioMode = 'form' | 'customize';
 type FormTab = 'business' | 'customer' | 'details' | 'items';
 
 const THEME_SWATCHES = [
-  { name: 'Invobill Coral', hex: '#FF5238' },
+  { name: 'Navobill Coral', hex: '#FF5238' },
   { name: 'Warm Orange', hex: '#EA580C' },
   { name: 'Teal Studio', hex: '#0F766E' },
   { name: 'Slate Ink', hex: '#0F172A' },
@@ -138,7 +138,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
   const currentPlan = entitlements.effectivePlanId;
   const allowUpiQr = entitlements.features.upiQr;
   const enforceWatermark = entitlements.features.watermark;
-  const watermarkText = entitlements.features.watermarkText || `Made with ${brand.brandName || 'Invobill'}`;
+  const watermarkText = entitlements.features.watermarkText || `Made with ${brand.brandName || 'Navobill'}`;
   const allowHsnSac = entitlements.features.gstInvoice === 'full';
   const monthlyInvoiceCount = entitlements.invoicesUsedThisMonth;
   const isAtFreeMonthlyLimit = entitlements.blocked;
@@ -151,7 +151,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
     return (
       invoices[0] || {
         id: `inv-${Date.now()}`,
-        businessName: brand.brandName || 'Invobill Studio',
+        businessName: brand.brandName || 'Navobill Studio',
         businessEmail: brand.contactEmail || 'invobills@gmail.com',
         businessLogoLetter: brand.logoLetter || 'I',
         clientName: 'Customer Name',
@@ -171,11 +171,11 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
         notes: 'Thank you for your business.',
         bankDetails: brand.defaultBankDetails || {
           bankName: 'HDFC Bank Ltd',
-          accountName: brand.brandName || 'Invobill Studio',
+          accountName: brand.brandName || 'Navobill Studio',
           accountNumber: '50200084729103',
           routingCode: 'HDFC0001234',
           iban: 'IN50HDFC00012345020008472',
-          upiId: 'invobill@hdfcbank',
+          upiId: 'navobill@hdfcbank',
           paymentInstructions: 'Please include invoice number in wire transfer narration.',
         },
         items: [{ id: 'item-1', description: 'Web Design & Development', quantity: 1, rate: 25000 }],
@@ -469,14 +469,14 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
 
       await downloadInvoicePdf(
         invoice,
-        brand.brandName || 'Invobill',
+        brand.brandName || 'Navobill',
         printableCardRef.current,
         {
           allowUpiQr: authRes.entitlements.features.upiQr,
           enforceWatermark: authRes.entitlements.features.watermark,
           watermarkText:
             authRes.entitlements.features.watermarkText ||
-            `Made with ${brand.brandName || 'Invobill'}`,
+            `Made with ${brand.brandName || 'Navobill'}`,
           allowHsnSac: authRes.entitlements.features.gstInvoice === 'full',
         }
       );
@@ -508,12 +508,12 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
       }
 
       showToast(authRes.warning || 'Exporting high-DPI PNG...');
-      await downloadInvoicePng(invoice, brand.brandName || 'Invobill', {
+      await downloadInvoicePng(invoice, brand.brandName || 'Navobill', {
         allowUpiQr: authRes.entitlements.features.upiQr,
         enforceWatermark: authRes.entitlements.features.watermark,
         watermarkText:
           authRes.entitlements.features.watermarkText ||
-          `Made with ${brand.brandName || 'Invobill'}`,
+          `Made with ${brand.brandName || 'Navobill'}`,
         allowHsnSac: authRes.entitlements.features.gstInvoice === 'full',
       });
       showToast('PNG image downloaded!');
@@ -614,7 +614,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
             title="Return to Home"
           >
             <BrandLogo
-              brandName={brand.brandName || 'Invobill'}
+              brandName={brand.brandName || 'Navobill'}
               size="sm"
               showTagline={false}
             />
@@ -1469,7 +1469,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                             <input
                               type="text"
                               value={invoice.bankDetails?.accountName || ''}
-                              placeholder="Invobill Studio"
+                              placeholder="Navobill Studio"
                               onChange={(e) =>
                                 setInvoice((prev) => ({
                                   ...prev,
@@ -1540,7 +1540,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                               <input
                                 type="text"
                                 value={invoice.bankDetails?.upiId || ''}
-                                placeholder="invobill@hdfcbank"
+                                placeholder="navobill@hdfcbank"
                                 onChange={(e) =>
                                   setInvoice((prev) => ({
                                     ...prev,

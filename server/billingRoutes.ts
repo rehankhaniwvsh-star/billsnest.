@@ -281,10 +281,10 @@ export function createBillingRouter(): express.Router {
           period: cleanCycle === 'annual' ? 'yearly' : 'monthly',
           interval: 1,
           item: {
-            name: `Invobill ${pricing.plan.name} (${cleanCycle === 'annual' ? 'Annual' : 'Monthly'})`,
+            name: `Navobill ${pricing.plan.name} (${cleanCycle === 'annual' ? 'Annual' : 'Monthly'})`,
             amount: amountMinor,
             currency: cleanCurrency,
-            description: `Invobill ${pricing.plan.name} auto-renewing subscription`,
+            description: `Navobill ${pricing.plan.name} auto-renewing subscription`,
           },
           notes,
         });
@@ -429,7 +429,7 @@ export function createBillingRouter(): express.Router {
 
       const userId = fbUser?.uid || `cust_${razorpay_payment_id}`;
       const userEmail = fbUser?.email || String(customerEmail || '');
-      const userName = fbUser?.name || String(customerName || 'Invobill Customer');
+      const userName = fbUser?.name || String(customerName || 'Navobill Customer');
 
       const record = await billingStore.recordVerifiedSubscriptionPayment({
         userId,
@@ -723,7 +723,7 @@ export function createBillingRouter(): express.Router {
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader(
       'Content-Disposition',
-      `attachment; filename="invobill-transactions-${new Date().toISOString().slice(0, 10)}.csv"`
+      `attachment; filename="navobill-transactions-${new Date().toISOString().slice(0, 10)}.csv"`
     );
     res.send(lines.join('\n'));
   });

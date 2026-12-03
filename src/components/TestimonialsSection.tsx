@@ -64,7 +64,7 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
             </div>
 
             <h2 className="text-3xl sm:text-4xl font-extrabold text-[var(--foreground)] tracking-tight text-balance">
-              Feedback from real Invobill users
+              Feedback from real Navobill users
             </h2>
             <p className="text-[var(--muted-foreground)] text-sm sm:text-base">
               Verified stories submitted by freelancers and small businesses. Every submission is reviewed before publishing.
@@ -89,7 +89,7 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
               No published testimonials yet
             </p>
             <p className="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-              Have you used Invobill for your freelance or business invoices? Share your honest experience — real submissions appear here once approved.
+              Have you used Navobill for your freelance or business invoices? Share your honest experience — real submissions appear here once approved.
             </p>
             {onOpenAddTestimonial && (
               <div className="pt-2">
@@ -108,14 +108,16 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {combinedTestimonials.map((t) => {
               const cleanQuote = (t.quote || '')
-                .replace(/Invoiceify/g, 'Invobill')
-                .replace(/invoiceify/g, 'invobill')
-                .replace(/Ledgerly/g, 'Invobill')
-                .replace(/ledgerly/g, 'invobill')
-                .replace(/Billnest/g, 'Invobill')
-                .replace(/billnest/g, 'invobill')
-                .replace(/Billsnest/g, 'Invobill')
-                .replace(/billsnest/g, 'invobill');
+                .replace(/Invoiceify/g, 'Navobill')
+                .replace(/invoiceify/g, 'navobill')
+                .replace(/Ledgerly/g, 'Navobill')
+                .replace(/ledgerly/g, 'navobill')
+                .replace(/Billnest/g, 'Navobill')
+                .replace(/billnest/g, 'navobill')
+                .replace(/Billsnest/g, 'Navobill')
+                .replace(/billsnest/g, 'navobill')
+                .replace(/Invobill/g, 'Navobill')
+                .replace(/invobill(?!s@)/g, 'navobill');
 
               const attribution = [t.role, t.company].filter(Boolean).join(', ');
               const isAuthorOwner =
@@ -164,7 +166,7 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
                         {t.author}
                       </h4>
                       <p className="text-[11px] text-[var(--muted-foreground)] truncate">
-                        {attribution || 'Invobill User'}
+                        {attribution || 'Navobill User'}
                       </p>
                     </div>
                   </div>

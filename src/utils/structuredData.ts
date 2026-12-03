@@ -13,7 +13,7 @@ import {
   INSTAGRAM_URL,
   TOOL_FAQS,
   TOOLS_HUB_FAQS,
-  WHAT_IS_INVOBILL,
+  WHAT_IS_NAVOBILL,
   getBlogPostBySlug,
   getPageMetaForPath,
   getTemplateBySlug,
@@ -39,9 +39,9 @@ function buildOrganizationNode(baseUrl: string) {
     url: `${cleanBase}/`,
     logo: {
       '@type': 'ImageObject',
-      url: `${cleanBase}/assets/invobill_icon.png`,
+      url: `${cleanBase}/assets/navobill_icon.png`,
     },
-    description: WHAT_IS_INVOBILL,
+    description: WHAT_IS_NAVOBILL,
     email: CONTACT_EMAIL,
     founder: {
       '@type': 'Person',
@@ -66,7 +66,7 @@ function buildWebSiteNode(baseUrl: string) {
     '@id': `${cleanBase}/#website`,
     name: BRAND_NAME,
     url: `${cleanBase}/`,
-    description: WHAT_IS_INVOBILL,
+    description: WHAT_IS_NAVOBILL,
     inLanguage: 'en-IN',
     publisher: {
       '@id': `${cleanBase}/#organization`,
@@ -105,7 +105,7 @@ function buildSoftwareApplicationNode(baseUrl: string, pageUrl: string) {
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web, Android, iOS, Windows, macOS',
     url: pageUrl,
-    description: WHAT_IS_INVOBILL,
+    description: WHAT_IS_NAVOBILL,
     inLanguage: 'en-IN',
     isAccessibleForFree: true,
     offers: {
@@ -173,7 +173,7 @@ function buildHowToNode(
 
 /**
  * Builds the @graph JSON-LD structured data matching visible content for any
- * public indexable Invobill route. Returns null on private noindex routes and 404s.
+ * public indexable Navobill route. Returns null on private noindex routes and 404s.
  * Never emits AggregateRating or Review schema.
  */
 export function buildStructuredDataObject(
@@ -203,7 +203,7 @@ export function buildStructuredDataObject(
   if (normalized === '/' || normalized === '/pricing' || normalized === '/plans') {
     graph.push(buildSoftwareApplicationNode(cleanBase, toAbsoluteUrl(cleanBase, '/')));
     const howTo = buildHowToNode(
-      'How to create a free invoice in 3 steps on Invobill',
+      'How to create a free invoice in 3 steps on Navobill',
       'Create and download a clean PDF invoice in under two minutes with optional GST fields and UPI QR code.',
       HOME_HOW_TO_STEPS.map((s) => ({ title: s.title, text: s.body }))
     );

@@ -78,7 +78,7 @@ export const AdminNewsletterView: React.FC<AdminNewsletterViewProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `invobill-newsletter-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `navobill-newsletter-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -297,7 +297,7 @@ export const AdminNewsletterView: React.FC<AdminNewsletterViewProps> = ({
                 required
                 value={broadcastSubject}
                 onChange={(e) => setBroadcastSubject(e.target.value)}
-                placeholder="New GST Invoice Templates on Invobill"
+                placeholder="New GST Invoice Templates on Navobill"
                 className="w-full px-3 py-2 rounded-lg border border-neutral-200"
               />
             </div>

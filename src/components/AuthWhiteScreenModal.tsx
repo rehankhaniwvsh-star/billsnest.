@@ -69,7 +69,7 @@ export const AuthWhiteScreenModal: React.FC<AuthWhiteScreenModalProps> = ({
   required = false,
   onClose,
   onSuccessRedirectDashboard,
-  brandName = 'Invobill',
+  brandName = 'Navobill',
   tagline = 'Invoices, paid faster',
 }) => {
   const {

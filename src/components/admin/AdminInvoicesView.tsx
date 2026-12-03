@@ -67,7 +67,7 @@ export const AdminInvoicesView: React.FC<AdminInvoicesViewProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `invobill-invoices-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `navobill-invoices-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -97,7 +97,7 @@ export const AdminInvoicesView: React.FC<AdminInvoicesViewProps> = ({
           themeColor: '#FF5238',
           templateStyle: (inv.templateStyle as 'Modern' | 'Classic' | 'Minimal') || 'Modern',
           hideWatermark: true,
-          notes: 'Exported from Invobill Admin Panel',
+          notes: 'Exported from Navobill Admin Panel',
           items: inv.items.map((it, idx) => ({
             id: `it_${idx}`,
             description: it.description,

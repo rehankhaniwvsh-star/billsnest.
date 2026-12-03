@@ -126,7 +126,7 @@ export const DashboardModal: React.FC<DashboardModalProps> = ({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `invobill-accounting-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `navobill-accounting-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -204,7 +204,7 @@ export const DashboardModal: React.FC<DashboardModalProps> = ({
             </div>
             <div>
               <h2 className="font-bold text-base text-[var(--foreground)]">
-                {brand.brandName || 'Invobill'} Invoices Dashboard
+                {brand.brandName || 'Navobill'} Invoices Dashboard
               </h2>
               <p className="text-xs text-[var(--muted-foreground)]">
                 Manage existing invoices, track payments, filter statuses & themes

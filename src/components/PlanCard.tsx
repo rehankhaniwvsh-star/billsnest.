@@ -46,7 +46,7 @@ export const PlanCard: React.FC<PlanCardProps> = ({
             ? 'Unlimited invoices / month'
             : `Up to ${plan.limits.maxInvoicesPerMonth} invoices / month`,
           plan.features.watermark
-            ? `Small "${plan.features.watermarkText || 'Made with Invobill'}" PDF footer`
+            ? `Small "${plan.features.watermarkText || 'Made with Navobill'}" PDF footer`
             : 'No watermark on exported PDFs',
           plan.features.upiQr ? 'Scannable UPI QR & payment links' : 'No UPI QR or payment links',
         ];

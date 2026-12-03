@@ -364,7 +364,7 @@ export const AdminVisitorAnalyticsView: React.FC<AdminVisitorAnalyticsViewProps>
 
   const handleExportCsv = () => {
     downloadCsv(
-      `invobill-analytics-${daysRange}d.csv`,
+      `navobill-analytics-${daysRange}d.csv`,
       ['Timestamp', 'Event', 'Path', 'Source', 'Medium', 'Campaign', 'Country', 'City', 'Device', 'Browser', 'OS', 'TimeOnPageSec', 'SessionID'],
       scopedEvents.map((e) => [
         e.timestamp,

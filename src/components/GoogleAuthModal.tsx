@@ -104,7 +104,7 @@ export const GoogleAuthModal: React.FC<GoogleAuthModalProps> = ({
         {/* Brand-Level Google Header Banner */}
         <div className="p-6 sm:p-8 pb-6 border-b border-[var(--border)] bg-linear-to-b from-orange-500/5 to-transparent">
           <div className="flex items-center gap-3 mb-4">
-            {/* Dual Brand Integration (Invobill + Google) */}
+            {/* Dual Brand Integration (Navobill + Google) */}
             <div className="flex items-center gap-2">
               <div className="w-10 h-10 rounded-2xl bg-[var(--foreground)] text-[var(--background)] flex items-center justify-center font-black text-sm shadow-xs">
                 {brand.logoLetter || 'I'}
@@ -325,7 +325,7 @@ export const GoogleAuthModal: React.FC<GoogleAuthModalProps> = ({
               <span>Google Account Security & Data Privacy</span>
             </div>
             <p className="leading-relaxed">
-              To continue, Google will share your verified name, email address (<strong className="text-[var(--foreground)]">{email || defaultEmail}</strong>), and language preference with {brand.brandName || 'Invobill'}.
+              To continue, Google will share your verified name, email address (<strong className="text-[var(--foreground)]">{email || defaultEmail}</strong>), and language preference with {brand.brandName || 'Navobill'}.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px]">
               <button
@@ -333,7 +333,7 @@ export const GoogleAuthModal: React.FC<GoogleAuthModalProps> = ({
                 onClick={onOpenPrivacy}
                 className="text-orange-600 underline font-semibold hover:text-orange-700 cursor-pointer"
               >
-                Invobill Privacy Policy
+                Navobill Privacy Policy
               </button>
               <span>•</span>
               <button

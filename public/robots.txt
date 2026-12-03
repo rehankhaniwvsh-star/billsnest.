@@ -1,4 +1,4 @@
-# Robots.txt for Invobill (https://invobills.vercel.app)
+# Robots.txt for Navobill (https://navobill.vercel.app)
 # Explicitly allows major search engines and AI answer-engine crawlers.
 
 User-agent: Googlebot
@@ -28,4 +28,4 @@ Disallow: /dashboard
 Disallow: /account
 Disallow: /settings
 
-Sitemap: https://invobills.vercel.app/sitemap.xml
+Sitemap: https://navobill.vercel.app/sitemap.xml

@@ -25,7 +25,7 @@ import {
   GST_DISCLAIMER,
   INVOICE_TEMPLATES,
   InvoiceTemplateDefinition,
-  WHAT_IS_INVOBILL,
+  WHAT_IS_NAVOBILL,
   type FreeToolSlug,
 } from '../data/seoPages';
 import { DEFAULT_PLAN_RECORDS } from '../data/subscriptionPlans';
@@ -319,7 +319,7 @@ export const HomeAeoOverviewSection: React.FC<HomeAeoOverviewSectionProps> = ({
         ? `No credit card · ${freePlan.limits.maxInvoicesPerMonth}/mo`
         : 'No credit card';
     const exportSubtitle = freePlan.features.watermark
-      ? `Print-ready · small "${freePlan.features.watermarkText || 'Made with Invobill'}" footer`
+      ? `Print-ready · small "${freePlan.features.watermarkText || 'Made with Navobill'}" footer`
       : 'Clean, print-ready';
     const fieldsSubtitle = freePlan.features.upiQr
       ? 'Itemised rows & UPI QR'
@@ -374,16 +374,16 @@ export const HomeAeoOverviewSection: React.FC<HomeAeoOverviewSectionProps> = ({
             INTRO + SECTION 1: CONCRETE FACTS INCLUDED AT ₹0 (FEATURE GRID)
            ============================================================ */}
         <div className="py-10 sm:py-16 space-y-8 sm:space-y-10">
-          {/* Existing "What is Invobill?" editorial intro preserved intact */}
+          {/* Existing "What is Navobill?" editorial intro preserved intact */}
           <div className="max-w-3xl space-y-4">
             <p className="text-xs font-bold uppercase tracking-wider text-orange-700 dark:text-orange-400">
               Free Online Invoice Maker · India
             </p>
             <h2 className="text-[28px] sm:text-4xl font-extrabold tracking-tight leading-[1.15] text-[var(--foreground)] [text-wrap:balance]">
-              What is Invobill?
+              What is Navobill?
             </h2>
             <p className="text-base sm:text-lg text-[var(--muted-foreground)] leading-relaxed max-w-[65ch]">
-              {WHAT_IS_INVOBILL}
+              {WHAT_IS_NAVOBILL}
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
@@ -665,7 +665,7 @@ export const HomeAeoOverviewSection: React.FC<HomeAeoOverviewSectionProps> = ({
                     </div>
                     <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">
                       {freePlan.features.watermark
-                        ? 'Export straight from your browser (small Invobill footer on Free; zero watermark on Pro).'
+                        ? 'Export straight from your browser (small Navobill footer on Free; zero watermark on Pro).'
                         : 'Export a crisp A4 PDF or PNG directly from your browser and share on WhatsApp.'}
                     </p>
                   </div>

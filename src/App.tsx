@@ -112,15 +112,21 @@ function AppContent() {
         localStorage.getItem('ledgerly_cms_data_v1');
       if (saved) {
         const cleansedJson = saved
-          .replace(/Invoiceify/g, 'Invobill')
-          .replace(/invoiceify/g, 'invobill')
-          .replace(/Ledgerly/g, 'Invobill')
-          .replace(/ledgerly/g, 'invobill')
-          .replace(/Billnest/g, 'Invobill')
-          .replace(/billnest/g, 'invobill')
-          .replace(/Billsnest/g, 'Invobill')
-          .replace(/billsnest/g, 'invobill');
+          .replace(/Invoiceify/g, 'Navobill')
+          .replace(/invoiceify/g, 'navobill')
+          .replace(/Ledgerly/g, 'Navobill')
+          .replace(/ledgerly/g, 'navobill')
+          .replace(/Billnest/g, 'Navobill')
+          .replace(/billnest/g, 'navobill')
+          .replace(/Billsnest/g, 'Navobill')
+          .replace(/billsnest/g, 'navobill')
+          .replace(/Invobill/g, 'Navobill')
+          .replace(/invobills\.vercel\.app/g, 'navobill.vercel.app')
+          .replace(/invobill(?!s@)/g, 'navobill');
         const parsed: CmsContent = JSON.parse(cleansedJson);
+        if (parsed.brand && parsed.brand.logoLetter === 'I') {
+          parsed.brand.logoLetter = 'N';
+        }
         if (parsed.about?.stats?.[1]?.label === 'Locked features') {
           parsed.hero.eyebrow = defaultCmsContent.hero.eyebrow;
           parsed.about = defaultCmsContent.about;
@@ -162,14 +168,17 @@ function AppContent() {
         localStorage.getItem('ledgerly_invoices_data_v1');
       if (saved) {
         const cleansedJson = saved
-          .replace(/Invoiceify/g, 'Invobill')
-          .replace(/invoiceify/g, 'invobill')
-          .replace(/Ledgerly/g, 'Invobill')
-          .replace(/ledgerly/g, 'invobill')
-          .replace(/Billnest/g, 'Invobill')
-          .replace(/billnest/g, 'invobill')
-          .replace(/Billsnest/g, 'Invobill')
-          .replace(/billsnest/g, 'invobill');
+          .replace(/Invoiceify/g, 'Navobill')
+          .replace(/invoiceify/g, 'navobill')
+          .replace(/Ledgerly/g, 'Navobill')
+          .replace(/ledgerly/g, 'navobill')
+          .replace(/Billnest/g, 'Navobill')
+          .replace(/billnest/g, 'navobill')
+          .replace(/Billsnest/g, 'Navobill')
+          .replace(/billsnest/g, 'navobill')
+          .replace(/Invobill/g, 'Navobill')
+          .replace(/invobills\.vercel\.app/g, 'navobill.vercel.app')
+          .replace(/invobill(?!s@)/g, 'navobill');
         const parsed: InvoiceData[] = JSON.parse(cleansedJson);
         return parsed;
       }
@@ -478,7 +487,7 @@ function AppContent() {
       clientEmail: inv.clientEmail,
       amountMajor: grandTotal,
       currency: inv.currency === '$' ? 'USD' : 'INR',
-      businessName: inv.businessName || cms.brand.brandName || 'Invobill',
+      businessName: inv.businessName || cms.brand.brandName || 'Navobill',
       onPaymentVerified: () => {
         handleUpdateInvoiceStatus(inv.id || inv.invoiceNumber, 'Paid');
       },

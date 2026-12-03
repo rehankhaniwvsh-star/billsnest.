@@ -70,7 +70,10 @@ function loadSafeCmsContent(): CmsContent {
   try {
     const saved = localStorage.getItem(LOCAL_STORAGE_CMS_KEY);
     if (saved) {
-      const parsed = JSON.parse(saved);
+      const cleansed = saved
+        .replace(/Invobill/g, 'Navobill')
+        .replace(/invobills\.vercel\.app/g, 'navobill.vercel.app');
+      const parsed = JSON.parse(cleansed);
       if (parsed && typeof parsed === 'object') {
         return {
           ...defaultCmsContent,

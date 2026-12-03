@@ -76,16 +76,29 @@ export default async function handler(req: VercelApiRequest, res: VercelApiRespo
       key_id: keyId,
     });
   } catch (error: any) {
+    const keyMode = keyId.startsWith('rzp_live_')
+      ? 'live (rzp_live_)'
+      : keyId.startsWith('rzp_test_')
+      ? 'test (rzp_test_)'
+      : 'custom';
+    const rawDesc = String(error?.error?.description || error?.message || '');
     if (error?.statusCode === 401) {
       return res.status(401).json({
         success: false,
-        error: 'Razorpay authentication failed. Check RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET.',
+        error: `Razorpay rejected your ${keyMode} API keys. Check RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in Vercel and redeploy.`,
         code: 'RAZORPAY_AUTH_FAILED',
+      });
+    }
+    if (rawDesc.toLowerCase().includes('access denied')) {
+      return res.status(400).json({
+        success: false,
+        error: `Razorpay returned "Access Denied" for your ${keyMode} key. Verify KYC/Live activation (or test with rzp_test_ keys) and redeploy Vercel after changing env vars.`,
+        code: 'RAZORPAY_ACCESS_DENIED',
       });
     }
     return res.status(500).json({
       success: false,
-      error: error?.error?.description || error?.message || 'Unable to create Razorpay order.',
+      error: rawDesc || 'Unable to create Razorpay order.',
       code: 'RAZORPAY_ORDER_FAILED',
     });
   }

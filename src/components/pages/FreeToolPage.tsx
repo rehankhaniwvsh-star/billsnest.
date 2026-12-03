@@ -500,7 +500,7 @@ const UpiQrGeneratorWidget: React.FC = () => {
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
-    link.download = `${safeName || 'invobill'}-upi-qr.png`;
+    link.download = `${safeName || 'navobill'}-upi-qr.png`;
     link.click();
   };
 

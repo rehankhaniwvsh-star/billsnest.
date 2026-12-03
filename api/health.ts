@@ -15,7 +15,7 @@ export default function handler(_req: VercelApiRequest, res: VercelApiResponse) 
 
   return res.status(200).json({
     status: 'ok',
-    service: 'Invobill Serverless API',
+    service: 'Navobill Serverless API',
     timestamp: new Date().toISOString(),
     razorpay: {
       configured: Boolean(keyId && hasSecret),

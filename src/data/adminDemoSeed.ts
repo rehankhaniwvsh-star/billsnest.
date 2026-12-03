@@ -54,7 +54,7 @@ export function buildDefaultTemplates(): ManagedTemplateRecord[] {
       id: 'tpl_modern_coral',
       name: 'Modern Coral',
       slug: 'modern',
-      description: 'Invobill signature editorial layout with bold coral header accents.',
+      description: 'Navobill signature editorial layout with bold coral header accents.',
       category: 'Freelancers',
       tier: 'free',
       enabled: true,
@@ -129,16 +129,16 @@ export function buildDefaultSeoPages(): SeoPageRecord[] {
     {
       id: 'seo_home',
       path: '/',
-      title: 'Invobill — Free GST Invoice Generator & UPI QR Billing for Freelancers',
+      title: 'Navobill — Free GST Invoice Generator & UPI QR Billing for Freelancers',
       metaDescription:
         'Create clean, GST-ready PDF invoices with scannable UPI QR codes in seconds. Built in Hyderabad for Indian freelancers, creators, and small businesses.',
-      ogImage: 'https://invobills.vercel.app/api/og/home.svg',
-      canonicalUrl: 'https://invobills.vercel.app/',
+      ogImage: 'https://navobill.vercel.app/api/og/home.svg',
+      canonicalUrl: 'https://navobill.vercel.app/',
       jsonLd: JSON.stringify(
         {
           '@context': 'https://schema.org',
           '@type': 'SoftwareApplication',
-          name: 'Invobill',
+          name: 'Navobill',
           applicationCategory: 'BusinessApplication',
           operatingSystem: 'Web',
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
@@ -151,16 +151,16 @@ export function buildDefaultSeoPages(): SeoPageRecord[] {
     {
       id: 'seo_pricing',
       path: '/pricing',
-      title: 'Pricing — Free, Pro & Business Plans | Invobill',
+      title: 'Pricing — Free, Pro & Business Plans | Navobill',
       metaDescription:
         'Start free with 15 invoices/month or upgrade to Pro (₹149/mo) for unlimited clients, HSN/SAC GST invoices, UPI QR codes, and zero watermark.',
-      ogImage: 'https://invobills.vercel.app/api/og/pricing.svg',
-      canonicalUrl: 'https://invobills.vercel.app/pricing',
+      ogImage: 'https://navobill.vercel.app/api/og/pricing.svg',
+      canonicalUrl: 'https://navobill.vercel.app/pricing',
       jsonLd: JSON.stringify(
         {
           '@context': 'https://schema.org',
           '@type': 'Product',
-          name: 'Invobill Pro',
+          name: 'Navobill Pro',
           offers: { '@type': 'Offer', price: '149', priceCurrency: 'INR' },
         },
         null,
@@ -171,11 +171,11 @@ export function buildDefaultSeoPages(): SeoPageRecord[] {
     {
       id: 'seo_gst_generator',
       path: '/gst-invoice-generator',
-      title: 'Free GST Invoice Generator India (CGST, SGST, IGST + HSN) | Invobill',
+      title: 'Free GST Invoice Generator India (CGST, SGST, IGST + HSN) | Navobill',
       metaDescription:
         'Generate compliant Indian GST tax invoices with automatic CGST, SGST, and IGST breakdowns, HSN/SAC codes, and instant PDF export.',
-      ogImage: 'https://invobills.vercel.app/api/og/gst-invoice-generator.svg',
-      canonicalUrl: 'https://invobills.vercel.app/gst-invoice-generator',
+      ogImage: 'https://navobill.vercel.app/api/og/gst-invoice-generator.svg',
+      canonicalUrl: 'https://navobill.vercel.app/gst-invoice-generator',
       jsonLd: JSON.stringify(
         {
           '@context': 'https://schema.org',
@@ -190,16 +190,16 @@ export function buildDefaultSeoPages(): SeoPageRecord[] {
     {
       id: 'seo_templates',
       path: '/templates',
-      title: 'Free Professional Invoice Templates (PDF & GST Ready) | Invobill',
+      title: 'Free Professional Invoice Templates (PDF & GST Ready) | Navobill',
       metaDescription:
         'Browse clean paper invoice templates for freelancers, web designers, consultants, and Indian agencies. Customize colours, logo, and download PDF.',
-      ogImage: 'https://invobills.vercel.app/api/og/templates.svg',
-      canonicalUrl: 'https://invobills.vercel.app/templates',
+      ogImage: 'https://navobill.vercel.app/api/og/templates.svg',
+      canonicalUrl: 'https://navobill.vercel.app/templates',
       jsonLd: JSON.stringify(
         {
           '@context': 'https://schema.org',
           '@type': 'CollectionPage',
-          name: 'Invobill Invoice Templates',
+          name: 'Navobill Invoice Templates',
         },
         null,
         2
@@ -220,7 +220,7 @@ export function buildDefaultSeoGlobal(): SeoGlobalConfig {
       'Disallow: /admin/*',
       'Disallow: /api/',
       '',
-      'Sitemap: https://invobills.vercel.app/sitemap.xml',
+      'Sitemap: https://navobill.vercel.app/sitemap.xml',
     ].join('\n'),
     redirects: [],
     lastSitemapGeneratedAt: '',
@@ -235,7 +235,7 @@ export function buildDefaultNotifications(): NotificationsConfig {
     id: 'notifications',
     banner: {
       enabled: false,
-      text: 'New: Instant UPI QR codes & full HSN/SAC GST invoices are now live on Invobill Pro — try free for 7 days.',
+      text: 'New: Instant UPI QR codes & full HSN/SAC GST invoices are now live on Navobill Pro — try free for 7 days.',
       ctaLabel: 'Start 7-Day Trial',
       ctaUrl: '/pricing',
       tone: 'accent',
@@ -245,24 +245,24 @@ export function buildDefaultNotifications(): NotificationsConfig {
       {
         id: 'welcome',
         name: 'Welcome Email',
-        subject: 'Welcome to Invobill — Create your first GST invoice in 30 seconds',
-        body: 'Hi {{name}},\n\nWelcome to Invobill! Your account ({{email}}) is ready on the {{planName}} plan.\n\nStart creating clean PDF invoices right away at https://invobills.vercel.app.\n\nWarm regards,\nSam · Invobill (Hyderabad, India)',
+        subject: 'Welcome to Navobill — Create your first GST invoice in 30 seconds',
+        body: 'Hi {{name}},\n\nWelcome to Navobill! Your account ({{email}}) is ready on the {{planName}} plan.\n\nStart creating clean PDF invoices right away at https://navobill.vercel.app.\n\nWarm regards,\nSam · Navobill (Hyderabad, India)',
         variables: ['{{name}}', '{{email}}', '{{planName}}'],
         updatedAt: now,
       },
       {
         id: 'receipt',
         name: 'Payment Receipt Email',
-        subject: 'GST Receipt {{receiptNumber}} — Invobill {{planName}} Plan',
-        body: 'Hi {{name}},\n\nThank you for upgrading to Invobill {{planName}} ({{billingCycle}}).\n\nReceipt No: {{receiptNumber}}\nAmount Paid: {{amount}} (incl. GST)\nPayment ID: {{paymentId}}\n\nYou can re-download your GST receipt anytime inside your billing settings.\n\nTeam Invobill',
+        subject: 'GST Receipt {{receiptNumber}} — Navobill {{planName}} Plan',
+        body: 'Hi {{name}},\n\nThank you for upgrading to Navobill {{planName}} ({{billingCycle}}).\n\nReceipt No: {{receiptNumber}}\nAmount Paid: {{amount}} (incl. GST)\nPayment ID: {{paymentId}}\n\nYou can re-download your GST receipt anytime inside your billing settings.\n\nTeam Navobill',
         variables: ['{{name}}', '{{planName}}', '{{billingCycle}}', '{{receiptNumber}}', '{{amount}}', '{{paymentId}}'],
         updatedAt: now,
       },
       {
         id: 'reset',
         name: 'Password Reset Email',
-        subject: 'Reset your Invobill password',
-        body: 'Hi {{name}},\n\nWe received a request to reset the password for {{email}}.\n\nUse this secure link within 30 minutes: {{resetLink}}\n\nIf you did not request this, you can safely ignore this message.\n\nInvobill Security',
+        subject: 'Reset your Navobill password',
+        body: 'Hi {{name}},\n\nWe received a request to reset the password for {{email}}.\n\nUse this secure link within 30 minutes: {{resetLink}}\n\nIf you did not request this, you can safely ignore this message.\n\nNavobill Security',
         variables: ['{{name}}', '{{email}}', '{{resetLink}}'],
         updatedAt: now,
       },
@@ -286,7 +286,7 @@ export function buildDefaultFeatureFlags(): FeatureFlagsConfig {
   return {
     id: 'feature_flags',
     maintenanceMode: false,
-    maintenanceTitle: 'Invobill is undergoing scheduled maintenance',
+    maintenanceTitle: 'Navobill is undergoing scheduled maintenance',
     maintenanceMessage:
       'We are upgrading our PDF export and GST billing servers. Your saved invoices and account data are completely safe — we will be back online shortly.',
     maintenanceEta: 'Back within 15 minutes',
@@ -308,7 +308,7 @@ export function buildDefaultFeatureFlags(): FeatureFlagsConfig {
       {
         key: 'free_pdf_watermark',
         label: 'Free Plan PDF Watermark',
-        description: 'Stamp subtle "Made with Invobill" footer on PDFs exported by Free users.',
+        description: 'Stamp subtle "Made with Navobill" footer on PDFs exported by Free users.',
         enabled: true,
         category: 'billing',
       },
@@ -1265,7 +1265,7 @@ export function generateDemoAdminOpsDataset(): AdminOpsDataset {
       email: 'vikram@keraladev.io',
       subject: 'UPI QR scanner worked smoothly on GPay & PhonePe',
       message:
-        'Just wanted to say thanks — clients are paying 3x faster since we switched to Invobill Pro with UPI QR on the PDF.',
+        'Just wanted to say thanks — clients are paying 3x faster since we switched to Navobill Pro with UPI QR on the PDF.',
       status: 'resolved',
       priority: 'normal',
       tags: ['feedback', 'upi-qr'],
@@ -1309,7 +1309,7 @@ export function generateDemoAdminOpsDataset(): AdminOpsDataset {
     },
     {
       id: 'alog_03',
-      email: 'ananya@invobill.app',
+      email: 'ananya@navobill.app',
       role: 'admin',
       method: 'google_oauth',
       ipHash: 'iph_adm_blr_03',

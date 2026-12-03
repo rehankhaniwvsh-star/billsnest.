@@ -43,7 +43,7 @@ export default async function handler(req: VercelApiRequest, res: VercelApiRespo
 
     const rating = Number(parsedBody.rating);
     const message = String(parsedBody.message || '').trim();
-    const authorName = String(parsedBody.authorName || '').trim() || 'Invobill User';
+    const authorName = String(parsedBody.authorName || '').trim() || 'Navobill User';
 
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       return res.status(400).json({

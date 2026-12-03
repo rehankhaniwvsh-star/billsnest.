@@ -21,7 +21,7 @@ import {
   LAST_UPDATED_DISPLAY,
   LAST_UPDATED_ISO,
   TOOLS_HUB_FAQS,
-  WHAT_IS_INVOBILL,
+  WHAT_IS_NAVOBILL,
 } from '../../data/seoPages';
 
 interface ToolsHubPageProps {
@@ -98,7 +98,7 @@ export const ToolsHubPage: React.FC<ToolsHubPageProps> = ({ onNavigate }) => {
               </span>
             </div>
             <p className="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
-              {WHAT_IS_INVOBILL} Use these fast, browser-only Indian billing calculators and generators alongside our invoice builder—zero login walls and zero data uploaded.
+              {WHAT_IS_NAVOBILL} Use these fast, browser-only Indian billing calculators and generators alongside our invoice builder—zero login walls and zero data uploaded.
             </p>
           </div>
         </div>
@@ -172,7 +172,7 @@ export const ToolsHubPage: React.FC<ToolsHubPageProps> = ({ onNavigate }) => {
                 Need a complete Indian invoice PDF with GST, Amount in Words &amp; UPI QR?
               </h2>
               <p className="text-xs sm:text-sm text-[var(--muted-foreground)]">
-                All four utilities are already built right into Invobill’s free online invoice generator and 15 ready-made templates.
+                All four utilities are already built right into Navobill’s free online invoice generator and 15 ready-made templates.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">

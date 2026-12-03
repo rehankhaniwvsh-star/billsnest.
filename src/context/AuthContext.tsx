@@ -84,7 +84,7 @@ function buildAccountFromFirebaseUser(
   existingRemote: UserAccount | null
 ): UserAccount {
   const email = fbUser.email || existingRemote?.email || '';
-  const fallbackName = email ? email.split('@')[0] : 'Invobill User';
+  const fallbackName = email ? email.split('@')[0] : 'Navobill User';
   const name = existingRemote?.name || fbUser.displayName || fallbackName;
   const now = new Date().toISOString();
   const provider = detectProvider(fbUser);
@@ -316,7 +316,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode; onAuthSuccess?:
     }
 
     const now = new Date().toISOString();
-    const cleanName = input.name.trim().slice(0, 120) || fbUser.displayName || 'Invobill User';
+    const cleanName = input.name.trim().slice(0, 120) || fbUser.displayName || 'Navobill User';
     const cleanCompany = input.companyName.trim().slice(0, 120) || `${cleanName} Studio`;
     const cleanRole = (input.role || '').trim().slice(0, 80);
 

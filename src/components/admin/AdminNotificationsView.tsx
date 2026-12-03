@@ -125,7 +125,7 @@ export const AdminNotificationsView: React.FC<AdminNotificationsViewProps> = ({
             <Megaphone className="w-4 h-4 text-[#FF5238]" />
             <div>
               <h3 className="text-sm font-bold text-neutral-900">Public Site Announcement Banner</h3>
-              <p className="text-neutral-500">Displayed at the top of public Invobill pages.</p>
+              <p className="text-neutral-500">Displayed at the top of public Navobill pages.</p>
             </div>
           </div>
           <label className="inline-flex items-center gap-2 font-semibold text-neutral-800 cursor-pointer">
@@ -174,7 +174,7 @@ export const AdminNotificationsView: React.FC<AdminNotificationsViewProps> = ({
               onChange={(e) => setBanner({ ...banner, tone: e.target.value as any })}
               className="w-full px-3 py-2 rounded-lg border border-neutral-200 bg-white"
             >
-              <option value="accent">Invobill Accent (#FF5238)</option>
+              <option value="accent">Navobill Accent (#FF5238)</option>
               <option value="neutral">Charcoal (#171717)</option>
               <option value="emerald">Emerald</option>
               <option value="amber">Amber</option>
@@ -310,7 +310,7 @@ export const AdminNotificationsView: React.FC<AdminNotificationsViewProps> = ({
                 required
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                placeholder="Important update from Invobill"
+                placeholder="Important update from Navobill"
                 className="w-full px-3 py-2 rounded-lg border border-neutral-200"
               />
             </div>

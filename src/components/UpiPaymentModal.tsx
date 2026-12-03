@@ -59,7 +59,7 @@ export const UpiPaymentModal: React.FC<UpiPaymentModalProps> = ({
 
   const upiUri = buildUpiUri({
     upiId: activeUpiId || 'merchant@upi',
-    payeeName: payeeName || 'Invobill Merchant',
+    payeeName: payeeName || 'Navobill Merchant',
     amount,
     currency,
     invoiceNumber,
@@ -170,7 +170,7 @@ export const UpiPaymentModal: React.FC<UpiPaymentModalProps> = ({
                 Payee
               </span>
               <span className="text-xs font-bold text-[var(--foreground)] truncate max-w-[160px] block">
-                {payeeName || 'Invobill Studio'}
+                {payeeName || 'Navobill Studio'}
               </span>
             </div>
           </div>

@@ -563,7 +563,7 @@ class AdminOpsStore {
 
     const newUser: ManagedUserRecord = {
       id: input.id,
-      name: input.name || cleanEmail.split('@')[0] || 'Invobill User',
+      name: input.name || cleanEmail.split('@')[0] || 'Navobill User',
       email: cleanEmail,
       signupDate: now,
       planId: 'free',

@@ -17,7 +17,7 @@ export const AdminAuthModal: React.FC<AdminAuthModalProps> = ({
   onClose,
   onSuccess,
   correctPin,
-  brandName = 'Invobill',
+  brandName = 'Navobill',
 }) => {
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');

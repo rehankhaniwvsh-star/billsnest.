@@ -37,7 +37,7 @@ export interface SubscriptionPlanDefinition {
 }
 
 /**
- * Default seeded PlanRecords matching Invobill's EXISTING (OLD) pricing
+ * Default seeded PlanRecords matching Navobill's EXISTING (OLD) pricing
  * (Free ₹0, Pro ₹149/mo or ₹1,499/yr, Business ₹499/mo or ₹4,999/yr)
  * paired with Module 4 limits & feature flags (all live-editable from Admin UI).
  */
@@ -64,7 +64,7 @@ export const DEFAULT_PLAN_RECORDS: PlanRecord[] = [
     },
     features: {
       watermark: true,
-      watermarkText: 'Made with Invobill',
+      watermarkText: 'Made with Navobill',
       logo: true,
       signature: false,
       customColors: false,
@@ -81,7 +81,7 @@ export const DEFAULT_PLAN_RECORDS: PlanRecord[] = [
     highlights: [
       'Up to 15 invoices / month',
       '3 basic templates',
-      'Small "Made with Invobill" PDF footer',
+      'Small "Made with Navobill" PDF footer',
       'Logo upload only (no signature or custom colours)',
       'Basic GST invoices (no HSN/SAC codes)',
       'Save up to 10 clients & items · 30-day cloud history',
@@ -277,9 +277,9 @@ export function buildComparisonRowsFromPlans(plans: PlanRecord[]): ComparisonRow
     },
     {
       label: 'Watermark on PDF',
-      free: free.features.watermark ? `Small "${free.features.watermarkText || 'Made with Invobill'}"` : 'None',
-      pro: pro.features.watermark ? `Small "${pro.features.watermarkText || 'Made with Invobill'}"` : 'None',
-      business: biz.features.watermark ? `Small "${biz.features.watermarkText || 'Made with Invobill'}"` : 'None',
+      free: free.features.watermark ? `Small "${free.features.watermarkText || 'Made with Navobill'}"` : 'None',
+      pro: pro.features.watermark ? `Small "${pro.features.watermarkText || 'Made with Navobill'}"` : 'None',
+      business: biz.features.watermark ? `Small "${biz.features.watermarkText || 'Made with Navobill'}"` : 'None',
     },
     {
       label: 'Logo, signature & colours',

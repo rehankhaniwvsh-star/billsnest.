@@ -19,7 +19,7 @@ import {
   InvoiceTemplateDefinition,
   LAST_UPDATED_DISPLAY,
   LAST_UPDATED_ISO,
-  WHAT_IS_INVOBILL,
+  WHAT_IS_NAVOBILL,
 } from '../../data/seoPages';
 import { formatAmountInWords } from '../../utils/indianAmountWords';
 import type { GstTaxMode } from '../../types';
@@ -146,7 +146,7 @@ export const InvoiceTemplatePage: React.FC<InvoiceTemplatePageProps> = ({
               </div>
 
               <p className="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
-                {WHAT_IS_INVOBILL}
+                {WHAT_IS_NAVOBILL}
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">

@@ -9,8 +9,8 @@ import {
 
 export { FREE_TOOLS, TOOLS_HUB_FAQS, type FreeToolDefinition, type FreeToolSlug };
 
-export const DEFAULT_SITE_URL = 'https://invobills.vercel.app';
-export const BRAND_NAME = 'Invobill';
+export const DEFAULT_SITE_URL = 'https://navobill.vercel.app';
+export const BRAND_NAME = 'Navobill';
 export const BRAND_TAGLINE = 'Invoices, paid faster';
 export const FOUNDER_NAME = 'Sam';
 export const FOUNDER_ROLE = 'Founder & Digital Creator';
@@ -19,19 +19,19 @@ export const BUSINESS_REGION = 'Telangana';
 export const BUSINESS_COUNTRY = 'IN';
 export const BUSINESS_LOCATION = 'Hyderabad, Telangana, India';
 export const CONTACT_EMAIL = 'invobills@gmail.com';
-export const INSTAGRAM_HANDLE = 'invobill.official';
-export const INSTAGRAM_URL = 'https://www.instagram.com/invobill.official/';
+export const INSTAGRAM_HANDLE = 'navobill.official';
+export const INSTAGRAM_URL = 'https://www.instagram.com/navobill.official/';
 export const LAST_UPDATED_ISO = '2026-11-29';
 export const LAST_UPDATED_DISPLAY = 'November 29, 2026';
 
-export const WHAT_IS_INVOBILL =
-  'Invobill is a free online invoice generator for freelancers, tutors, tailors, photographers, home bakers, and small businesses in India. You can create branded invoices, add optional GST fields and UPI QR codes, and download clean PDF bills with no signup and no watermark.';
+export const WHAT_IS_NAVOBILL =
+  'Navobill is a free online invoice generator for freelancers, tutors, tailors, photographers, home bakers, and small businesses in India. You can create branded invoices, add optional GST fields and UPI QR codes, and download clean PDF bills with no signup and no watermark.';
 
 export const FOUNDER_ORIGIN_STORY =
-  'Invobill was created in Hyderabad by Sam (Founder & Digital Creator) after seeing how many Indian freelancers, boutique tailors, home bakers, photographers, and tutors struggled with bloated accounting apps just to send one clean bill on WhatsApp. The goal was straightforward: build a fast, mobile-first invoice generator where anyone can create a branded PDF in under two minutes with zero forced signup and honest, transparent pricing.';
+  'Navobill was created in Hyderabad by Sam (Founder & Digital Creator) after seeing how many Indian freelancers, boutique tailors, home bakers, photographers, and tutors struggled with bloated accounting apps just to send one clean bill on WhatsApp. The goal was straightforward: build a fast, mobile-first invoice generator where anyone can create a branded PDF in under two minutes with zero forced signup and honest, transparent pricing.';
 
 export const GST_DISCLAIMER =
-  'General information only: Invobill provides editable invoice formats and optional tax calculation fields, not tax or legal advice. Please confirm GST invoicing rules, HSN/SAC codes, and filing requirements for your business with a qualified chartered accountant (CA).';
+  'General information only: Navobill provides editable invoice formats and optional tax calculation fields, not tax or legal advice. Please confirm GST invoicing rules, HSN/SAC codes, and filing requirements for your business with a qualified chartered accountant (CA).';
 
 export const HOME_HOW_TO_STEPS = [
   {
@@ -144,7 +144,7 @@ export const COMPARE_ROWS: ComparisonRow[] = [
   },
   {
     criterion: 'PDF watermark / branding',
-    invobill: 'Small "Made with Invobill" footer on Free plan (optional); zero watermark on Pro & Business',
+    invobill: 'Small "Made with Navobill" footer on Free plan (optional); zero watermark on Pro & Business',
     vyapar: 'Paid plans remove app branding / unlock custom themes [VERIFY]',
     zohoInvoice: 'Clean customizable templates; check free-tier footer rules [VERIFY]',
     refrens: 'Branding removal tied to paid tiers [VERIFY]',
@@ -188,27 +188,27 @@ export const COMPARE_ROWS: ComparisonRow[] = [
 
 export const COMPARE_FAQS: FaqEntry[] = [
   {
-    question: 'When should I choose Invobill over Vyapar, Zoho Invoice, or Refrens?',
+    question: 'When should I choose Navobill over Vyapar, Zoho Invoice, or Refrens?',
     answer:
-      'Choose Invobill if you want to create and download a clean Indian PDF or PNG invoice straight from your phone or laptop browser in under two minutes without mandatory signup, app installs, or complex accounting menus.',
+      'Choose Navobill if you want to create and download a clean Indian PDF or PNG invoice straight from your phone or laptop browser in under two minutes without mandatory signup, app installs, or complex accounting menus.',
   },
   {
-    question: 'When might Vyapar or Zoho Books be a better fit than Invobill?',
+    question: 'When might Vyapar or Zoho Books be a better fit than Navobill?',
     answer:
       'If your shop needs barcode inventory stock management, purchase order tracking, e-way bills, or direct GSTR-1/GSTR-3B filing reports, dedicated accounting software like Vyapar or Zoho Books (with guidance from your CA) is built for those workflows.',
   },
   {
     question: 'Why are some competitor cells marked [VERIFY] on this page?',
     answer:
-      'Competitor pricing, free invoice caps, and tier rules change frequently. Rather than guessing or publishing outdated claims, Invobill transparently marks third-party details with [VERIFY] so you can check each vendor’s official pricing page before deciding.',
+      'Competitor pricing, free invoice caps, and tier rules change frequently. Rather than guessing or publishing outdated claims, Navobill transparently marks third-party details with [VERIFY] so you can check each vendor’s official pricing page before deciding.',
   },
   {
-    question: 'Does Invobill support Indian GST invoices with CGST, SGST, IGST, and HSN/SAC?',
+    question: 'Does Navobill support Indian GST invoices with CGST, SGST, IGST, and HSN/SAC?',
     answer:
-      'Yes. Invobill’s GST invoice template and builder support Supplier & Client GSTIN, Place of Supply, per-item HSN/SAC codes, intra-state CGST + SGST or inter-state IGST tax breakup, and Indian-format Amount in Words (Lakhs/Crores).',
+      'Yes. Navobill’s GST invoice template and builder support Supplier & Client GSTIN, Place of Supply, per-item HSN/SAC codes, intra-state CGST + SGST or inter-state IGST tax breakup, and Indian-format Amount in Words (Lakhs/Crores).',
   },
   {
-    question: 'Is Invobill free to test before upgrading?',
+    question: 'Is Navobill free to test before upgrading?',
     answer:
       'Yes. You can open the invoice generator immediately with no signup, test templates, and use the ₹0 Free plan (up to 10 invoices/month). Paid plans (Pro ₹149/mo, Business ₹499/mo) are completely optional.',
   },
@@ -216,29 +216,29 @@ export const COMPARE_FAQS: FaqEntry[] = [
 
 export const HOME_FAQS: FaqEntry[] = [
   {
-    question: 'Is Invobill really free?',
+    question: 'Is Navobill really free?',
     answer:
-      'Yes. You can create, preview, and download clean PDF and PNG invoices on Invobill for ₹0 with no credit card required. Optional paid plans exist only if you later want multi-device cloud sync or advanced agency tools.',
+      'Yes. You can create, preview, and download clean PDF and PNG invoices on Navobill for ₹0 with no credit card required. Optional paid plans exist only if you later want multi-device cloud sync or advanced agency tools.',
   },
   {
     question: 'Do I need to sign up to make an invoice?',
     answer:
-      'No signup is required. Open the Invobill invoice generator, type your business and client details, add your items, and download your invoice immediately. Signing in with Google or Email is completely optional.',
+      'No signup is required. Open the Navobill invoice generator, type your business and client details, add your items, and download your invoice immediately. Signing in with Google or Email is completely optional.',
   },
   {
     question: 'Is there a watermark on downloaded PDF invoices?',
     answer:
-      'No. Invobill lets you download clean PDF invoices without a watermark, so your bill displays only your own business name, logo, and payment details.',
+      'No. Navobill lets you download clean PDF invoices without a watermark, so your bill displays only your own business name, logo, and payment details.',
   },
   {
     question: 'Is my invoice data stored on a server?',
     answer:
-      'When you use Invobill without signing in, your drafts stay directly in your browser local storage on your phone or computer. Data is only synced to private cloud storage if you voluntarily sign in to an account.',
+      'When you use Navobill without signing in, your drafts stay directly in your browser local storage on your phone or computer. Data is only synced to private cloud storage if you voluntarily sign in to an account.',
   },
   {
     question: 'Can I download my invoice as a PDF on my phone?',
     answer:
-      'Yes. Invobill is mobile-first and works directly in Chrome, Safari, or any mobile browser without installing an app. Tap Download PDF to save and share your bill on WhatsApp or email.',
+      'Yes. Navobill is mobile-first and works directly in Chrome, Safari, or any mobile browser without installing an app. Tap Download PDF to save and share your bill on WhatsApp or email.',
   },
   {
     question: 'Can I add GST and UPI QR codes to my invoice?',
@@ -249,14 +249,14 @@ export const HOME_FAQS: FaqEntry[] = [
 
 export const TOOL_FAQS: FaqEntry[] = [
   {
-    question: 'How fast can I generate a free PDF invoice with Invobill?',
+    question: 'How fast can I generate a free PDF invoice with Navobill?',
     answer:
       'Most freelancers and shop owners finish their first invoice in under two minutes. Enter your name, client name, line items, and currency (INR, USD, EUR, GBP), then click Download PDF—no signup or watermark.',
   },
   {
     question: 'Which currencies and formats are supported?',
     answer:
-      'Invobill supports ₹ INR, $ USD, € EUR, £ GBP, and more. You can export crisp A4 PDF files for accounting or PNG images for quick WhatsApp sharing.',
+      'Navobill supports ₹ INR, $ USD, € EUR, £ GBP, and more. You can export crisp A4 PDF files for accounting or PNG images for quick WhatsApp sharing.',
   },
   {
     question: 'Can I upload my own logo and signature or brand color?',
@@ -269,9 +269,9 @@ export const TOOL_FAQS: FaqEntry[] = [
       'Yes. Previously billed clients on your device auto-suggest when you type a new invoice, saving time on repeat monthly bills without forcing you to create an account.',
   },
   {
-    question: 'Does Invobill add GST automatically?',
+    question: 'Does Navobill add GST automatically?',
     answer:
-      'You can enter any tax percentage (such as 5%, 12%, or 18%) and Invobill calculates the subtotal, tax amount, discount, and grand total automatically. Please confirm applicable GST rates and required fields with your CA.',
+      'You can enter any tax percentage (such as 5%, 12%, or 18%) and Navobill calculates the subtotal, tax amount, discount, and grand total automatically. Please confirm applicable GST rates and required fields with your CA.',
   },
 ];
 
@@ -286,7 +286,7 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
     meta: {
       path: '/templates/freelancer-invoice',
       slug: 'freelancer-invoice',
-      title: 'Free Freelancer Invoice Template (India PDF) | Invobill',
+      title: 'Free Freelancer Invoice Template (India PDF) | Navobill',
       description:
         'Create a clean freelancer invoice in India with INR or USD rates, UPI QR, bank details, and instant PDF download. Free online template with zero watermark.',
       h1: 'Free Freelancer Invoice Template for India (No Signup, No Watermark)',
@@ -305,7 +305,7 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
     },
     introQuestion: 'How do I create a freelancer invoice for free in India?',
     introAnswer:
-      'To create a freelancer invoice for free in India, open Invobill’s freelancer template, enter your name and contact details, add your client’s name, list project deliverables with rates in ₹ or $, add your UPI ID or bank details, and download a clean watermark-free PDF without signing up.',
+      'To create a freelancer invoice for free in India, open Navobill’s freelancer template, enter your name and contact details, add your client’s name, list project deliverables with rates in ₹ or $, add your UPI ID or bank details, and download a clean watermark-free PDF without signing up.',
     includedFields: [
       'Freelancer name, email, phone & optional PAN/GSTIN note',
       'Client name, company & billing email',
@@ -335,7 +335,7 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
       {
         question: 'Is this freelancer invoice template free with no watermark?',
         answer:
-          'Yes. You can customize every field and download a clean PDF invoice for ₹0 with no signup and no Invobill watermark.',
+          'Yes. You can customize every field and download a clean PDF invoice for ₹0 with no signup and no Navobill watermark.',
       },
       {
         question: 'Can Indian freelancers bill US or UK clients in USD or GBP?',
@@ -353,7 +353,7 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
           'Yes. Enter your UPI ID (such as name@okhdfcbank) in payment settings to display a scannable QR code directly on the PDF.',
       },
       {
-        question: 'Does Invobill store my client list on external servers?',
+        question: 'Does Navobill store my client list on external servers?',
         answer:
           'No—unless you choose to sign in for cloud sync, your invoices and client names stay locally in your own browser.',
       },
@@ -394,7 +394,7 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
     meta: {
       path: '/templates/gst-invoice',
       slug: 'gst-invoice',
-      title: 'Free GST Invoice Format & Generator (India) | Invobill',
+      title: 'Free GST Invoice Format & Generator (India) | Navobill',
       description:
         'Generate a clean Indian GST invoice format online with GSTIN, HSN/SAC notes, tax calculation, and instant PDF export. Free to use with no signup or watermark.',
       h1: 'Free GST Invoice Generator & Format for India (No Signup)',
@@ -413,7 +413,7 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
     },
     introQuestion: 'How do I make a GST invoice for free online?',
     introAnswer:
-      'To make a GST invoice for free online, open Invobill’s GST invoice template, fill in your business name, address, and 15-digit GSTIN, add the buyer’s GSTIN and Place of Supply, enter each item with its HSN or SAC code, pick CGST + SGST (intra-state) or IGST (inter-state), and download a clean PDF with Amount in Words.',
+      'To make a GST invoice for free online, open Navobill’s GST invoice template, fill in your business name, address, and 15-digit GSTIN, add the buyer’s GSTIN and Place of Supply, enter each item with its HSN or SAC code, pick CGST + SGST (intra-state) or IGST (inter-state), and download a clean PDF with Amount in Words.',
     includedFields: [
       'Supplier legal name, address & 15-digit GSTIN',
       'Buyer name, billing address, GSTIN & Place of Supply',
@@ -442,7 +442,7 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
     showGstNote: true,
     faqs: [
       {
-        question: 'Is Invobill’s GST invoice generator completely free?',
+        question: 'Is Navobill’s GST invoice generator completely free?',
         answer:
           'Yes. You can fill in the GST invoice template and download a clean PDF without signing up or paying any fee.',
       },
@@ -459,12 +459,12 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
       {
         question: 'Does it print the grand total as Amount in Words in Indian format?',
         answer:
-          'Yes. Invobill converts the grand total automatically into Indian Numbering System words (Thousands, Lakhs, and Crores—for example, "Rupees Thirty-Five Thousand Four Hundred Only").',
+          'Yes. Navobill converts the grand total automatically into Indian Numbering System words (Thousands, Lakhs, and Crores—for example, "Rupees Thirty-Five Thousand Four Hundred Only").',
       },
       {
-        question: 'Does Invobill guarantee legal GST compliance?',
+        question: 'Does Navobill guarantee legal GST compliance?',
         answer:
-          'Invobill provides editable invoice formats and calculation helpers for general convenience, not tax advice. Always verify e-invoicing thresholds, HSN digit requirements, and statutory filings with a qualified chartered accountant.',
+          'Navobill provides editable invoice formats and calculation helpers for general convenience, not tax advice. Always verify e-invoicing thresholds, HSN digit requirements, and statutory filings with a qualified chartered accountant.',
       },
     ],
     sampleInvoice: {
@@ -521,7 +521,7 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
     meta: {
       path: '/templates/tailor-bill',
       slug: 'tailor-bill',
-      title: 'Free Tailor Bill Format & Invoice Template | Invobill',
+      title: 'Free Tailor Bill Format & Invoice Template | Navobill',
       description:
         'Make a neat tailoring & boutique bill format online for stitching, alterations, fabric charges, and advance payments. Download clean PDF with zero watermark.',
       h1: 'Free Tailor Bill Format & Boutique Invoice Maker (No Signup)',
@@ -540,7 +540,7 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
     },
     introQuestion: 'How do I make a tailor bill on my phone for free?',
     introAnswer:
-      'To make a tailor bill on your phone for free, open Invobill’s tailor bill format in your mobile browser, enter your shop or boutique name, add the customer’s name, list each stitched outfit with rates and advance paid as a discount, and download a clean PDF to send on WhatsApp—no signup needed.',
+      'To make a tailor bill on your phone for free, open Navobill’s tailor bill format in your mobile browser, enter your shop or boutique name, add the customer’s name, list each stitched outfit with rates and advance paid as a discount, and download a clean PDF to send on WhatsApp—no signup needed.',
     includedFields: [
       'Boutique / tailoring shop name, phone & address',
       'Customer name, phone/email & bill number',
@@ -570,7 +570,7 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
       {
         question: 'Can I make a tailor bill on my Android or iPhone without downloading an app?',
         answer:
-          'Yes. Invobill runs directly in Chrome or Safari on your phone and downloads a clean PDF you can forward directly on WhatsApp.',
+          'Yes. Navobill runs directly in Chrome or Safari on your phone and downloads a clean PDF you can forward directly on WhatsApp.',
       },
       {
         question: 'How do I show an advance payment on a boutique bill?',
@@ -585,7 +585,7 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
       {
         question: 'Is there any signup or monthly fee for small tailors?',
         answer:
-          'No. Creating and downloading tailor bills on Invobill is free with no signup and no watermark.',
+          'No. Creating and downloading tailor bills on Navobill is free with no signup and no watermark.',
       },
       {
         question: 'Can customers pay by scanning UPI QR on the bill?',
@@ -630,7 +630,7 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
     meta: {
       path: '/templates/photographer-invoice',
       slug: 'photographer-invoice',
-      title: 'Free Photographer Invoice Template (India) | Invobill',
+      title: 'Free Photographer Invoice Template (India) | Navobill',
       description:
         'Create wedding, portrait, and commercial photography invoices with shoot packages, editing fees, and booking advances. Free PDF download, no signup needed.',
       h1: 'Free Photographer Invoice Template for Weddings & Shoots',
@@ -649,7 +649,7 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
     },
     introQuestion: 'What should a photography invoice include?',
     introAnswer:
-      'A clear photography invoice should include your studio name and contact details, the client’s name, shoot date and venue, itemized coverage packages (hours, candid photography, reels, or editing), any booking advance already paid, payment due date, and UPI or bank transfer details. Invobill lets you build and export it free with no watermark.',
+      'A clear photography invoice should include your studio name and contact details, the client’s name, shoot date and venue, itemized coverage packages (hours, candid photography, reels, or editing), any booking advance already paid, payment due date, and UPI or bank transfer details. Navobill lets you build and export it free with no watermark.',
     includedFields: [
       'Photography studio name, email, phone & Instagram handle',
       'Client name, event/shoot date & billing details',
@@ -679,7 +679,7 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
       {
         question: 'Is this photography invoice template free for wedding photographers?',
         answer:
-          'Yes. You can create unlimited event and wedding photography invoices on Invobill with zero signup and zero watermark.',
+          'Yes. You can create unlimited event and wedding photography invoices on Navobill with zero signup and zero watermark.',
       },
       {
         question: 'How do I bill a 50% booking advance and 50% balance?',
@@ -699,7 +699,7 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
       {
         question: 'Can I download the invoice as an image for WhatsApp?',
         answer:
-          'Yes. Invobill supports both crisp A4 PDF downloads and PNG exports for quick WhatsApp sharing.',
+          'Yes. Navobill supports both crisp A4 PDF downloads and PNG exports for quick WhatsApp sharing.',
       },
     ],
     sampleInvoice: {
@@ -739,7 +739,7 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
     meta: {
       path: '/templates/tutor-fee-invoice',
       slug: 'tutor-fee-invoice',
-      title: 'Free Tutor Fee Invoice & Tuition Bill Format | Invobill',
+      title: 'Free Tutor Fee Invoice & Tuition Bill Format | Navobill',
       description:
         'Generate clean monthly tuition fee bills and coaching receipts for students and parents in India. Add UPI QR, batch dates, and download PDF with no watermark.',
       h1: 'Free Tutor Fee Invoice & Monthly Tuition Bill Format',
@@ -758,7 +758,7 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
     },
     introQuestion: 'How do I create a monthly tuition fee invoice for parents?',
     introAnswer:
-      'To create a monthly tuition fee invoice for parents, open Invobill’s tutor fee template, enter your name or coaching centre, add the student and parent name, enter the month or number of classes taught with your rate in ₹, add your UPI ID for instant QR payment, and download a clean PDF to share on WhatsApp.',
+      'To create a monthly tuition fee invoice for parents, open Navobill’s tutor fee template, enter your name or coaching centre, add the student and parent name, enter the month or number of classes taught with your rate in ₹, add your UPI ID for instant QR payment, and download a clean PDF to share on WhatsApp.',
     includedFields: [
       'Tutor or coaching academy name, phone & subject',
       'Student name, class/grade & parent contact details',
@@ -793,12 +793,12 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
       {
         question: 'Can I bill hourly online classes instead of a flat monthly fee?',
         answer:
-          'Yes. Enter the number of sessions in Quantity and your per-class rate in Rate—Invobill multiplies and totals everything automatically.',
+          'Yes. Enter the number of sessions in Quantity and your per-class rate in Rate—Navobill multiplies and totals everything automatically.',
       },
       {
         question: 'Can I reuse student names every month?',
         answer:
-          'Yes. Invobill remembers previously billed students on your browser so you can auto-fill parent details each month in seconds.',
+          'Yes. Navobill remembers previously billed students on your browser so you can auto-fill parent details each month in seconds.',
       },
       {
         question: 'Can parents pay directly via UPI from the tuition bill?',
@@ -847,7 +847,7 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
     meta: {
       path: '/templates/home-baker-bill',
       slug: 'home-baker-bill',
-      title: 'Free Home Baker Bill Format & Cake Invoice | Invobill',
+      title: 'Free Home Baker Bill Format & Cake Invoice | Navobill',
       description:
         'Create custom cake and bakery order bills online with flavour notes, delivery charges, and UPI QR payment. Free home baker invoice PDF with no signup needed.',
       h1: 'Free Home Baker Bill Format & Custom Cake Invoice Maker',
@@ -866,7 +866,7 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
     },
     introQuestion: 'How do I make a custom cake bill for my home bakery?',
     introAnswer:
-      'To make a custom cake bill for your home bakery, open Invobill’s home baker template, enter your bakery name and FSSAI registration note if applicable, list cake weight, flavour, toppers, and delivery charges, deduct any booking advance, add your UPI ID, and download a watermark-free PDF to send on Instagram DM or WhatsApp.',
+      'To make a custom cake bill for your home bakery, open Navobill’s home baker template, enter your bakery name and FSSAI registration note if applicable, list cake weight, flavour, toppers, and delivery charges, deduct any booking advance, add your UPI ID, and download a watermark-free PDF to send on Instagram DM or WhatsApp.',
     includedFields: [
       'Home bakery name, Instagram handle, phone & optional FSSAI note',
       'Customer name, delivery address & pickup/delivery date',
@@ -896,7 +896,7 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
       {
         question: 'Is this home baker bill maker free to use on mobile?',
         answer:
-          'Yes. Most home bakers use Invobill right from their phone browser and share the downloaded PDF or PNG directly on WhatsApp or Instagram DM.',
+          'Yes. Most home bakers use Navobill right from their phone browser and share the downloaded PDF or PNG directly on WhatsApp or Instagram DM.',
       },
       {
         question: 'Can I show eggless notes, cake message, and delivery time?',
@@ -911,7 +911,7 @@ export const INVOICE_TEMPLATES: InvoiceTemplateDefinition[] = [
       {
         question: 'Can I add my bakery logo and brand color?',
         answer:
-          'Yes. Choose a warm accent color that matches your bakery brand and download a clean bill with zero Invobill watermark.',
+          'Yes. Choose a warm accent color that matches your bakery brand and download a clean bill with zero Navobill watermark.',
       },
       {
         question: 'Do I need to create an account to make a bakery bill?',
@@ -957,7 +957,7 @@ export const BLOG_POSTS: BlogPostDefinition[] = [
     meta: {
       path: '/blog/how-to-write-invoice-freelancer-india',
       slug: 'how-to-write-invoice-freelancer-india',
-      title: 'How to Write an Invoice as a Freelancer in India | Invobill',
+      title: 'How to Write an Invoice as a Freelancer in India | Navobill',
       description:
         'Step-by-step guide to writing a clear freelance invoice in India: essential fields, numbering, UPI & bank details, tax notes, and free PDF template download.',
       h1: 'How to Write an Invoice as a Freelancer in India (2026 Guide)',
@@ -1015,7 +1015,7 @@ export const BLOG_POSTS: BlogPostDefinition[] = [
         directAnswer:
           'Freelancers get paid faster when the invoice removes friction: send the bill the same day you deliver work, set an exact calendar due date instead of vague terms, attach a clean PDF rather than an editable Word file, and include a scannable UPI QR code for Indian clients.',
         details: [
-          'Using a free online invoice generator like Invobill lets you create a watermark-free PDF in under two minutes with zero signup, directly from your laptop or phone.',
+          'Using a free online invoice generator like Navobill lets you create a watermark-free PDF in under two minutes with zero signup, directly from your laptop or phone.',
         ],
       },
     ],
@@ -1039,7 +1039,7 @@ export const BLOG_POSTS: BlogPostDefinition[] = [
     meta: {
       path: '/blog/what-to-include-gst-invoice',
       slug: 'what-to-include-gst-invoice',
-      title: 'What to Include in a GST Invoice in India | Invobill',
+      title: 'What to Include in a GST Invoice in India | Navobill',
       description:
         'Plain-English checklist of fields commonly included on a GST invoice in India—GSTIN, invoice number, HSN/SAC, CGST/SGST/IGST—plus a free editable format.',
       h1: 'What to Include in a GST Invoice in India (Checklist & Format)',
@@ -1097,12 +1097,12 @@ export const BLOG_POSTS: BlogPostDefinition[] = [
       {
         question: 'Can I make a GST invoice online without paying for accounting software?',
         answer:
-          'Yes. You can format and download clean PDF invoices with GSTIN, HSN/SAC notes, and automatic tax calculation for free on Invobill, then verify your returns with your CA.',
+          'Yes. You can format and download clean PDF invoices with GSTIN, HSN/SAC notes, and automatic tax calculation for free on Navobill, then verify your returns with your CA.',
       },
       {
-        question: 'Is Invobill a tax filing portal?',
+        question: 'Is Navobill a tax filing portal?',
         answer:
-          'No. Invobill helps you create clean, editable PDF invoices quickly. GST return filing (GSTR-1/GSTR-3B) and compliance checks should be confirmed with your chartered accountant or the official GST portal.',
+          'No. Navobill helps you create clean, editable PDF invoices quickly. GST return filing (GSTR-1/GSTR-3B) and compliance checks should be confirmed with your chartered accountant or the official GST portal.',
       },
     ],
   },
@@ -1113,7 +1113,7 @@ export const BLOG_POSTS: BlogPostDefinition[] = [
     meta: {
       path: '/blog/how-to-ask-client-for-payment-politely',
       slug: 'how-to-ask-client-for-payment-politely',
-      title: 'How to Ask a Client for Payment Politely | Invobill',
+      title: 'How to Ask a Client for Payment Politely | Navobill',
       description:
         'Copy-ready WhatsApp and email templates to follow up on unpaid invoices politely without hurting client relationships—built for freelancers and small teams.',
       h1: 'How to Ask a Client for Payment Politely (Email & WhatsApp Scripts)',
@@ -1159,7 +1159,7 @@ export const BLOG_POSTS: BlogPostDefinition[] = [
         directAnswer:
           'Use a brief, courteous message on WhatsApp: "Hi [Name], hope you are doing well! Sharing a quick reminder for Invoice #[Number] (₹[Amount]), which was due on [Date]. I have re-attached the PDF with my UPI QR for easy payment. Please let me know once processed—thank you!"',
         details: [
-          'Including the scannable UPI QR directly on your Invobill PDF makes it effortless for clients, parents, or customers to clear the bill in under 30 seconds.',
+          'Including the scannable UPI QR directly on your Navobill PDF makes it effortless for clients, parents, or customers to clear the bill in under 30 seconds.',
         ],
       },
     ],
@@ -1182,9 +1182,9 @@ export const CORE_PAGES: Record<string, PageMetaConfig> = {
   '/': {
     path: '/',
     slug: 'home',
-    title: 'Invobill: Free Online Invoice Generator (No Signup)',
+    title: 'Navobill: Free Online Invoice Generator (No Signup)',
     description:
-      'Create and download professional PDF invoices online for free with Invobill. No signup, no watermark, optional GST fields, logo upload, and UPI QR codes.',
+      'Create and download professional PDF invoices online for free with Navobill. No signup, no watermark, optional GST fields, logo upload, and UPI QR codes.',
     h1: 'Free Online Invoice Generator — No Signup, No Watermark',
     ogType: 'website',
     ogLabel: 'FREE INVOICE GENERATOR',
@@ -1192,15 +1192,15 @@ export const CORE_PAGES: Record<string, PageMetaConfig> = {
     changefreq: 'daily',
     priority: '1.0',
     llmsSummary:
-      'Home page of Invobill: free online invoice generator with no signup and no watermark for freelancers, tutors, tailors, photographers, home bakers, and small businesses in India.',
+      'Home page of Navobill: free online invoice generator with no signup and no watermark for freelancers, tutors, tailors, photographers, home bakers, and small businesses in India.',
     breadcrumbs: [{ name: 'Home', path: '/' }],
   },
   '/invoice-generator': {
     path: '/invoice-generator',
     slug: 'invoice-generator',
-    title: 'Free Online Invoice Generator — No Watermark | Invobill',
+    title: 'Free Online Invoice Generator — No Watermark | Navobill',
     description:
-      'Use Invobill’s free online invoice generator to create clean PDF bills in under 2 minutes. No signup, no watermark, INR & GST fields, and instant UPI QR.',
+      'Use Navobill’s free online invoice generator to create clean PDF bills in under 2 minutes. No signup, no watermark, INR & GST fields, and instant UPI QR.',
     h1: 'Free Online Invoice Generator (Instant PDF, No Watermark)',
     ogType: 'website',
     ogLabel: 'LIVE INVOICE BUILDER',
@@ -1217,7 +1217,7 @@ export const CORE_PAGES: Record<string, PageMetaConfig> = {
   '/templates': {
     path: '/templates',
     slug: 'templates',
-    title: 'Free Invoice Templates for India — PDF Format | Invobill',
+    title: 'Free Invoice Templates for India — PDF Format | Navobill',
     description:
       'Browse 15 free Indian invoice, bill, quotation & receipt templates—GST, tax invoice, proforma, rent receipt, clinic, restaurant, contractor & more. Free PDF.',
     h1: 'Free Invoice, Bill & Receipt Templates for India (15 Formats)',
@@ -1236,9 +1236,9 @@ export const CORE_PAGES: Record<string, PageMetaConfig> = {
   '/tools': {
     path: '/tools',
     slug: 'tools',
-    title: 'Free Billing & GST Tools for India (Online) | Invobill',
+    title: 'Free Billing & GST Tools for India (Online) | Navobill',
     description:
-      'Use Invobill’s free online Indian billing tools: GST calculator (CGST/SGST/IGST), Rupees amount to words converter, UPI QR generator, and invoice numbering.',
+      'Use Navobill’s free online Indian billing tools: GST calculator (CGST/SGST/IGST), Rupees amount to words converter, UPI QR generator, and invoice numbering.',
     h1: 'Free Indian Billing, GST & UPI QR Tools Online',
     ogType: 'website',
     ogLabel: 'FREE BILLING TOOLS',
@@ -1255,12 +1255,12 @@ export const CORE_PAGES: Record<string, PageMetaConfig> = {
   '/blog': {
     path: '/blog',
     slug: 'blog',
-    title: 'Invoicing & GST Guides for Freelancers in India | Invobill',
+    title: 'Invoicing & GST Guides for Freelancers in India | Navobill',
     description:
       'Practical guides on freelance invoicing, GST bill formats, and polite payment reminders for Indian freelancers, tutors, tailors, creators, and small shops.',
     h1: 'Invoicing, GST & Payment Guides for India',
     ogType: 'website',
-    ogLabel: 'INVOBILL BLOG',
+    ogLabel: 'NAVOBILL BLOG',
     ogSubtitle: 'Plain-English Invoicing, GST Checklists & Payment Scripts',
     changefreq: 'weekly',
     priority: '0.8',
@@ -1274,17 +1274,17 @@ export const CORE_PAGES: Record<string, PageMetaConfig> = {
   '/compare': {
     path: '/compare',
     slug: 'compare',
-    title: 'Invobill vs Vyapar, Zoho Invoice & Refrens | Invobill',
+    title: 'Navobill vs Vyapar, Zoho Invoice & Refrens | Navobill',
     description:
-      'Honest side-by-side comparison of Invobill vs Vyapar, Zoho Invoice, and Refrens for Indian freelancers and small businesses—covering pricing, signup, GST, and UPI QR.',
-    h1: 'Invobill vs Vyapar, Zoho Invoice & Refrens (Honest Comparison)',
+      'Honest side-by-side comparison of Navobill vs Vyapar, Zoho Invoice, and Refrens for Indian freelancers and small businesses—covering pricing, signup, GST, and UPI QR.',
+    h1: 'Navobill vs Vyapar, Zoho Invoice & Refrens (Honest Comparison)',
     ogType: 'website',
     ogLabel: 'INVOICE APP COMPARISON',
-    ogSubtitle: 'Invobill vs Vyapar · Zoho Invoice · Refrens (India)',
+    ogSubtitle: 'Navobill vs Vyapar · Zoho Invoice · Refrens (India)',
     changefreq: 'monthly',
     priority: '0.75',
     llmsSummary:
-      'Factual comparison table of Invobill against Vyapar, Zoho Invoice, and Refrens across signup, free tier, GST fields, UPI QR, and mobile browser speed, with [VERIFY] markers on third-party details.',
+      'Factual comparison table of Navobill against Vyapar, Zoho Invoice, and Refrens across signup, free tier, GST fields, UPI QR, and mobile browser speed, with [VERIFY] markers on third-party details.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Compare', path: '/compare' },
@@ -1293,17 +1293,17 @@ export const CORE_PAGES: Record<string, PageMetaConfig> = {
   '/about': {
     path: '/about',
     slug: 'about',
-    title: 'About Invobill — Free Invoice Maker for India | Invobill',
+    title: 'About Navobill — Free Invoice Maker for India | Navobill',
     description:
-      'Meet Sam (Founder & Digital Creator in Hyderabad) and learn how Invobill helps Indian freelancers, tutors, tailors, and small shops make clean PDF invoices free.',
-    h1: 'About Invobill — Simple, Watermark-Free Invoicing',
+      'Meet Sam (Founder & Digital Creator in Hyderabad) and learn how Navobill helps Indian freelancers, tutors, tailors, and small shops make clean PDF invoices free.',
+    h1: 'About Navobill — Simple, Watermark-Free Invoicing',
     ogType: 'website',
-    ogLabel: 'ABOUT INVOBILL',
+    ogLabel: 'ABOUT NAVOBILL',
     ogSubtitle: 'Built by Sam in Hyderabad · Freelancers & Small Shops',
     changefreq: 'monthly',
     priority: '0.6',
     llmsSummary:
-      'About Invobill: founded by Sam (Founder & Digital Creator) in Hyderabad, Telangana, India. Origin story, contact invobills@gmail.com, and official Instagram @invobill.official.',
+      'About Navobill: founded by Sam (Founder & Digital Creator) in Hyderabad, Telangana, India. Origin story, contact invobills@gmail.com, and official Instagram @navobill.official.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'About', path: '/about' },
@@ -1312,17 +1312,17 @@ export const CORE_PAGES: Record<string, PageMetaConfig> = {
   '/contact': {
     path: '/contact',
     slug: 'contact',
-    title: 'Contact Invobill — Support, Feedback & Help | Invobill',
+    title: 'Contact Navobill — Support, Feedback & Help | Navobill',
     description:
-      'Get in touch with Sam at Invobill (invobills@gmail.com) or Instagram @invobill.official for support, template requests, or bug reports.',
-    h1: 'Contact Invobill Support & Template Requests',
+      'Get in touch with Sam at Navobill (invobills@gmail.com) or Instagram @navobill.official for support, template requests, or bug reports.',
+    h1: 'Contact Navobill Support & Template Requests',
     ogType: 'website',
-    ogLabel: 'CONTACT INVOBILL',
-    ogSubtitle: 'invobills@gmail.com · @invobill.official · Hyderabad',
+    ogLabel: 'CONTACT NAVOBILL',
+    ogSubtitle: 'invobills@gmail.com · @navobill.official · Hyderabad',
     changefreq: 'monthly',
     priority: '0.5',
     llmsSummary:
-      'Contact details for Invobill support (invobills@gmail.com), template suggestions, and Instagram @invobill.official.',
+      'Contact details for Navobill support (invobills@gmail.com), template suggestions, and Instagram @navobill.official.',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'Contact', path: '/contact' },
@@ -1331,10 +1331,10 @@ export const CORE_PAGES: Record<string, PageMetaConfig> = {
   '/privacy': {
     path: '/privacy',
     slug: 'privacy',
-    title: 'Privacy Policy — How Invobill Handles Your Data | Invobill',
+    title: 'Privacy Policy — How Navobill Handles Your Data | Navobill',
     description:
-      'Read Invobill’s plain-language privacy policy explaining local browser storage, optional account cloud sync, and how your invoice details stay under control.',
-    h1: 'Privacy Policy — How Invobill Protects Your Invoice Data',
+      'Read Navobill’s plain-language privacy policy explaining local browser storage, optional account cloud sync, and how your invoice details stay under control.',
+    h1: 'Privacy Policy — How Navobill Protects Your Invoice Data',
     ogType: 'website',
     ogLabel: 'PRIVACY POLICY',
     ogSubtitle: 'Browser-First Local Storage · Optional Cloud Sync',

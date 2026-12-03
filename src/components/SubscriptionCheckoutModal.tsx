@@ -314,7 +314,7 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
           key: orderData.key_id || import.meta.env.VITE_RAZORPAY_KEY_ID || '',
           amount: orderData.amount,
           currency: orderData.currency,
-          name: invoiceCheckout.businessName || 'Invobill',
+          name: invoiceCheckout.businessName || 'Navobill',
           description: `Payment for Invoice ${invoiceCheckout.invoiceNumber}`,
           order_id: orderData.order_id,
           prefill: { name: customerName, email: customerEmail },
@@ -383,12 +383,12 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
       let paymentHandled = false;
       const rzpOptions: Record<string, unknown> = {
         key: checkoutRes.key_id || import.meta.env.VITE_RAZORPAY_KEY_ID || '',
-        name: 'Invobill',
+        name: 'Navobill',
         description: `${planDef.name} Plan (${billingCycle === 'annual' ? 'Annual' : 'Monthly'}${
           checkoutRes.mode === 'subscription' ? ' · Auto-Renew' : ' · One-Time'
         })`,
         prefill: {
-          name: customerName || currentUser?.name || 'Invobill Customer',
+          name: customerName || currentUser?.name || 'Navobill Customer',
           email: customerEmail || currentUser?.email || '',
         },
         theme: { color: '#FF5238' },
@@ -584,7 +584,7 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
               <h3 className="text-sm font-extrabold text-[var(--foreground)]">
                 {isInvoiceMode
                   ? `Pay Invoice ${invoiceCheckout.invoiceNumber}`
-                  : 'Upgrade Invobill Plan'}
+                  : 'Upgrade Navobill Plan'}
               </h3>
               <p className="text-[11px] text-[var(--muted-foreground)]">
                 Razorpay Checkout · Auto-Renew or One-Time UPI, Cards &amp; Netbanking
@@ -677,7 +677,7 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
                   onClick={onClose}
                   className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white cursor-pointer"
                 >
-                  Continue to Invobill
+                  Continue to Navobill
                 </button>
               </div>
             </div>

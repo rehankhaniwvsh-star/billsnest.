@@ -79,7 +79,7 @@ function mapUserProfileDoc(data: Record<string, any>, fallbackUserId: string): U
   return {
     id: data.uid || fallbackUserId,
     email,
-    name: data.displayName || (email ? email.split('@')[0] : 'Invobill User'),
+    name: data.displayName || (email ? email.split('@')[0] : 'Navobill User'),
     avatarUrl: data.photoURL,
     provider: 'google',
     createdAt: data.createdAt || new Date().toISOString(),
@@ -506,7 +506,7 @@ export function subscribeToTestimonials(
           list.push({
             id: docSnap.id,
             userId: typeof d.userId === 'string' ? d.userId : undefined,
-            author: typeof d.author === 'string' ? d.author : 'Invobill User',
+            author: typeof d.author === 'string' ? d.author : 'Navobill User',
             role: typeof d.role === 'string' ? d.role : '',
             company: typeof d.company === 'string' ? d.company : '',
             quote: typeof d.quote === 'string' ? d.quote : '',

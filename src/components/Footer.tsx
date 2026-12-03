@@ -70,7 +70,7 @@ export const Footer: React.FC<FooterProps> = ({
   };
   const { isAuthenticated } = useAuth();
 
-  const instaHandle = (brand.instagramHandle || 'invobill.official').replace(/^@/, '');
+  const instaHandle = (brand.instagramHandle || 'navobill.official').replace(/^@/, '');
   const instaUrl = `https://www.instagram.com/${instaHandle}/`;
 
   const [selectedRating, setSelectedRating] = useState<number>(0);
@@ -137,7 +137,7 @@ export const Footer: React.FC<FooterProps> = ({
     setSubmitSuccess(null);
 
     const trimmedMessage = message.trim();
-    const trimmedName = authorName.trim() || 'Invobill User';
+    const trimmedName = authorName.trim() || 'Navobill User';
 
     if (selectedRating < 1 || selectedRating > 5) {
       setSubmitError('Please select a star rating from 1 to 5.');
@@ -218,7 +218,7 @@ export const Footer: React.FC<FooterProps> = ({
                     Rate your experience
                   </h3>
                   <p className="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
-                    Pick a rating and leave a quick message to help us improve {brand.brandName || 'Invobill'}.
+                    Pick a rating and leave a quick message to help us improve {brand.brandName || 'Navobill'}.
                   </p>
                 </div>
               </div>
@@ -228,7 +228,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <div
                   className="inline-flex items-center gap-1"
                   role="radiogroup"
-                  aria-label="Rate Invobill from 1 to 5 stars"
+                  aria-label="Rate Navobill from 1 to 5 stars"
                   onMouseLeave={() => setHoveredRating(0)}
                 >
                   {[1, 2, 3, 4, 5].map((star) => {
@@ -358,7 +358,7 @@ export const Footer: React.FC<FooterProps> = ({
             )}
           </div>
 
-          {/* Right: Official Instagram Page Showcase (@invobill.official) */}
+          {/* Right: Official Instagram Page Showcase (@navobill.official) */}
           <div className="rounded-2xl border border-[var(--border)] bg-[var(--background)] p-6 sm:p-7 flex flex-col justify-between gap-6">
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-3">
@@ -377,7 +377,7 @@ export const Footer: React.FC<FooterProps> = ({
                       </h3>
                     </div>
                     <p className="text-xs text-[var(--muted-foreground)] truncate">
-                      Official Instagram Page · {brand.brandName || 'Invobill'}
+                      Official Instagram Page · {brand.brandName || 'Navobill'}
                     </p>
                   </div>
                 </div>
@@ -431,7 +431,7 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Column 1: Brand Info */}
           <div className="space-y-4">
             <BrandLogo
-              brandName={brand.brandName || 'Invobill'}
+              brandName={brand.brandName || 'Navobill'}
               tagline={brand.tagline || 'Invoices, paid faster'}
               size="md"
               showTagline={true}
@@ -638,7 +638,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={(e) => handleRouteLink(e, '/compare')}
                   className="hover:text-[var(--foreground)] transition-colors"
                 >
-                  Invobill vs Alternatives
+                  Navobill vs Alternatives
                 </a>
               </li>
               <li>
@@ -647,7 +647,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={(e) => handleRouteLink(e, '/about')}
                   className="hover:text-[var(--foreground)] transition-colors"
                 >
-                  About Invobill
+                  About Navobill
                 </a>
               </li>
               <li>
@@ -726,7 +726,7 @@ export const Footer: React.FC<FooterProps> = ({
 
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--muted-foreground)]">
-          <p>© {new Date().getFullYear()} {brand.brandName || 'Invobill'}. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {brand.brandName || 'Navobill'}. All rights reserved.</p>
           <div className="flex items-center gap-3">
             <a
               href={instaUrl}

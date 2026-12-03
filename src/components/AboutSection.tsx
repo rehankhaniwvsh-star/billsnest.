@@ -10,7 +10,7 @@ interface AboutSectionProps {
 
 export const AboutSection: React.FC<AboutSectionProps> = ({
   about,
-  brandName = 'Invobill',
+  brandName = 'Navobill',
 }) => {
   // Sanitize any legacy names from previous localStorage states
   const sanitizeText = (text?: string) => {

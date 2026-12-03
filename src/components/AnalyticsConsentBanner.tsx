@@ -41,7 +41,7 @@ export const AnalyticsConsentBanner: React.FC<{ currentPath: string }> = ({ curr
           <div className="text-xs leading-relaxed">
             <p className="font-bold text-neutral-900">Privacy-first analytics</p>
             <p className="text-neutral-600 mt-0.5">
-              We use cookieless first-party metrics with hashed IPs and respect Do Not Track to improve Invobill.
+              We use cookieless first-party metrics with hashed IPs and respect Do Not Track to improve Navobill.
             </p>
           </div>
         </div>

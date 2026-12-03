@@ -23,7 +23,7 @@ import {
   INSTAGRAM_URL,
   LAST_UPDATED_DISPLAY,
   LAST_UPDATED_ISO,
-  WHAT_IS_INVOBILL,
+  WHAT_IS_NAVOBILL,
 } from '../../data/seoPages';
 
 interface StaticInfoPageProps {
@@ -83,8 +83,8 @@ export const StaticInfoPage: React.FC<StaticInfoPageProps> = ({ page, onNavigate
         {page === 'about' && (
           <div className="space-y-8 text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
             <section className="space-y-3">
-              <h2 className="text-xl font-extrabold text-[var(--foreground)]">What is Invobill?</h2>
-              <p className="text-[var(--foreground)]">{WHAT_IS_INVOBILL}</p>
+              <h2 className="text-xl font-extrabold text-[var(--foreground)]">What is Navobill?</h2>
+              <p className="text-[var(--foreground)]">{WHAT_IS_NAVOBILL}</p>
             </section>
 
             {/* Founder & Origin Story */}
@@ -173,7 +173,7 @@ export const StaticInfoPage: React.FC<StaticInfoPageProps> = ({ page, onNavigate
                 Built for mobile-first businesses in India
               </h2>
               <p>
-                Most independent earners in India—freelancers, home tutors, boutique tailors, wedding photographers, and home bakers—send bills straight from their phone on WhatsApp or email. Invobill is designed to load quickly on mobile browsers without forcing app downloads or monthly subscriptions.
+                Most independent earners in India—freelancers, home tutors, boutique tailors, wedding photographers, and home bakers—send bills straight from their phone on WhatsApp or email. Navobill is designed to load quickly on mobile browsers without forcing app downloads or monthly subscriptions.
               </p>
             </section>
 
@@ -197,7 +197,7 @@ export const StaticInfoPage: React.FC<StaticInfoPageProps> = ({ page, onNavigate
                 onClick={(e) => handleLinkClick(e, '/compare')}
                 className="inline-flex items-center gap-1.5 px-4 py-3 rounded-full border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--muted)] text-xs sm:text-sm font-semibold text-[var(--foreground)] transition-colors"
               >
-                <span>Compare Invobill vs Alternatives</span>
+                <span>Compare Navobill vs Alternatives</span>
               </a>
             </div>
           </div>
@@ -259,10 +259,10 @@ export const StaticInfoPage: React.FC<StaticInfoPageProps> = ({ page, onNavigate
             <section className="space-y-2.5">
               <h2 className="text-xl font-extrabold text-[var(--foreground)] flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-emerald-600" />
-                <span>Does Invobill store my invoices without signup?</span>
+                <span>Does Navobill store my invoices without signup?</span>
               </h2>
               <p>
-                When you use Invobill without signing in, your invoice drafts and previously billed client names are stored locally inside your own browser (localStorage) on your phone or computer. PDFs and PNGs are rendered directly in your browser.
+                When you use Navobill without signing in, your invoice drafts and previously billed client names are stored locally inside your own browser (localStorage) on your phone or computer. PDFs and PNGs are rendered directly in your browser.
               </p>
             </section>
 
@@ -280,7 +280,7 @@ export const StaticInfoPage: React.FC<StaticInfoPageProps> = ({ page, onNavigate
                 Analytics, payments, and data deletion
               </h2>
               <p>
-                Invobill uses Google Analytics / Google Tag Manager to understand aggregate page visits and improve page speed. Optional paid plan checkouts are processed via Razorpay; Invobill never stores raw card or UPI PIN details. To request deletion of an optional signed-in account, email{' '}
+                Navobill uses Google Analytics / Google Tag Manager to understand aggregate page visits and improve page speed. Optional paid plan checkouts are processed via Razorpay; Navobill never stores raw card or UPI PIN details. To request deletion of an optional signed-in account, email{' '}
                 <a href={`mailto:${CONTACT_EMAIL}`} className="text-orange-600 font-semibold hover:underline">
                   {CONTACT_EMAIL}
                 </a>

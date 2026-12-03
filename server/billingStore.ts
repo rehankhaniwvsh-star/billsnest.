@@ -56,7 +56,7 @@ export function buildPlanHighlights(plan: Omit<PlanRecord, 'highlights'>): strin
       : 'All invoice templates';
 
   const watermarkLabel = plan.features.watermark
-    ? `Small "${plan.features.watermarkText || 'Made with Invobill'}" PDF footer`
+    ? `Small "${plan.features.watermarkText || 'Made with Navobill'}" PDF footer`
     : 'No watermark on exported PDFs';
 
   const brandParts: string[] = [];
@@ -114,7 +114,7 @@ export function buildPlanHighlights(plan: Omit<PlanRecord, 'highlights'>): strin
 }
 
 /**
- * Seeded plans preserving Invobill's EXISTING (OLD) pricing:
+ * Seeded plans preserving Navobill's EXISTING (OLD) pricing:
  * - Free: ₹0 ($0)
  * - Pro: ₹149/month or ₹1,499/year ($2.99/month or $29/year)
  * - Business: ₹499/month or ₹4,999/year ($8.99/month or $89/year)
@@ -146,7 +146,7 @@ export function createSeedPlans(): PlanRecord[] {
       },
       features: {
         watermark: true,
-        watermarkText: 'Made with Invobill',
+        watermarkText: 'Made with Navobill',
         logo: true,
         signature: false,
         customColors: false,
@@ -253,7 +253,7 @@ export function createDefaultSettings(): BillingSettings {
     gstRate: 18,
     pricesInclusiveOfGst: true,
     receiptPrefix: 'INVB-RCPT',
-    sellerName: 'Invobill',
+    sellerName: 'Navobill',
     sellerEmail: 'invobills@gmail.com',
     sellerLocation: 'Hyderabad, Telangana, India',
     sellerGstin: '',
@@ -273,7 +273,7 @@ function createInitialDatabase(): BillingDatabase {
       {
         id: 'launch-early-bird',
         title: 'Founding Member Launch Offer',
-        subtitle: 'Limited-quantity launch discount for early Invobill Pro & Business subscribers',
+        subtitle: 'Limited-quantity launch discount for early Navobill Pro & Business subscribers',
         badgeText: '20% OFF Launch Offer',
         discountType: 'percent',
         discountValue: 20,
@@ -1328,7 +1328,7 @@ class BillingStore {
     receipt: ReceiptRecord
   ): Promise<{ status: 'sent' | 'logged_local' | 'failed'; error?: string }> {
     const resendApiKey = process.env.RESEND_API_KEY;
-    const fromEmail = process.env.RECEIPT_FROM_EMAIL || 'Invobill Billing <billing@invobills.vercel.app>';
+    const fromEmail = process.env.RECEIPT_FROM_EMAIL || 'Navobill Billing <billing@navobill.vercel.app>';
     const currencySymbol = receipt.currency === 'INR' ? '₹' : '$';
 
     const html = `
@@ -1339,7 +1339,7 @@ class BillingStore {
         </div>
         <div style="padding: 24px;">
           <p style="margin: 0 0 16px; font-size: 14px;">Hi ${receipt.userName || 'there'},</p>
-          <p style="margin: 0 0 16px; font-size: 14px; color: #475569;">Thank you for upgrading to <strong>Invobill ${receipt.planName} (${receipt.billingCycle})</strong>. Here is your payment receipt:</p>
+          <p style="margin: 0 0 16px; font-size: 14px; color: #475569;">Thank you for upgrading to <strong>Navobill ${receipt.planName} (${receipt.billingCycle})</strong>. Here is your payment receipt:</p>
           <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px;">
             <tr><td style="padding: 6px 0; color: #64748B;">Payment ID</td><td style="padding: 6px 0; text-align: right; font-family: monospace;">${receipt.paymentId}</td></tr>
             <tr><td style="padding: 6px 0; color: #64748B;">Subtotal</td><td style="padding: 6px 0; text-align: right; font-family: monospace;">${currencySymbol}${receipt.subtotal.toLocaleString('en-IN')}</td></tr>
@@ -1371,7 +1371,7 @@ class BillingStore {
         body: JSON.stringify({
           from: fromEmail,
           to: [receipt.userEmail],
-          subject: `Invobill Receipt ${receipt.receiptNumber} — ${receipt.planName} Plan`,
+          subject: `Navobill Receipt ${receipt.receiptNumber} — ${receipt.planName} Plan`,
           html,
         }),
       });
@@ -1431,7 +1431,7 @@ class BillingStore {
       targetSub = this.ensureSubscriptionRecord(
         String(notes.userId),
         String(notes.userEmail || payEntity?.email || ''),
-        String(notes.userName || 'Invobill User')
+        String(notes.userName || 'Navobill User')
       );
     }
 
@@ -1584,7 +1584,7 @@ class BillingStore {
     const sub = this.ensureSubscriptionRecord(
       params.userId,
       params.userEmail || this.db.subscriptions[params.userId]?.userEmail || '',
-      params.userName || this.db.subscriptions[params.userId]?.userName || 'Invobill User'
+      params.userName || this.db.subscriptions[params.userId]?.userName || 'Navobill User'
     );
     const usage = this.getUsageRecord(sub.userId, sub.userEmail, sub.userName, false);
     const now = new Date();
@@ -1748,7 +1748,7 @@ class BillingStore {
         return {
           userId: u.userId,
           userEmail: u.userEmail || (u.isGuest ? 'Guest visitor' : 'Unknown'),
-          userName: u.userName || (u.isGuest ? 'Anonymous Guest' : 'Invobill User'),
+          userName: u.userName || (u.isGuest ? 'Anonymous Guest' : 'Navobill User'),
           isGuest: u.isGuest,
           planId: ent.effectivePlanId,
           planName: ent.planName,

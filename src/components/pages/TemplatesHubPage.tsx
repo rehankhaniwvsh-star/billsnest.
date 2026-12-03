@@ -13,7 +13,7 @@ import {
   HOME_FAQS,
   INVOICE_TEMPLATES,
   InvoiceTemplateDefinition,
-  WHAT_IS_INVOBILL,
+  WHAT_IS_NAVOBILL,
 } from '../../data/seoPages';
 
 interface TemplatesHubPageProps {
@@ -66,7 +66,7 @@ export const TemplatesHubPage: React.FC<TemplatesHubPageProps> = ({
               {meta.h1}
             </h1>
             <p className="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
-              {WHAT_IS_INVOBILL} Pick any ready-made template below to preview realistic Indian line items, follow our quick filling guide, or open it directly in the invoice maker.
+              {WHAT_IS_NAVOBILL} Pick any ready-made template below to preview realistic Indian line items, follow our quick filling guide, or open it directly in the invoice maker.
             </p>
           </div>
         </div>

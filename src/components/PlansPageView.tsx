@@ -91,7 +91,7 @@ export const PlansPageView: React.FC<PlansPageViewProps> = ({
               title="Return to Home"
             >
               <BrandLogo
-                brandName={brand.brandName || 'Invobill'}
+                brandName={brand.brandName || 'Navobill'}
                 size="sm"
                 showTagline={false}
               />

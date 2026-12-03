@@ -4,7 +4,7 @@ import {
   GST_DISCLAIMER,
   INVOICE_TEMPLATES,
   TOOL_FAQS,
-  WHAT_IS_INVOBILL,
+  WHAT_IS_NAVOBILL,
 } from '../data/seoPages';
 
 interface ToolSeoBelowFoldProps {
@@ -21,7 +21,7 @@ export const ToolSeoBelowFold: React.FC<ToolSeoBelowFoldProps> = ({ onNavigate }
 
   return (
     <section
-      aria-label="About Invobill Invoice Generator and FAQs"
+      aria-label="About Navobill Invoice Generator and FAQs"
       className="border-t border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-5 sm:px-6 py-12 sm:py-16"
     >
       <div className="max-w-4xl mx-auto space-y-10">
@@ -30,7 +30,7 @@ export const ToolSeoBelowFold: React.FC<ToolSeoBelowFoldProps> = ({ onNavigate }
             Free Online Invoice Generator — Instant PDF, No Signup, No Watermark
           </h1>
           <p className="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
-            {WHAT_IS_INVOBILL}
+            {WHAT_IS_NAVOBILL}
           </p>
           <div className="flex flex-wrap gap-2 pt-1">
             {INVOICE_TEMPLATES.map((tpl) => (
@@ -52,7 +52,7 @@ export const ToolSeoBelowFold: React.FC<ToolSeoBelowFoldProps> = ({ onNavigate }
             How do I download a free PDF invoice without a watermark?
           </h2>
           <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            Fill in your business name, client details, and line items in the editor above, choose your currency (₹ INR, $ USD, € EUR, £ GBP) and optional tax percentage, then tap Export PDF. Invobill builds the PDF directly in your browser with no signup and no watermark.
+            Fill in your business name, client details, and line items in the editor above, choose your currency (₹ INR, $ USD, € EUR, £ GBP) and optional tax percentage, then tap Export PDF. Navobill builds the PDF directly in your browser with no signup and no watermark.
           </p>
           <p className="text-xs text-[var(--muted-foreground)] leading-relaxed pt-1">
             <strong className="text-[var(--foreground)]">GST Note:</strong> {GST_DISCLAIMER}

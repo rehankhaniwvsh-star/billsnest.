@@ -35,7 +35,7 @@ export const EmailModal: React.FC<EmailModalProps> = ({
   React.useEffect(() => {
     if (!invoice || !isOpen) return;
 
-    const senderName = invoice.businessName || brand.brandName || 'Invobill';
+    const senderName = invoice.businessName || brand.brandName || 'Navobill';
     const { grandTotal } = calculateInvoiceMath(invoice);
     const formattedTotal = `${invoice.currency}${grandTotal.toLocaleString()}`;
     const invoiceUrl = `${window.location.origin}/#invoice-${invoice.invoiceNumber}`;

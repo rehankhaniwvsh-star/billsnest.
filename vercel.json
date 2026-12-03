@@ -10,7 +10,18 @@
           "value": "billsnest.vercel.app"
         }
       ],
-      "destination": "https://invobills.vercel.app/:path*",
+      "destination": "https://navobill.vercel.app/:path*",
+      "statusCode": 301
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "invobills.vercel.app"
+        }
+      ],
+      "destination": "https://navobill.vercel.app/:path*",
       "statusCode": 301
     }
   ],

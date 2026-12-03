@@ -17,7 +17,7 @@ import {
   GST_DISCLAIMER,
   LAST_UPDATED_DISPLAY,
   LAST_UPDATED_ISO,
-  WHAT_IS_INVOBILL,
+  WHAT_IS_NAVOBILL,
 } from '../../data/seoPages';
 
 interface ComparePageProps {
@@ -77,7 +77,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({ onNavigate }) => {
               {meta.h1}
             </h1>
             <p className="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
-              {WHAT_IS_INVOBILL}
+              {WHAT_IS_NAVOBILL}
             </p>
             <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--muted-foreground)] pt-1">
               <span className="inline-flex items-center gap-1.5">
@@ -116,10 +116,10 @@ export const ComparePage: React.FC<ComparePageProps> = ({ onNavigate }) => {
 
           <div className="space-y-3">
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--foreground)]">
-              How does Invobill compare with Vyapar, Zoho Invoice, and Refrens?
+              How does Navobill compare with Vyapar, Zoho Invoice, and Refrens?
             </h2>
             <p className="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed max-w-3xl">
-              Invobill is built for speed—open your mobile or desktop browser, pick an Indian
+              Navobill is built for speed—open your mobile or desktop browser, pick an Indian
               template, and export a clean PDF without mandatory signup. Vyapar, Zoho Invoice, and
               Refrens are broader platforms that may suit shops needing full inventory or CRM
               suites.
@@ -135,7 +135,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({ onNavigate }) => {
                       Criterion
                     </th>
                     <th className="py-4 px-4 font-extrabold text-orange-600 bg-orange-500/5 w-[22%]">
-                      Invobill
+                      Navobill
                     </th>
                     <th className="py-4 px-4 font-extrabold text-[var(--foreground)] w-[20%]">
                       Vyapar
@@ -180,7 +180,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({ onNavigate }) => {
                 Try Before You Commit
               </p>
               <h2 className="text-lg sm:text-xl font-extrabold text-[var(--foreground)]">
-                Test Invobill right now — no signup needed
+                Test Navobill right now — no signup needed
               </h2>
               <p className="text-xs sm:text-sm text-[var(--muted-foreground)]">
                 Create a GST or freelance PDF invoice with CGST/SGST/IGST, HSN/SAC, and Amount in

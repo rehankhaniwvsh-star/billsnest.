@@ -23,7 +23,7 @@ class AdminErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
-    console.error('[Invobill Admin] Runtime error:', error, info);
+    console.error('[Navobill Admin] Runtime error:', error, info);
   }
 
   render() {

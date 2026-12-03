@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import type { IncomingMessage, ServerResponse } from 'http';
 
 /**
- * Self-contained Vercel Serverless Function for Invobill Billing, Razorpay Checkout,
+ * Self-contained Vercel Serverless Function for Navobill Billing, Razorpay Checkout,
  * Webhooks, Plans, and Auth routes.
  *
  * Intentionally uses ONLY Node built-ins (`crypto`, `fetch`) with ZERO relative imports
@@ -89,7 +89,7 @@ const OWNER_ADMIN_EMAIL = 'uzafa.shop@gmail.com';
 const GST_RATE = 18;
 const PRICES_INCLUSIVE_OF_GST = true;
 const USD_TO_INR_RATE = 84;
-const SELLER_NAME = 'Invobill';
+const SELLER_NAME = 'Navobill';
 const SELLER_EMAIL = 'invobills@gmail.com';
 const SELLER_LOCATION = 'Hyderabad, Telangana, India';
 const RECEIPT_PREFIX = 'INVB-RCPT';
@@ -117,7 +117,7 @@ const DEFAULT_PLAN_RECORDS: PlanRecord[] = [
     },
     features: {
       watermark: true,
-      watermarkText: 'Made with Invobill',
+      watermarkText: 'Made with Navobill',
       logo: true,
       signature: false,
       customColors: false,
@@ -134,7 +134,7 @@ const DEFAULT_PLAN_RECORDS: PlanRecord[] = [
     highlights: [
       'Up to 15 invoices / month',
       '3 basic templates',
-      'Small "Made with Invobill" PDF footer',
+      'Small "Made with Navobill" PDF footer',
       'Logo upload only (no signature or custom colours)',
       'Basic GST invoices (no HSN/SAC codes)',
       'Save up to 10 clients & items · 30-day cloud history',
@@ -498,7 +498,7 @@ async function verifyFirebaseIdToken(idToken: string): Promise<VerifiedFirebaseU
         ? payload.name.trim()
         : email
         ? email.split('@')[0]
-        : 'Invobill User';
+        : 'Navobill User';
 
     return {
       uid: payload.sub,
@@ -808,10 +808,10 @@ export default async function handler(req: VercelLikeRequest, res: VercelLikeRes
               period: cleanCycle === 'annual' ? 'yearly' : 'monthly',
               interval: 1,
               item: {
-                name: `Invobill ${pricing.plan.name} (${cleanCycle === 'annual' ? 'Annual' : 'Monthly'})`,
+                name: `Navobill ${pricing.plan.name} (${cleanCycle === 'annual' ? 'Annual' : 'Monthly'})`,
                 amount: amountMinor,
                 currency: cleanCurrency,
-                description: `Invobill ${pricing.plan.name} auto-renewing subscription`,
+                description: `Navobill ${pricing.plan.name} auto-renewing subscription`,
               },
               notes,
             },
@@ -865,10 +865,18 @@ export default async function handler(req: VercelLikeRequest, res: VercelLikeRes
         });
       } catch (err: any) {
         const status = err?.statusCode === 401 ? 401 : 400;
-        const message =
-          status === 401
-            ? 'Razorpay rejected your API keys (HTTP 401). Please double-check RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in Vercel Environment Variables and redeploy.'
-            : err?.message || 'Unable to create Razorpay checkout session.';
+        const rawErrMsg = String(err?.message || '');
+        const keyMode = creds.keyId.startsWith('rzp_live_')
+          ? 'live (rzp_live_)'
+          : creds.keyId.startsWith('rzp_test_')
+          ? 'test (rzp_test_)'
+          : 'custom';
+        let message = rawErrMsg || 'Unable to create Razorpay checkout session.';
+        if (status === 401) {
+          message = `Razorpay rejected your ${keyMode} API keys (HTTP 401). Double-check RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in Vercel Environment Variables and trigger a Redeploy.`;
+        } else if (rawErrMsg.toLowerCase().includes('access denied')) {
+          message = `Razorpay returned "Access Denied" for your ${keyMode} key. Check that your Razorpay account KYC/Live Payments are activated (or test with rzp_test_ keys), that the key pair is active and not restricted by IP, and that you triggered a Vercel Redeploy after updating env vars.`;
+        }
         return sendJson(res, status, {
           success: false,
           code: status === 401 ? 'RAZORPAY_AUTH_FAILED' : 'RAZORPAY_CHECKOUT_FAILED',
@@ -949,7 +957,7 @@ export default async function handler(req: VercelLikeRequest, res: VercelLikeRes
 
       const userId = fbUser?.uid || `cust_${razorpayPaymentId}`;
       const userEmail = fbUser?.email || String(body?.customerEmail || '');
-      const userName = fbUser?.name || String(body?.customerName || 'Invobill Customer');
+      const userName = fbUser?.name || String(body?.customerName || 'Navobill Customer');
 
       const suffix = crypto.randomBytes(3).toString('hex').toUpperCase();
       const datePart = nowIso.slice(0, 10).replace(/-/g, '');

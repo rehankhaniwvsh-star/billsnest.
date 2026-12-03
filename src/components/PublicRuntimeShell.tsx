@@ -90,7 +90,7 @@ export const PublicRuntimeShell: React.FC<PublicRuntimeShellProps> = ({
           </h1>
           <p className="text-sm text-neutral-600 leading-relaxed">
             {config.maintenance.message ||
-              'Invobill is currently undergoing scheduled maintenance. Please check back shortly.'}
+              'Navobill is currently undergoing scheduled maintenance. Please check back shortly.'}
           </p>
           {config.maintenance.eta && (
             <p className="text-xs font-mono text-neutral-500">

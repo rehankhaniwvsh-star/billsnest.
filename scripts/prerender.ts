@@ -57,7 +57,7 @@ function generateOgPngCards(pages: ReturnType<typeof getAllSitemapPages>) {
 
   const canConvert =
     hasImageMagickConvert() && fs.existsSync(FONT_BOLD) && fs.existsSync(FONT_REGULAR);
-  const iconPath = path.join(PUBLIC_DIR, 'assets', 'invobill_icon.png');
+  const iconPath = path.join(PUBLIC_DIR, 'assets', 'navobill_icon.png');
   const hasIcon = fs.existsSync(iconPath);
 
   const seen = new Set<string>();
@@ -113,7 +113,7 @@ function generateOgPngCards(pages: ReturnType<typeof getAllSitemapPages>) {
         '#1A202C',
         '-annotate',
         '+166+122',
-        'Invobill',
+        'Navobill',
         '-font',
         FONT_REGULAR,
         '-pointsize',

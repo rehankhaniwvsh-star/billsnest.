@@ -11,7 +11,7 @@ interface SplashEntranceAnimationProps {
 }
 
 export const SplashEntranceAnimation: React.FC<SplashEntranceAnimationProps> = ({
-  brandName = 'Invobill',
+  brandName = 'Navobill',
   tagline = 'Invoices, paid faster',
   onComplete,
 }) => {

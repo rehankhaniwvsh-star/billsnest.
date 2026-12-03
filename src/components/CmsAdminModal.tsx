@@ -446,8 +446,8 @@ export const CmsAdminModal: React.FC<CmsAdminModalProps> = ({
           {
             invoice: {
               invoiceNumber: 'INV-9901',
-              businessName: 'Invobill Studio',
-              businessEmail: 'billing@invobill.app',
+              businessName: 'Navobill Studio',
+              businessEmail: 'billing@navobill.app',
               clientName: 'Acme Corp',
               clientEmail: 'finance@acmeworks.com',
               issueDate: '2026-08-01',
@@ -595,7 +595,7 @@ export const CmsAdminModal: React.FC<CmsAdminModalProps> = ({
             <ReceiptLogoIcon sizeClass="w-9 h-9 rounded-xl" showSparkle={false} />
             <div>
               <h3 className="font-bold text-sm text-[var(--foreground)]">
-                {formData.brand.brandName || 'Invobill'} Brand Content Manager
+                {formData.brand.brandName || 'Navobill'} Brand Content Manager
               </h3>
               <p className="text-[11px] text-[var(--muted-foreground)]">
                 Live editing, style configuration, and Gemini AI copy generation
@@ -817,7 +817,7 @@ export const CmsAdminModal: React.FC<CmsAdminModalProps> = ({
                   </div>
                   <div className="p-3 bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-xs">
                     <BrandLogo
-                      brandName={formData.brand.brandName || 'Invobill'}
+                      brandName={formData.brand.brandName || 'Navobill'}
                       tagline={formData.brand.tagline || 'Invoices, paid faster'}
                       size="md"
                       showTagline={true}
@@ -997,7 +997,7 @@ export const CmsAdminModal: React.FC<CmsAdminModalProps> = ({
                         </label>
                         <input
                           type="text"
-                          placeholder="e.g. Uzafa Shop or Invobill Studio"
+                          placeholder="e.g. Uzafa Shop or Navobill Studio"
                           value={formData.brand.defaultBankDetails?.accountName || ''}
                           onChange={(e) =>
                             setFormData({
@@ -1099,7 +1099,7 @@ export const CmsAdminModal: React.FC<CmsAdminModalProps> = ({
                         className="w-full p-2 bg-[var(--background)] border border-[var(--border)] rounded text-xs text-[var(--foreground)] font-mono"
                       />
                       <p className="text-[11px] text-[var(--muted-foreground)] mt-1 leading-relaxed">
-                        Paste either your Google Search Console verification code or the full HTML meta tag. Invobill will automatically inject: <br />
+                        Paste either your Google Search Console verification code or the full HTML meta tag. Navobill will automatically inject: <br />
                         <code className="text-[var(--primary)] font-mono text-[10px]">
                           &lt;meta name="google-site-verification" content="{formData.brand.googleSiteVerification || 'YOUR_CODE'}" /&gt;
                         </code>
@@ -1585,7 +1585,7 @@ export const CmsAdminModal: React.FC<CmsAdminModalProps> = ({
                     <input
                       type="text"
                       value={formData.about?.eyebrow || ''}
-                      placeholder={`About ${formData.brand.brandName || 'Invobill'}`}
+                      placeholder={`About ${formData.brand.brandName || 'Navobill'}`}
                       onChange={(e) =>
                         setFormData({
                           ...formData,
@@ -1836,7 +1836,7 @@ export const CmsAdminModal: React.FC<CmsAdminModalProps> = ({
                     </label>
                     <textarea
                       rows={3}
-                      placeholder="e.g., Write a punchy 2-sentence subheadline for Invobill targeting high-end design agencies and freelancers."
+                      placeholder="e.g., Write a punchy 2-sentence subheadline for Navobill targeting high-end design agencies and freelancers."
                       value={aiPrompt}
                       onChange={(e) => setAiPrompt(e.target.value)}
                       className="w-full p-2.5 bg-[var(--card)] border border-[var(--border)] rounded text-xs text-[var(--foreground)]"

@@ -1,5 +1,5 @@
 /**
- * Invobill Admin Panel Demo Seed Script
+ * Navobill Admin Panel Demo Seed Script
  * Usage: npx tsx scripts/seedAdminFirestore.ts
  *
  * Seeds realistic 30-day visitor analytics, subscribers, users, saved invoices,
@@ -10,7 +10,7 @@ import { adminOpsStore } from '../server/adminOpsStore';
 import { billingStore } from '../server/billingStore';
 
 async function main() {
-  console.log('[Invobill Seed] Enabling Demo Mode with strictly isDemo: true tagged records...');
+  console.log('[Navobill Seed] Enabling Demo Mode with strictly isDemo: true tagged records...');
   const snapshot = adminOpsStore.setDemoMode(true);
 
   billingStore.appendAudit({
@@ -19,7 +19,7 @@ async function main() {
     reason: 'Enabled Demo Mode via scripts/seedAdminFirestore.ts (all demo records tagged isDemo: true)',
   });
 
-  console.log('[Invobill Seed] Completed successfully:');
+  console.log('[Navobill Seed] Completed successfully:');
   console.log(`  - Demo Mode Enabled:      ${snapshot.opsSettings.demoModeEnabled}`);
   console.log(`  - Analytics events:       ${snapshot.analyticsEvents.length}`);
   console.log(`  - Subscribers:            ${snapshot.subscribers.length}`);
@@ -31,6 +31,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error('[Invobill Seed] Failed:', err);
+  console.error('[Navobill Seed] Failed:', err);
   process.exit(1);
 });

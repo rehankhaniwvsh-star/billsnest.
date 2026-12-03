@@ -107,7 +107,7 @@ export async function verifyFirebaseIdToken(
         ? payload.name.trim()
         : email
         ? email.split('@')[0]
-        : 'Invobill User';
+        : 'Navobill User';
 
     return {
       uid: payload.sub,

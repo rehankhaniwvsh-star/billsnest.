@@ -13,7 +13,7 @@ export const CtaSection: React.FC<CtaSectionProps> = ({
   brand,
   onOpenGenerator,
 }) => {
-  const instaHandle = (brand.instagramHandle || 'invobill.official').replace(/^@/, '');
+  const instaHandle = (brand.instagramHandle || 'navobill.official').replace(/^@/, '');
   const instaUrl = `https://www.instagram.com/${instaHandle}/`;
 
   return (

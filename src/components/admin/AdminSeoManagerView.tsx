@@ -37,11 +37,11 @@ export const AdminSeoManagerView: React.FC<AdminSeoManagerViewProps> = ({
     const fresh: SeoPageRecord = {
       id: `seo_${Date.now().toString(36)}`,
       path: '/new-page',
-      title: 'Page Title | Invobill',
+      title: 'Page Title | Navobill',
       metaDescription: '',
-      ogImage: 'https://invobills.vercel.app/og/home.png',
-      canonicalUrl: 'https://invobills.vercel.app/new-page',
-      jsonLd: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Invobill' }, null, 2),
+      ogImage: 'https://navobill.vercel.app/og/home.png',
+      canonicalUrl: 'https://navobill.vercel.app/new-page',
+      jsonLd: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Navobill' }, null, 2),
       updatedAt: new Date().toISOString(),
     };
     setSelectedId(fresh.id);

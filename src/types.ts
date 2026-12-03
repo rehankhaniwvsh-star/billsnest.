@@ -75,7 +75,7 @@ export interface BrandSettings {
   accentColor: string;  // e.g. #E8DCC8
   backgroundColor: string; // e.g. #FBF9F6
   contactEmail: string;
-  instagramHandle?: string; // e.g. invobill.official
+  instagramHandle?: string; // e.g. navobill.official
   logoLetter: string;
   googleSiteVerification?: string; // Google Search Console code or full meta content
   adminPin?: string; // Secret security PIN for CMS Admin panel (default: 1234)
