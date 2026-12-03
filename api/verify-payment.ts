@@ -22,7 +22,7 @@ export default async function handler(req: VercelApiRequest, res: VercelApiRespo
     });
   }
 
-  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  const keySecret = (process.env.RAZORPAY_KEY_SECRET || '').trim();
   if (!keySecret) {
     return res.status(401).json({
       success: false,

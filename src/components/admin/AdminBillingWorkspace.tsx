@@ -2565,59 +2565,6 @@ export const AdminBillingWorkspace: React.FC<AdminBillingWorkspaceProps> = ({
                       />
                     </div>
                   </div>
-
-                  <div className="pt-4 border-t border-neutral-200 mt-4">
-                    <h3 className="text-sm font-bold text-neutral-900 mb-1">
-                      Razorpay Gateway API Credentials
-                    </h3>
-                    <p className="text-xs text-neutral-500 mb-3">
-                      Enter your Razorpay Live or Test API keys here to enable real gateway payments. If left blank, Invobill runs in zero-config Test Simulation Mode automatically.
-                    </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      <div>
-                        <label className="block text-xs font-semibold text-neutral-700 mb-1">
-                          Razorpay Key ID
-                        </label>
-                        <input
-                          type="text"
-                          value={settingsDraft.razorpayKeyId || ''}
-                          onChange={(e) =>
-                            setSettingsDraft((s) => (s ? { ...s, razorpayKeyId: e.target.value } : s))
-                          }
-                          placeholder="rzp_live_... or rzp_test_..."
-                          className="w-full px-3 py-2 text-xs font-mono rounded-lg border border-neutral-300"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-neutral-700 mb-1">
-                          Razorpay Key Secret
-                        </label>
-                        <input
-                          type="password"
-                          value={settingsDraft.razorpayKeySecret || ''}
-                          onChange={(e) =>
-                            setSettingsDraft((s) => (s ? { ...s, razorpayKeySecret: e.target.value } : s))
-                          }
-                          placeholder="Secret key"
-                          className="w-full px-3 py-2 text-xs font-mono rounded-lg border border-neutral-300"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-neutral-700 mb-1">
-                          Webhook Secret (Optional)
-                        </label>
-                        <input
-                          type="password"
-                          value={settingsDraft.razorpayWebhookSecret || ''}
-                          onChange={(e) =>
-                            setSettingsDraft((s) => (s ? { ...s, razorpayWebhookSecret: e.target.value } : s))
-                          }
-                          placeholder="Webhook secret"
-                          className="w-full px-3 py-2 text-xs font-mono rounded-lg border border-neutral-300"
-                        />
-                      </div>
-                    </div>
-                  </div>
                 </form>
               )}
 

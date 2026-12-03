@@ -75,23 +75,56 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         billingApi.fetchPublicPlans(),
         billingApi.fetchMyBilling(),
       ]);
-      if (Array.isArray(publicRes.plans) && publicRes.plans.length > 0) {
-        setPlans(publicRes.plans);
-      }
+      const resolvedPlans =
+        Array.isArray(publicRes.plans) && publicRes.plans.length > 0
+          ? publicRes.plans
+          : DEFAULT_PLAN_RECORDS;
+      setPlans(resolvedPlans);
       setActiveLaunchOffer(publicRes.activeLaunchOffer || null);
       if (publicRes.gst) {
         setGstConfig(publicRes.gst);
       }
       if (meRes.entitlements) {
-        setEntitlements(meRes.entitlements);
+        const fsPlan = currentUser?.plan;
+        const fsActive =
+          (fsPlan === 'pro' || fsPlan === 'business') &&
+          currentUser?.subscriptionStatus === 'active' &&
+          (!currentUser.subscriptionExpiresAt ||
+            new Date(currentUser.subscriptionExpiresAt).getTime() > Date.now());
+
+        if (meRes.entitlements.effectivePlanId === 'free' && fsActive && fsPlan) {
+          const matchedPlan =
+            resolvedPlans.find((p) => p.id === fsPlan) ||
+            DEFAULT_PLAN_RECORDS.find((p) => p.id === fsPlan) ||
+            DEFAULT_PLAN_RECORDS[0];
+          setEntitlements({
+            ...meRes.entitlements,
+            effectivePlanId: matchedPlan.id,
+            planName: matchedPlan.name,
+            billingCycle: currentUser?.billingCycle || 'monthly',
+            maxInvoicesPerMonth: matchedPlan.limits.maxInvoicesPerMonth,
+            limits: { ...matchedPlan.limits },
+            features: { ...matchedPlan.features },
+          });
+        } else {
+          setEntitlements(meRes.entitlements);
+        }
       }
       setReceipts(Array.isArray(meRes.receipts) ? meRes.receipts : []);
     } catch (err) {
       console.warn('[BillingContext] Falling back to default plans:', err);
+      if (currentUser?.plan && currentUser.plan !== 'free') {
+        setEntitlements(buildFallbackEntitlements(currentUser.plan));
+      }
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [
+    currentUser?.plan,
+    currentUser?.billingCycle,
+    currentUser?.subscriptionStatus,
+    currentUser?.subscriptionExpiresAt,
+  ]);
 
   useEffect(() => {
     if (!isAuthReady) return;

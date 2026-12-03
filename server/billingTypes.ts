@@ -344,9 +344,6 @@ export interface BillingSettings {
   sellerLocation: string;
   sellerGstin: string;
   usdToInrRate: number;
-  razorpayKeyId?: string;
-  razorpayKeySecret?: string;
-  razorpayWebhookSecret?: string;
 }
 
 export interface BillingDatabase {

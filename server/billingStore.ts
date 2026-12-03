@@ -33,7 +33,9 @@ import {
   UsageRecord,
 } from './billingTypes';
 
-const DATA_DIR = path.join(process.cwd(), '.invobill-data');
+const DATA_DIR = process.env.VERCEL
+  ? path.join('/tmp', '.invobill-data')
+  : path.join(process.cwd(), '.invobill-data');
 const DB_FILE = path.join(DATA_DIR, 'billing-db.json');
 
 export function getCurrentMonthKey(date = new Date()): string {
@@ -256,9 +258,6 @@ export function createDefaultSettings(): BillingSettings {
     sellerLocation: 'Hyderabad, Telangana, India',
     sellerGstin: '',
     usdToInrRate: 84,
-    razorpayKeyId: '',
-    razorpayKeySecret: '',
-    razorpayWebhookSecret: '',
   };
 }
 

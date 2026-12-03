@@ -380,47 +380,6 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
         customerEmail,
       });
 
-      if ((checkoutRes as any).isMock || typeof window.Razorpay !== 'function') {
-        // Instant simulated test payment for zero-config / test environments
-        const mockPaymentId = `pay_mock_${Date.now()}`;
-        const mockSignature = `mock_sig_${Date.now()}`;
-        const verified = await billingApi.verifyCheckout({
-          paymentMode: checkoutRes.mode,
-          razorpay_payment_id: mockPaymentId,
-          razorpay_order_id: checkoutRes.order_id,
-          razorpay_subscription_id: checkoutRes.subscription_id,
-          razorpay_signature: mockSignature,
-          planId: selectedPlan,
-          billingCycle,
-          currency,
-          couponCode: appliedCouponCode || undefined,
-          launchOfferId: checkoutRes.pricing.appliedLaunchOffer?.id,
-          customerName,
-          customerEmail,
-        });
-
-        await upgradePlan({
-          planId: selectedPlan,
-          billingCycle,
-          currency,
-          amount: verified.transaction.total,
-          orderId: checkoutRes.order_id || checkoutRes.subscription_id,
-          paymentId: mockPaymentId,
-        });
-        await refreshBilling();
-
-        setVerifiedReceipt({
-          orderId: checkoutRes.order_id,
-          subscriptionId: checkoutRes.subscription_id,
-          paymentId: mockPaymentId,
-          title: `${planDef.name} Plan Activated (Test Mode)`,
-          amountFormatted: formatPlanCurrency(verified.transaction.total, currency),
-          receiptRecord: verified.receipt,
-        });
-        setIsProcessing(false);
-        return;
-      }
-
       let paymentHandled = false;
       const rzpOptions: Record<string, unknown> = {
         key: checkoutRes.key_id || import.meta.env.VITE_RAZORPAY_KEY_ID || '',
@@ -525,25 +484,91 @@ export const SubscriptionCheckoutModal: React.FC<SubscriptionCheckoutModalProps>
     if (!verifiedReceipt?.receiptRecord) return;
     const r = verifiedReceipt.receiptRecord;
     const cur = r.currency === 'INR' ? '₹' : '$';
-    const w = window.open('', '_blank', 'width=640,height=760');
-    if (!w) return;
-    w.document.write(`<!doctype html><html><head><title>Receipt ${r.receiptNumber}</title>
-      <style>body{font-family:system-ui,-apple-system,sans-serif;padding:32px;color:#0f172a;} .box{max-width:540px;margin:0 auto;border:1px solid #e2e8f0;border-radius:12px;padding:24px;} table{width:100%;border-collapse:collapse;margin-top:16px;} td{padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:13px;} .num{text-align:right;font-family:monospace;}</style>
-      </head><body><div class="box">
-      <div style="font-size:11px;text-transform:uppercase;color:#ff5238;font-weight:700;">Tax Payment Receipt</div>
-      <h1 style="margin:4px 0 0;font-size:20px;">${r.sellerName} · ${r.receiptNumber}</h1>
-      <p style="font-size:12px;color:#64748b;margin:4px 0 16px;">Issued ${new Date(r.issuedAt).toLocaleString()} · ${r.sellerLocation}</p>
-      <table>
-        <tr><td>Customer</td><td class="num">${r.userName} (${r.userEmail})</td></tr>
-        <tr><td>Plan</td><td class="num">${r.planName} (${r.billingCycle})</td></tr>
-        <tr><td>Payment ID</td><td class="num">${r.paymentId}</td></tr>
-        <tr><td>Subtotal</td><td class="num">${cur}${r.subtotal}</td></tr>
-        ${r.discount > 0 ? `<tr><td>Discount</td><td class="num">-${cur}${r.discount}</td></tr>` : ''}
-        <tr><td>Taxable Value</td><td class="num">${cur}${r.taxableAmount}</td></tr>
-        <tr><td>GST (${r.gstRate}%)</td><td class="num">${cur}${r.gstAmount}</td></tr>
-        <tr><td><strong>Total Paid</strong></td><td class="num"><strong>${cur}${r.total}</strong></td></tr>
-      </table></div><script>window.print();</script></body></html>`);
-    w.document.close();
+    const iframe = document.createElement('iframe');
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentDocument;
+    if (!doc) {
+      document.body.removeChild(iframe);
+      return;
+    }
+
+    const style = doc.createElement('style');
+    style.textContent =
+      'body{font-family:system-ui,-apple-system,sans-serif;padding:32px;color:#0f172a;} .box{max-width:540px;margin:0 auto;border:1px solid #e2e8f0;border-radius:12px;padding:24px;} table{width:100%;border-collapse:collapse;margin-top:16px;} td{padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:13px;} .num{text-align:right;font-family:monospace;}';
+    doc.head.appendChild(style);
+
+    const box = doc.createElement('div');
+    box.className = 'box';
+
+    const label = doc.createElement('div');
+    label.style.cssText = 'font-size:11px;text-transform:uppercase;color:#ff5238;font-weight:700;';
+    label.textContent = 'Tax Payment Receipt';
+    box.appendChild(label);
+
+    const heading = doc.createElement('h1');
+    heading.style.cssText = 'margin:4px 0 0;font-size:20px;';
+    heading.textContent = `${r.sellerName} · ${r.receiptNumber}`;
+    box.appendChild(heading);
+
+    const sub = doc.createElement('p');
+    sub.style.cssText = 'font-size:12px;color:#64748b;margin:4px 0 16px;';
+    sub.textContent = `Issued ${new Date(r.issuedAt).toLocaleString()} · ${r.sellerLocation}`;
+    box.appendChild(sub);
+
+    const table = doc.createElement('table');
+    const rows: Array<[string, string, boolean?]> = [
+      ['Customer', `${r.userName} (${r.userEmail})`],
+      ['Plan', `${r.planName} (${r.billingCycle})`],
+      ['Payment ID', r.paymentId],
+      ['Subtotal', `${cur}${r.subtotal}`],
+    ];
+    if (r.discount > 0) {
+      rows.push(['Discount', `-${cur}${r.discount}`]);
+    }
+    rows.push(
+      ['Taxable Value', `${cur}${r.taxableAmount}`],
+      [`GST (${r.gstRate}%)`, `${cur}${r.gstAmount}`],
+      ['Total Paid', `${cur}${r.total}`, true]
+    );
+
+    for (const [k, v, bold] of rows) {
+      const tr = doc.createElement('tr');
+      const td1 = doc.createElement('td');
+      const td2 = doc.createElement('td');
+      td2.className = 'num';
+      if (bold) {
+        const s1 = doc.createElement('strong');
+        s1.textContent = k;
+        td1.appendChild(s1);
+        const s2 = doc.createElement('strong');
+        s2.textContent = v;
+        td2.appendChild(s2);
+      } else {
+        td1.textContent = k;
+        td2.textContent = v;
+      }
+      tr.appendChild(td1);
+      tr.appendChild(td2);
+      table.appendChild(tr);
+    }
+
+    box.appendChild(table);
+    doc.body.appendChild(box);
+
+    iframe.contentWindow?.focus();
+    iframe.contentWindow?.print();
+    window.setTimeout(() => {
+      if (iframe.parentNode) {
+        iframe.parentNode.removeChild(iframe);
+      }
+    }, 1000);
   };
 
   return (

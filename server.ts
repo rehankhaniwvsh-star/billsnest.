@@ -820,9 +820,20 @@ Provide clear, factual, actionable data with specific numbers, effective dates, 
     authenticatedLimiter,
     validateBody(CreateOrderSchema),
     async (req, res) => {
-      const keyId = process.env.RAZORPAY_KEY_ID || process.env.VITE_RAZORPAY_KEY_ID || "rzp_test_mockinvobill123";
-      const keySecret = process.env.RAZORPAY_KEY_SECRET;
-      const isMock = !keyId || !keySecret || keyId.includes("mock");
+      const keyId = (process.env.RAZORPAY_KEY_ID || process.env.VITE_RAZORPAY_KEY_ID || "").trim();
+      const keySecret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
+
+      if (!keyId || !keySecret) {
+        const missing = [
+          !keyId ? "RAZORPAY_KEY_ID" : null,
+          !keySecret ? "RAZORPAY_KEY_SECRET" : null,
+        ].filter(Boolean);
+        return res.status(503).json({
+          success: false,
+          error: `Razorpay credentials are not configured on the server (missing: ${missing.join(", ")}). Add them in your hosting environment variables and redeploy.`,
+          code: "RAZORPAY_AUTH_MISSING",
+        });
+      }
 
       try {
         const { amount, currency, receipt, planId, billingCycle, invoiceId, notes } = req.body;
@@ -832,17 +843,6 @@ Provide clear, factual, actionable data with specific numbers, effective dates, 
             success: false,
             error: "Order amount must be at least 100 paise/cents.",
             code: "INVALID_ORDER_AMOUNT",
-          });
-        }
-
-        if (isMock) {
-          return res.json({
-            success: true,
-            order_id: `order_mock_${Date.now()}`,
-            amount,
-            currency: currency || "INR",
-            key_id: keyId,
-            isMock: true,
           });
         }
 
@@ -895,7 +895,15 @@ Provide clear, factual, actionable data with specific numbers, effective dates, 
     authenticatedLimiter,
     validateBody(VerifyPaymentSchema),
     (req, res) => {
-      const keySecret = process.env.RAZORPAY_KEY_SECRET;
+      const keySecret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
+      if (!keySecret) {
+        return res.status(503).json({
+          success: false,
+          error: "Razorpay secret key is not configured on the server.",
+          code: "RAZORPAY_AUTH_MISSING",
+        });
+      }
+
       const {
         razorpay_order_id,
         razorpay_payment_id,
@@ -915,27 +923,24 @@ Provide clear, factual, actionable data with specific numbers, effective dates, 
         });
       }
 
-      const isMock = !keySecret || String(razorpay_signature || "").startsWith("mock_sig");
-      if (!isMock && keySecret) {
-        const expectedSignature = crypto
-          .createHmac("sha256", keySecret)
-          .update(`${razorpay_order_id}|${razorpay_payment_id}`)
-          .digest("hex");
+      const expectedSignature = crypto
+        .createHmac("sha256", keySecret)
+        .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+        .digest("hex");
 
-        const expectedBuf = Buffer.from(expectedSignature, "utf8");
-        const actualBuf = Buffer.from(razorpay_signature, "utf8");
-        const isValid =
-          expectedBuf.length === actualBuf.length &&
-          crypto.timingSafeEqual(expectedBuf, actualBuf);
+      const expectedBuf = Buffer.from(expectedSignature, "utf8");
+      const actualBuf = Buffer.from(String(razorpay_signature), "utf8");
+      const isValid =
+        expectedBuf.length === actualBuf.length &&
+        crypto.timingSafeEqual(expectedBuf, actualBuf);
 
-        if (!isValid) {
-          return res.status(400).json({
-            success: false,
-            verified: false,
-            error: "Payment signature verification failed. Payment not confirmed.",
-            code: "SIGNATURE_MISMATCH",
-          });
-        }
+      if (!isValid) {
+        return res.status(400).json({
+          success: false,
+          verified: false,
+          error: "Payment signature verification failed. Payment not confirmed.",
+          code: "SIGNATURE_MISMATCH",
+        });
       }
 
       return res.json({

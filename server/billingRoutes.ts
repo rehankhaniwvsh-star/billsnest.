@@ -19,23 +19,14 @@ export interface RawBodyRequest extends express.Request {
   rawBody?: Buffer;
 }
 
-function getRazorpayClient(): { client: Razorpay | null; keyId: string; keySecret: string; isMock: boolean } {
-  const settings = billingStore.getSettings();
-  const keyId = process.env.RAZORPAY_KEY_ID || process.env.VITE_RAZORPAY_KEY_ID || settings.razorpayKeyId || '';
-  const keySecret = process.env.RAZORPAY_KEY_SECRET || settings.razorpayKeySecret || '';
-  if (!keyId || !keySecret || keyId.startsWith('rzp_test_mock')) {
-    return {
-      client: null,
-      keyId: keyId || 'rzp_test_mockinvobill123',
-      keySecret: keySecret || 'mock_secret',
-      isMock: true,
-    };
-  }
+function getRazorpayClient(): { client: Razorpay; keyId: string; keySecret: string } | null {
+  const keyId = (process.env.RAZORPAY_KEY_ID || process.env.VITE_RAZORPAY_KEY_ID || '').trim();
+  const keySecret = (process.env.RAZORPAY_KEY_SECRET || '').trim();
+  if (!keyId || !keySecret) return null;
   return {
     client: new Razorpay({ key_id: keyId, key_secret: keySecret }),
     keyId,
     keySecret,
-    isMock: false,
   };
 }
 
@@ -228,6 +219,14 @@ export function createBillingRouter(): express.Router {
   // ------------------------------------------------------------------
   router.post('/billing/create-checkout', async (req, res) => {
     const rzpBundle = getRazorpayClient();
+    if (!rzpBundle) {
+      return res.status(503).json({
+        success: false,
+        code: 'RAZORPAY_AUTH_MISSING',
+        error:
+          'Razorpay credentials are not configured on the server. Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in your environment variables and redeploy.',
+      });
+    }
 
     try {
       const fbUser = await extractRequestUser(req);
@@ -275,20 +274,6 @@ export function createBillingRouter(): express.Router {
         couponCode: pricing.appliedCoupon?.code || '',
         launchOfferId: pricing.appliedLaunchOffer?.id || '',
       };
-
-      if (rzpBundle.isMock || !rzpBundle.client) {
-        return res.json({
-          success: true,
-          mode: cleanMode,
-          order_id: `order_mock_${Date.now()}`,
-          subscription_id: cleanMode === 'subscription' ? `sub_mock_${Date.now()}` : undefined,
-          amount: amountMinor,
-          currency: cleanCurrency,
-          key_id: rzpBundle.keyId,
-          pricing,
-          isMock: true,
-        });
-      }
 
       if (cleanMode === 'subscription') {
         // Create a Razorpay Plan matching the current server-calculated amount & cadence, then a Subscription
@@ -355,8 +340,24 @@ export function createBillingRouter(): express.Router {
   });
 
   router.post('/billing/verify-checkout', async (req, res) => {
-    const settings = billingStore.getSettings();
-    const keySecret = process.env.RAZORPAY_KEY_SECRET || settings.razorpayKeySecret;
+    const keySecret = (process.env.RAZORPAY_KEY_SECRET || '').trim();
+    if (!keySecret) {
+      billingStore.recordPaymentVerificationFailure({
+        source: 'checkout_config',
+        paymentId: req.body?.razorpay_payment_id,
+        orderId: req.body?.razorpay_order_id,
+        subscriptionId: req.body?.razorpay_subscription_id,
+        userEmail: req.body?.customerEmail,
+        userName: req.body?.customerName,
+        planId: req.body?.planId === 'business' ? 'business' : 'pro',
+        reason: 'Razorpay secret key is not configured on the server during payment verification.',
+      });
+      return res.status(503).json({
+        success: false,
+        code: 'RAZORPAY_AUTH_MISSING',
+        error: 'Razorpay secret key is not configured on the server.',
+      });
+    }
 
     try {
       const fbUser = await extractRequestUser(req);
@@ -392,41 +393,38 @@ export function createBillingRouter(): express.Router {
         });
       }
 
-      const isMock = !keySecret || String(razorpay_signature).startsWith('mock_sig');
-      if (!isMock && keySecret) {
-        const payloadToSign =
-          paymentMode === 'subscription'
-            ? `${razorpay_payment_id}|${razorpay_subscription_id}`
-            : `${razorpay_order_id}|${razorpay_payment_id}`;
+      const payloadToSign =
+        paymentMode === 'subscription'
+          ? `${razorpay_payment_id}|${razorpay_subscription_id}`
+          : `${razorpay_order_id}|${razorpay_payment_id}`;
 
-        const expectedSignature = crypto
-          .createHmac('sha256', keySecret)
-          .update(payloadToSign)
-          .digest('hex');
+      const expectedSignature = crypto
+        .createHmac('sha256', keySecret)
+        .update(payloadToSign)
+        .digest('hex');
 
-        const expectedBuf = Buffer.from(expectedSignature, 'utf8');
-        const actualBuf = Buffer.from(String(razorpay_signature), 'utf8');
-        const valid =
-          expectedBuf.length === actualBuf.length &&
-          crypto.timingSafeEqual(expectedBuf, actualBuf);
+      const expectedBuf = Buffer.from(expectedSignature, 'utf8');
+      const actualBuf = Buffer.from(String(razorpay_signature), 'utf8');
+      const valid =
+        expectedBuf.length === actualBuf.length &&
+        crypto.timingSafeEqual(expectedBuf, actualBuf);
 
-        if (!valid) {
-          billingStore.recordPaymentVerificationFailure({
-            source: 'checkout_signature',
-            paymentId: String(razorpay_payment_id),
-            orderId: razorpay_order_id ? String(razorpay_order_id) : undefined,
-            subscriptionId: razorpay_subscription_id ? String(razorpay_subscription_id) : undefined,
-            userEmail: fbUser?.email || String(customerEmail || ''),
-            userName: fbUser?.name || String(customerName || ''),
-            planId: planId === 'business' ? 'business' : 'pro',
-            reason: 'HMAC-SHA256 payment signature mismatch during checkout verification.',
-          });
-          return res.status(400).json({
-            success: false,
-            verified: false,
-            error: 'Payment signature verification failed. Payment not confirmed.',
-          });
-        }
+      if (!valid) {
+        billingStore.recordPaymentVerificationFailure({
+          source: 'checkout_signature',
+          paymentId: String(razorpay_payment_id),
+          orderId: razorpay_order_id ? String(razorpay_order_id) : undefined,
+          subscriptionId: razorpay_subscription_id ? String(razorpay_subscription_id) : undefined,
+          userEmail: fbUser?.email || String(customerEmail || ''),
+          userName: fbUser?.name || String(customerName || ''),
+          planId: planId === 'business' ? 'business' : 'pro',
+          reason: 'HMAC-SHA256 payment signature mismatch during checkout verification.',
+        });
+        return res.status(400).json({
+          success: false,
+          verified: false,
+          error: 'Payment signature verification failed. Payment not confirmed.',
+        });
       }
 
       const userId = fbUser?.uid || `cust_${razorpay_payment_id}`;
@@ -468,7 +466,7 @@ export function createBillingRouter(): express.Router {
   // 6. RAZORPAY WEBHOOK (RAW-BODY HMAC-SHA256 VERIFICATION)
   // ------------------------------------------------------------------
   router.post('/razorpay-webhook', async (req: RawBodyRequest, res) => {
-    const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+    const webhookSecret = (process.env.RAZORPAY_WEBHOOK_SECRET || '').trim();
     if (!webhookSecret) {
       return res.status(503).json({
         success: false,

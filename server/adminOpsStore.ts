@@ -41,7 +41,9 @@ import {
 } from '../src/data/adminDemoSeed';
 import { OWNER_ADMIN_EMAIL } from './firebaseTokenAuth';
 
-const DATA_DIR = path.join(process.cwd(), '.invobill-data');
+const DATA_DIR = process.env.VERCEL
+  ? path.join('/tmp', '.invobill-data')
+  : path.join(process.cwd(), '.invobill-data');
 const OPS_DB_FILE = path.join(DATA_DIR, 'ops-db.json');
 
 interface PersistedOpsDb {
